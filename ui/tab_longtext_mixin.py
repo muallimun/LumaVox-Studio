@@ -99,6 +99,57 @@ from ui.dialogue_workers import (
     CokluGrupSentezWorker,
     DiyalogSesDenetimWorker,
 )
+from core.i18n import i18n as _i18n
+from ui.i18n_bridge import (
+    tr,
+    tr_raw,
+    fix_direction,
+    bind_text,
+    bind_tooltip,
+    bind_format,
+    bind_header_labels,
+    add_combo_item,
+    STATUS_READY,
+    STATUS_EXISTING,
+    STATUS_GENERATING,
+    STATUS_CORRUPT,
+    status_code_from_legacy,
+    set_status_item,
+    item_status_code,
+    bind_status_column,
+    status_is_ok,
+    status_is_failed,
+    status_highlight_type,
+)
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+)
+
+# Satır işlem hücresindeki "Dinle" butonunda üretilen ses yolunu tutan dinamik özellik
+# (görünen metin / ipucu dile göre değiştiği için mantık metinden okunmaz).
+_P_SES_YOLU = "lvLongtextAudioPath"
+
+
+def _metin_durum_hucresi(kod: str, detay: str = "") -> QTableWidgetItem:
+    """Dil-bağımsız durum koduyla yerelleştirilmiş tablo hücresi üretir."""
+    return set_status_item(QTableWidgetItem(), kod, detay)
 
 class UzunMetinAltSekmeMixin:
     def _alt_sekme_uzun_metin_olustur(self) -> QWidget:
@@ -111,38 +162,43 @@ class UzunMetinAltSekmeMixin:
         ust_kartlar_h = QHBoxLayout()
         ust_kartlar_h.setSpacing(10)
 
-        adim1_kutu = QGroupBox("Adım 1 — Okuma Metnini Seçin veya Dosya Yükleyin")
+        adim1_kutu = QGroupBox()
+        bind_title_or_text = bind_text  # QGroupBox → setTitle
+        bind_title_or_text(adim1_kutu, "longtext.step1_title")
         adim1_bar = QHBoxLayout(adim1_kutu)
         adim1_bar.setContentsMargins(10, 8, 10, 8)
         adim1_bar.setSpacing(6)
 
-        adim1_bar.addWidget(QLabel("Metin:"))
+        adim1_bar.addWidget(bind_text(QLabel(), "longtext.lbl_text"))
         self.cmb_hazir_metin = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_hazir_metin, 150)
-        self.cmb_hazir_metin.setToolTip("4 hazır okuma metninden veya yüklediğiniz dosyadaki metinlerden birini seçin.")
+        bind_tooltip(self.cmb_hazir_metin, "longtext.cmb_text_tip")
         self.cmb_hazir_metin.currentIndexChanged.connect(self._secili_metni_yukle)
         adim1_bar.addWidget(self.cmb_hazir_metin, stretch=1)
 
-        btn_harici_metin = QPushButton("📂 Bilgisayardan Dosya Aç")
+        btn_harici_metin = QPushButton()
+        bind_text(btn_harici_metin, "longtext.btn_open_file")
         btn_harici_metin.setFixedHeight(28)
-        btn_harici_metin.setToolTip("Bilgisayarınızdan JSON veya TXT formatında okuma metni yükler.")
+        bind_tooltip(btn_harici_metin, "longtext.btn_open_file_tip")
         btn_harici_metin.setStyleSheet("background-color: #059669; color: white; border: none; padding: 4px 12px; font-weight: bold;")
         btn_harici_metin.clicked.connect(self._disaridan_metin_dosyasi_ac)
         adim1_bar.addWidget(btn_harici_metin)
 
-        btn_metin_demo = QPushButton("✨ Örnek Demo Yükle")
+        btn_metin_demo = QPushButton()
+        bind_text(btn_metin_demo, "longtext.btn_load_demo")
         btn_metin_demo.setFixedHeight(28)
-        btn_metin_demo.setToolTip("Uygulama içindeki 4 hazır okuma metnini yükler.")
+        bind_tooltip(btn_metin_demo, "longtext.btn_load_demo_tip")
         btn_metin_demo.clicked.connect(self._metin_demo_yukle)
         adim1_bar.addWidget(btn_metin_demo)
         ust_kartlar_h.addWidget(adim1_kutu, stretch=1)
 
-        adim2_kutu = QGroupBox("Adım 2 — Seslendirme Motoru, Anlatıcı Karakter ve Metin Araçları")
+        adim2_kutu = QGroupBox()
+        bind_text(adim2_kutu, "longtext.step2_title")
         adim2_bar = QHBoxLayout(adim2_kutu)
         adim2_bar.setContentsMargins(10, 8, 10, 8)
         adim2_bar.setSpacing(6)
 
-        adim2_bar.addWidget(QLabel("Motor:"))
+        adim2_bar.addWidget(bind_text(QLabel(), "longtext.lbl_engine"))
         self.cmb_metin_motor = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_metin_motor, 145)
         aktif_m = self.config_manager.user_settings.get("aktif_motor_tercihi", "SPARK_ARABIC")
@@ -152,28 +208,29 @@ class UzunMetinAltSekmeMixin:
         )
         adim2_bar.addWidget(self.cmb_metin_motor, stretch=1)
 
-        adim2_bar.addWidget(QLabel("Anlatıcı:"))
+        adim2_bar.addWidget(bind_text(QLabel(), "longtext.lbl_narrator"))
         self.cmb_metin_anlatici = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_metin_anlatici, 130)
         for ses in self.config_manager.voice_pool:
             self.cmb_metin_anlatici.addItem(f"{ses.get('ad')}", ses["id"])
         adim2_bar.addWidget(self.cmb_metin_anlatici, stretch=1)
 
-        btn_metin_kucult = QPushButton("➖ A-")
+        btn_metin_kucult = QPushButton("➖ A-")  # dil-bağımsız sembol
         btn_metin_kucult.setFixedSize(40, 28)
-        btn_metin_kucult.setToolTip("Paragraf kutusundaki Arapça yazı boyutunu küçültür.")
+        bind_tooltip(btn_metin_kucult, "longtext.btn_font_smaller_tip")
         btn_metin_kucult.clicked.connect(lambda: self._paragraf_yazi_boyutunu_degistir(-2))
         adim2_bar.addWidget(btn_metin_kucult)
 
-        btn_metin_buyut = QPushButton("➕ A+")
+        btn_metin_buyut = QPushButton("➕ A+")  # dil-bağımsız sembol
         btn_metin_buyut.setFixedSize(40, 28)
-        btn_metin_buyut.setToolTip("Paragraf kutusundaki Arapça yazı boyutunu büyütür.")
+        bind_tooltip(btn_metin_buyut, "longtext.btn_font_larger_tip")
         btn_metin_buyut.clicked.connect(lambda: self._paragraf_yazi_boyutunu_degistir(+2))
         adim2_bar.addWidget(btn_metin_buyut)
 
-        btn_bol = QPushButton("✂️ Cümlelere Böl")
+        btn_bol = QPushButton()
+        bind_text(btn_bol, "longtext.btn_split")
         btn_bol.setFixedHeight(28)
-        btn_bol.setToolTip("Paragraf kutusundaki metni doğal nefes ve noktalama sınırlarından cümlelere ayırır.")
+        bind_tooltip(btn_bol, "longtext.btn_split_tip")
         btn_bol.setStyleSheet("background-color: #0284c7; color: white; border: none; padding: 4px 10px; font-weight: bold;")
         btn_bol.clicked.connect(self._uzun_metni_parcalara_ayir_ve_tabloya_yaz)
         adim2_bar.addWidget(btn_bol)
@@ -182,45 +239,50 @@ class UzunMetinAltSekmeMixin:
         layout.addLayout(ust_kartlar_h)
 
         # Orta Kutu: 4. Sekme ile Birebir Aynı Duygu Tonu, Çıktı Klasörü ve Checkpoint Ayarları
-        metin_ayar_kutu = QGroupBox("Duygu Tonu, Çıktı Klasörü ve Checkpoint Ayarları")
+        metin_ayar_kutu = QGroupBox()
+        bind_text(metin_ayar_kutu, "longtext.settings_title")
         m_ayar_bar = QHBoxLayout(metin_ayar_kutu)
         m_ayar_bar.setContentsMargins(10, 6, 10, 6)
         m_ayar_bar.setSpacing(8)
 
-        m_ayar_bar.addWidget(QLabel("Tonlama:"))
+        m_ayar_bar.addWidget(bind_text(QLabel(), "longtext.lbl_tone"))
         self.cmb_metin_duygu = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_metin_duygu, 145)
         for d_kod, d_bilgi in DUYGU_TONU_PROFILLERI.items():
-            self.cmb_metin_duygu.addItem(d_bilgi["ad"], d_kod)
+            add_combo_item(self.cmb_metin_duygu, f"emotion.{d_kod}", d_kod, default=str(d_bilgi["ad"]))
         idx_oyku = self.cmb_metin_duygu.findData("oykuleyici_dingin")
         if idx_oyku >= 0:
             self.cmb_metin_duygu.setCurrentIndex(idx_oyku)
-        self.cmb_metin_duygu.setToolTip("Okuma metninde kullanılacak duygu ve tonlama profilini seçin.")
+        bind_tooltip(self.cmb_metin_duygu, "longtext.cmb_emotion_tip")
         m_ayar_bar.addWidget(self.cmb_metin_duygu, stretch=1)
 
-        self.chk_metin_mevcut_atla = QCheckBox("⏭️ Mevcutları Atla (Checkpoint)")
+        self.chk_metin_mevcut_atla = QCheckBox()
+        bind_text(self.chk_metin_mevcut_atla, "longtext.chk_skip_existing")
         self.chk_metin_mevcut_atla.setChecked(True)
-        self.chk_metin_mevcut_atla.setToolTip("Daha önce üretilmiş sağlam cümle seslerini atlayarak kaldığı yerden devam eder.")
+        bind_tooltip(self.chk_metin_mevcut_atla, "longtext.chk_skip_existing_tip")
         m_ayar_bar.addWidget(self.chk_metin_mevcut_atla)
 
-        m_ayar_bar.addWidget(QLabel("Çıktı Klasörü:"))
+        m_ayar_bar.addWidget(bind_text(QLabel(), "longtext.lbl_output_folder"))
         self.edt_metin_ust_cikti = QLineEdit(str(self.config_manager.get_default_output_dir() / "metinler"))
         self.edt_metin_ust_cikti.setMinimumWidth(130)
+        fix_direction(self.edt_metin_ust_cikti, "ltr")
         m_ayar_bar.addWidget(self.edt_metin_ust_cikti, stretch=1)
 
-        btn_metin_cikti_sec = QPushButton("📁 Değiştir...")
+        btn_metin_cikti_sec = QPushButton()
+        bind_text(btn_metin_cikti_sec, "longtext.btn_change_folder")
         btn_metin_cikti_sec.setFixedHeight(26)
         btn_metin_cikti_sec.clicked.connect(self._metin_ust_cikti_sec)
         m_ayar_bar.addWidget(btn_metin_cikti_sec)
 
-        btn_metin_vakif = QPushButton("🔄 Vakıfları Güncelle")
+        btn_metin_vakif = QPushButton()
+        bind_text(btn_metin_vakif, "longtext.btn_update_waqf")
         btn_metin_vakif.setFixedHeight(26)
         btn_metin_vakif.clicked.connect(self._metin_vakiflarini_guncelle)
         m_ayar_bar.addWidget(btn_metin_vakif)
         layout.addWidget(metin_ayar_kutu)
 
         self.txt_uzun_paragraf = QTextEdit()
-        self.txt_uzun_paragraf.setLayoutDirection(Qt.RightToLeft)
+        fix_direction(self.txt_uzun_paragraf, "rtl")  # Arapça içerik editörü her dilde RTL
         self.txt_uzun_paragraf.setFont(profesyonel_arapca_font_olustur(max(16, oturum_arapca_font_boyutu_getir() - 4)))
         self.txt_uzun_paragraf.setMaximumHeight(74)
         self.txt_uzun_paragraf.setPlaceholderText("اِلْصَقِ النَّصَّ الْعَرَبِيَّ الطَّوِيلَ أَوِ الْفِقْرَةَ هُنَا...")
@@ -231,55 +293,62 @@ class UzunMetinAltSekmeMixin:
         tablo_ust_bar.setContentsMargins(2, 0, 2, 0)
         tablo_ust_bar.setSpacing(6)
 
-        self.lbl_metin_sayac = QLabel("📋 Adım 3 — Okuma Metni Cümle Kuyruğu:")
+        self.lbl_metin_sayac = QLabel()
+        bind_text(self.lbl_metin_sayac, "longtext.queue_title")
         self.lbl_metin_sayac.setStyleSheet("color: #0284c7; font-weight: bold;")
         tablo_ust_bar.addWidget(self.lbl_metin_sayac)
         tablo_ust_bar.addStretch()
 
-        tablo_ust_bar.addWidget(QLabel("🔍 Görünüm:"))
+        tablo_ust_bar.addWidget(bind_text(QLabel(), "longtext.lbl_view"))
         self.cmb_metin_filtre = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_metin_filtre, 145)
-        self.cmb_metin_filtre.addItem("📋 Tüm Kayıtları Göster", "TUMU")
-        self.cmb_metin_filtre.addItem("🎯 Sadece Seçilenleri Göster", "SECILENLER")
-        self.cmb_metin_filtre.addItem("❌ Sadece Hatalıları Göster", "HATALILAR")
-        self.cmb_metin_filtre.addItem("✅ Tamamlananları Göster", "TAMAMLANANLAR")
+        add_combo_item(self.cmb_metin_filtre, "longtext.filter_all", "TUMU")
+        add_combo_item(self.cmb_metin_filtre, "longtext.filter_selected", "SECILENLER")
+        add_combo_item(self.cmb_metin_filtre, "longtext.filter_errors", "HATALILAR")
+        add_combo_item(self.cmb_metin_filtre, "longtext.filter_done", "TAMAMLANANLAR")
         self.cmb_metin_filtre.currentIndexChanged.connect(self._metin_filtresini_uygula)
         tablo_ust_bar.addWidget(self.cmb_metin_filtre)
 
-        btn_metin_harekele = QPushButton("✨ Harekesizleri Harekele")
+        btn_metin_harekele = QPushButton()
+        bind_text(btn_metin_harekele, "longtext.btn_auto_harakat")
         btn_metin_harekele.setFixedHeight(26)
         btn_metin_harekele.setStyleSheet("background-color: #059669; color: white; border: none; padding: 2px 10px;")
-        btn_metin_harekele.setToolTip("Metindeki harekesiz veya eksik harekeli cümleleri otomatik harekeler.")
+        bind_tooltip(btn_metin_harekele, "longtext.btn_auto_harakat_tip")
         btn_metin_harekele.clicked.connect(self._uzun_metni_otomatik_harekele)
         tablo_ust_bar.addWidget(btn_metin_harekele)
 
-        btn_metin_hatali = QPushButton("🔄 Hatalıları Üret")
+        btn_metin_hatali = QPushButton()
+        bind_text(btn_metin_hatali, "longtext.btn_retry_errors")
         btn_metin_hatali.setFixedHeight(26)
-        btn_metin_hatali.setToolTip("Tabloda ❌ Hata veren cümleleri yeniden üretir.")
+        bind_tooltip(btn_metin_hatali, "longtext.btn_retry_errors_tip")
         btn_metin_hatali.clicked.connect(self._metin_hatalilari_uret)
         tablo_ust_bar.addWidget(btn_metin_hatali)
         
-        btn_metin_denetle = QPushButton("🩺 Sesleri Denetle")
+        btn_metin_denetle = QPushButton()
+        bind_text(btn_metin_denetle, "longtext.btn_check_audio")
         btn_metin_denetle.setFixedHeight(26)
-        btn_metin_denetle.setToolTip("Mevcut cümle seslerini tarar; cızırtılı veya bozuk olanları ❌ Hata olarak işaretler.")
+        bind_tooltip(btn_metin_denetle, "longtext.btn_check_audio_tip")
         btn_metin_denetle.clicked.connect(self._metin_mevcut_sesleri_denetle)
         tablo_ust_bar.addWidget(btn_metin_denetle)
 
-        btn_cumle_ekle = QPushButton("➕ Satır Ekle")
+        btn_cumle_ekle = QPushButton()
+        bind_text(btn_cumle_ekle, "longtext.btn_add_row")
         btn_cumle_ekle.setFixedHeight(26)
-        btn_cumle_ekle.setToolTip("Cümle kuyruğunun sonuna yeni bir düzenlenebilir cümle satırı ekler.")
+        bind_tooltip(btn_cumle_ekle, "longtext.btn_add_row_tip")
         btn_cumle_ekle.clicked.connect(self._metin_bos_cumle_ekle)
         tablo_ust_bar.addWidget(btn_cumle_ekle)
 
-        btn_cumle_sil = QPushButton("➖ Satır Sil")
+        btn_cumle_sil = QPushButton()
+        bind_text(btn_cumle_sil, "longtext.btn_delete_row")
         btn_cumle_sil.setFixedHeight(26)
-        btn_cumle_sil.setToolTip("Tabloda tıklayarak seçtiğiniz cümle satırını kuyruktan siler.")
+        bind_tooltip(btn_cumle_sil, "longtext.btn_delete_row_tip")
         btn_cumle_sil.clicked.connect(self._metin_secili_cumle_sil)
         tablo_ust_bar.addWidget(btn_cumle_sil)
 
-        btn_metin_kaynak_kaldir = QPushButton("✖️ Kaynağı Kaldır")
+        btn_metin_kaynak_kaldir = QPushButton()
+        bind_text(btn_metin_kaynak_kaldir, "longtext.btn_remove_source")
         btn_metin_kaynak_kaldir.setFixedHeight(26)
-        btn_metin_kaynak_kaldir.setToolTip("Yüklü okuma metni listesini temizler.")
+        bind_tooltip(btn_metin_kaynak_kaldir, "longtext.btn_remove_source_tip")
         btn_metin_kaynak_kaldir.setStyleSheet("background-color: #475569; color: white;")
         btn_metin_kaynak_kaldir.clicked.connect(self._metin_kaynagini_kaldir)
         tablo_ust_bar.addWidget(btn_metin_kaynak_kaldir)
@@ -288,13 +357,14 @@ class UzunMetinAltSekmeMixin:
 
         self.tablo_metin_cumleler = QTableWidget(0, 5)
         self.tablo_metin_cumleler.verticalHeader().setDefaultSectionSize(42)
-        self.tablo_metin_cumleler.setHorizontalHeaderLabels([
-            "No",
-            "Orijinal Cümle (Düzenlenebilir)",
-            "Vakıflı Akustik Metin (Düzenlenebilir)",
-            "Durum",
-            "Dinle & İşlem",
+        bind_header_labels(self.tablo_metin_cumleler, [
+            "longtext.col_no",
+            "longtext.col_original",
+            "longtext.col_acoustic",
+            "longtext.col_status",
+            "longtext.col_actions",
         ])
+        bind_status_column(self.tablo_metin_cumleler, 3)
         self.tablo_metin_cumleler.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tablo_metin_cumleler.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.tablo_metin_cumleler.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
@@ -305,27 +375,31 @@ class UzunMetinAltSekmeMixin:
 
         alt_bar = QHBoxLayout()
         alt_bar.setSpacing(6)
-        alt_bar.addWidget(QLabel("Klasör:"))
+        alt_bar.addWidget(bind_text(QLabel(), "longtext.lbl_folder"))
         self.edt_metin_id = QLineEdit("metin_001")
         self.edt_metin_id.setFixedWidth(90)
+        fix_direction(self.edt_metin_id, "ltr")
         alt_bar.addWidget(self.edt_metin_id)
 
-        alt_bar.addWidget(QLabel("Nefes:"))
+        alt_bar.addWidget(bind_text(QLabel(), "longtext.lbl_breath"))
         self.spn_metin_bosluk = QSpinBox()
         self.spn_metin_bosluk.setRange(100, 1500)
         self.spn_metin_bosluk.setSingleStep(50)
         self.spn_metin_bosluk.setValue(300)
         self.spn_metin_bosluk.setSuffix(" ms")
+        fix_direction(self.spn_metin_bosluk, "ltr")
         alt_bar.addWidget(self.spn_metin_bosluk)
 
-        self.chk_metin_birlestir = QCheckBox("🔗 Cümleleri Birleştir (tamami.mp3)")
+        self.chk_metin_birlestir = QCheckBox()
+        bind_text(self.chk_metin_birlestir, "longtext.chk_merge")
         self.chk_metin_birlestir.setChecked(
             bool(self.config_manager.user_settings.get("metin_birlestir_aktif", True))
         )
         self.chk_metin_birlestir.toggled.connect(self._metin_birlestir_secimi_degisti)
         alt_bar.addWidget(self.chk_metin_birlestir)
 
-        self.btn_metin_uret = QPushButton("🎧 Seçiliyi Üret")
+        self.btn_metin_uret = QPushButton()
+        bind_text(self.btn_metin_uret, "longtext.btn_generate")
         self.btn_metin_uret.setFixedHeight(34)
         self.btn_metin_uret.setStyleSheet(
             "background-color: #059669; color: white; border: none; padding: 4px 10px; font-weight: bold;"
@@ -333,7 +407,8 @@ class UzunMetinAltSekmeMixin:
         self.btn_metin_uret.clicked.connect(lambda: self._uzun_metin_sentez_ve_birlestir_baslat(sadece_satirlar=None))
         alt_bar.addWidget(self.btn_metin_uret)
 
-        self.btn_metin_coklu_uret = QPushButton("📚 Çoklu Seç && Üret...")
+        self.btn_metin_coklu_uret = QPushButton()
+        bind_text(self.btn_metin_coklu_uret, "longtext.btn_multi_generate")  # '&' köprüde kaçırılır
         self.btn_metin_coklu_uret.setFixedHeight(34)
         self.btn_metin_coklu_uret.setStyleSheet(
             "background-color: #7c3aed; color: white; border: none; padding: 4px 10px; font-weight: bold;"
@@ -341,13 +416,15 @@ class UzunMetinAltSekmeMixin:
         self.btn_metin_coklu_uret.clicked.connect(self._coklu_metin_sec_ve_uret_diyalogu)
         alt_bar.addWidget(self.btn_metin_coklu_uret)
 
-        self.btn_metin_duraklat = QPushButton("⏸️ Duraklat")
+        self.btn_metin_duraklat = QPushButton()
+        bind_text(self.btn_metin_duraklat, "common.pause")
         self.btn_metin_duraklat.setFixedHeight(34)
         self.btn_metin_duraklat.setEnabled(False)
         self.btn_metin_duraklat.clicked.connect(self._ozel_duraklat_veya_devam)
         alt_bar.addWidget(self.btn_metin_duraklat)
 
-        self.btn_metin_durdur = QPushButton("⏹️ DURDUR")
+        self.btn_metin_durdur = QPushButton()
+        bind_text(self.btn_metin_durdur, "common.stop")
         self.btn_metin_durdur.setFixedHeight(34)
         self.btn_metin_durdur.setEnabled(False)
         self.btn_metin_durdur.setStyleSheet("background-color: #dc2626; color: white; border: none; padding: 4px 10px;")
@@ -359,10 +436,11 @@ class UzunMetinAltSekmeMixin:
         self.progress_metin.setMinimumWidth(150)
         self.progress_metin.setRange(0, 100)
         self.progress_metin.setValue(0)
-        self.progress_metin.setFormat("Hazır (%p%)")
+        bind_format(self.progress_metin, "longtext.progress_ready")
         alt_bar.addWidget(self.progress_metin, stretch=1)
 
-        self.btn_metin_tam_dinle = QPushButton("🔊 Tümünü Dinle")
+        self.btn_metin_tam_dinle = QPushButton()
+        bind_text(self.btn_metin_tam_dinle, "longtext.btn_play_all")
         self.btn_metin_tam_dinle.setFixedHeight(34)
         self.btn_metin_tam_dinle.setEnabled(False)
         self.btn_metin_tam_dinle.clicked.connect(lambda: self.ana_pencere.ses_dosyasini_cal(self.son_birlesik_metin_yolu))
@@ -372,7 +450,8 @@ class UzunMetinAltSekmeMixin:
         self.cmb_metin_guc.setFixedHeight(34)
         alt_bar.addWidget(self.cmb_metin_guc)
 
-        self.btn_metin_klasor_ac = QPushButton("📂 Klasörü Aç")
+        self.btn_metin_klasor_ac = QPushButton()
+        bind_text(self.btn_metin_klasor_ac, "longtext.btn_open_folder")
         self.btn_metin_klasor_ac.setFixedHeight(34)
         self.btn_metin_klasor_ac.setStyleSheet(
             "background-color: #0284c7; color: white; border: none; padding: 4px 10px; font-weight: bold;"
@@ -384,7 +463,7 @@ class UzunMetinAltSekmeMixin:
         return sayfa
 
     def _metin_ust_cikti_sec(self) -> None:
-        klasor = QFileDialog.getExistingDirectory(self, "Okuma Metni Çıktı Klasörü Seç", self.edt_metin_ust_cikti.text())
+        klasor = QFileDialog.getExistingDirectory(self, tr("longtext.okuma_metni_cikti_klasoru_sec"), self.edt_metin_ust_cikti.text())
         if klasor:
             self.edt_metin_ust_cikti.setText(klasor)
 
@@ -412,7 +491,7 @@ class UzunMetinAltSekmeMixin:
             if filtre == "SECILENLER" and self.secili_metin_indisleri and (i not in self.secili_metin_indisleri):
                 continue
             isaret = "🎯 " if i in self.secili_metin_indisleri else ""
-            self.cmb_hazir_metin.addItem(f"{isaret}{m.get('id')} — {m.get('baslik_tr', '')}", i)
+            add_combo_item(self.cmb_hazir_metin, "dialogue.text", i, isaret=isaret, v1=m.get('id'), v2=m.get('baslik_tr', ''))
         if mevcut_gercek_idx is not None:
             idx_bul = self.cmb_hazir_metin.findData(mevcut_gercek_idx)
             if idx_bul >= 0:
@@ -423,28 +502,26 @@ class UzunMetinAltSekmeMixin:
 
         gorunen = 0
         for r in range(self.tablo_metin_cumleler.rowCount()):
-            durum_txt = self.tablo_metin_cumleler.item(r, 3).text() if self.tablo_metin_cumleler.item(r, 3) else ""
+            kod = item_status_code(self.tablo_metin_cumleler.item(r, 3))
             gizle = False
             if filtre == "HATALILAR":
-                gizle = ("❌" not in durum_txt)
+                gizle = not status_is_failed(kod)
             elif filtre == "TAMAMLANANLAR":
-                gizle = ("✅" not in durum_txt and "⏭️" not in durum_txt)
+                gizle = not status_is_ok(kod)
             self.tablo_metin_cumleler.setRowHidden(r, gizle)
             if not gizle:
                 gorunen += 1
 
-        secili_not = f" | 🎯 {len(self.secili_metin_indisleri)} metin seçili" if self.secili_metin_indisleri else ""
-        self.lbl_metin_sayac.setText(
-            f"📋 Adım 3 — Okuma Metni Cümle Kuyruğu ({gorunen}/{self.tablo_metin_cumleler.rowCount()} cümle görünür • Toplam {len(self.metin_listesi)} metin{secili_not})"
-        )
+        secili_not = tr("longtext.metin_secili", secili_metin_indisleri_count=len(self.secili_metin_indisleri)) if self.secili_metin_indisleri else ""
+        bind_text(self.lbl_metin_sayac, "longtext.adim_3_okuma_metni_cumle", gorunen=gorunen, v1=self.tablo_metin_cumleler.rowCount(), metin_listesi_count=len(self.metin_listesi), secili_not=secili_not)
 
     def _metin_hatalilari_uret(self) -> None:
         hatali = [
             r for r in range(self.tablo_metin_cumleler.rowCount())
-            if self.tablo_metin_cumleler.item(r, 3) and "❌" in self.tablo_metin_cumleler.item(r, 3).text()
+            if status_is_failed(item_status_code(self.tablo_metin_cumleler.item(r, 3)))
         ]
         if not hatali:
-            QMessageBox.information(self, "Hatalı Satır Yok", "Metin tablosunda yeniden üretilecek hatalı (❌) cümle bulunamadı.")
+            QMessageBox.information(self, tr("batch.hatali_satir_yok"), tr("longtext.metin_tablosunda_yeniden_uretilecek_hata"))
             return
         self._uzun_metin_sentez_ve_birlestir_baslat(sadece_satirlar=hatali)
 
@@ -474,18 +551,18 @@ class UzunMetinAltSekmeMixin:
                     yol.unlink()
                 except OSError:
                     pass
-                self.tablo_metin_cumleler.setItem(r, 3, QTableWidgetItem(f"❌ Bozuk: {neden[:22]}"))
+                self.tablo_metin_cumleler.setItem(r, 3, _metin_durum_hucresi(STATUS_CORRUPT, str(neden)[:22]))
                 self.tablo_metin_cumleler.setCellWidget(r, 4, self._metin_islem_hucresi_olustur(r, ""))
                 _tablo_satirini_vurgula(self.tablo_metin_cumleler, r, "hata", self.koyu_tema, metin_sutunlari=(0, 1, 3))
         if bozuk_indisler:
             if QMessageBox.question(
-                self, "Bozuk Cümle Sesi Tespit Edildi",
-                f"Taranan {incelenen} cümleden {len(bozuk_indisler)} tanesi cızırtılı/bozuk bulundu.\nŞimdi yeniden üretilsin mi?",
+                self, tr("longtext.bozuk_cumle_sesi_tespit_edildi"),
+                tr("longtext.taranan_cumleden_tanesi_cizirtili_bozuk", incelenen=incelenen, bozuk_indisler_count=len(bozuk_indisler)),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes
             ) == QMessageBox.Yes:
                 self._uzun_metin_sentez_ve_birlestir_baslat(sadece_satirlar=bozuk_indisler)
         else:
-            QMessageBox.information(self, "Denetim Temiz", f"Taranan {incelenen} cümle sesinin tamamı sağlam.")
+            QMessageBox.information(self, tr("dialogue.denetim_temiz"), tr("longtext.taranan_cumle_sesinin_tamami_saglam", incelenen=incelenen))
 
     def _metin_islem_hucresi_olustur(self, row_idx: int, uretilen_yol: str = "") -> QWidget:
         kutu = QWidget()
@@ -494,16 +571,17 @@ class UzunMetinAltSekmeMixin:
         h.setSpacing(4)
 
         if uretilen_yol and os.path.exists(uretilen_yol):
-            btn_dinle = QPushButton("🔊 Dinle")
+            btn_dinle = bind_text(QPushButton(), "batch.dinle")
             btn_dinle.setFixedHeight(26)
-            btn_dinle.setToolTip(f"Üretilen Cümleyi Dinle: {uretilen_yol}")
+            bind_tooltip(btn_dinle, "longtext.uretilen_cumleyi_dinle", uretilen_yol=uretilen_yol)
+            btn_dinle.setProperty(_P_SES_YOLU, uretilen_yol)
             btn_dinle.setStyleSheet("background-color: #0284c7; color: white; border: none; padding: 2px 8px;")
             btn_dinle.clicked.connect(lambda checked=False, p=uretilen_yol: self.ana_pencere.ses_dosyasini_cal(p))
             h.addWidget(btn_dinle)
 
-        btn_uret = QPushButton("🔄 Yeniden" if (uretilen_yol and os.path.exists(uretilen_yol)) else "🎙️ Üret")
+        btn_uret = bind_text(QPushButton(), "batch.yeniden" if (uretilen_yol and os.path.exists(uretilen_yol)) else "batch.uret")
         btn_uret.setFixedHeight(26)
-        btn_uret.setToolTip("Yalnızca bu cümleyi tek başına üretir / yeniler.")
+        bind_tooltip(btn_uret, "longtext.yalnizca_bu_cumleyi_tek_basina")
         btn_uret.clicked.connect(lambda checked=False, r=row_idx: self._uzun_metin_sentez_ve_birlestir_baslat(sadece_satirlar=[r]))
         h.addWidget(btn_uret)
         return kutu
@@ -588,7 +666,7 @@ class UzunMetinAltSekmeMixin:
         self.tablo_metin_cumleler.setRowCount(0)
         self.edt_metin_id.setText("")
         self.progress_metin.setValue(0)
-        self.progress_metin.setFormat("Kaynak kaldırıldı (Metin boş)")
+        bind_format(self.progress_metin, "longtext.kaynak_kaldirildi_metin_bos")
         self._metin_filtresini_uygula()
         self.oturum_durumunu_kaydet()
 
@@ -608,9 +686,9 @@ class UzunMetinAltSekmeMixin:
     def _disaridan_metin_dosyasi_ac(self) -> None:
         dosya, _ = QFileDialog.getOpenFileName(
             self,
-            "Okuma Metni Dosyası Seç (.json / .txt)",
+            tr("longtext.okuma_metni_dosyasi_sec_json"),
             str(Path.home() / "Desktop"),
-            "Metin ve JSON Dosyaları (*.json *.txt)",
+            tr_raw("longtext.metin_ve_json_dosyalari_json.filter"),
         )
         if not dosya:
             return
@@ -629,10 +707,8 @@ class UzunMetinAltSekmeMixin:
                     self.oturum_durumunu_kaydet()
                     QMessageBox.information(
                         self,
-                        "Metinler Yüklendi",
-                        f"Toplam {len(veri)} okuma metni başarıyla yüklendi.\n\n"
-                        "• Tek bir metni üretmek için '🎬 Seçiliyi Üret' butonuna,\n"
-                        "• İstediğiniz metinleri seçip ayrı klasörlerde üretmek için '📚 Çoklu Seç & Üret...' butonuna basabilirsiniz.",
+                        tr("longtext.metinler_yuklendi"),
+                        tr("longtext.toplam_okuma_metni_basariyla_yuklendi", veri_count=len(veri)),
                     )
                     return
             with open(yol, "r", encoding="utf-8-sig") as f:
@@ -642,7 +718,7 @@ class UzunMetinAltSekmeMixin:
                 cumleler = uzun_metni_cumlelere_bol(icerik)
                 yeni_kayit = {
                     "id": yeni_id,
-                    "baslik_tr": f"Özel Metin: {yol.stem}",
+                    "baslik_tr": tr("longtext.ozel_metin", stem=yol.stem),
                     "satirlar": [{"sira": i + 1, "arapca": c} for i, c in enumerate(cumleler)],
                 }
                 self.metin_listesi.append(yeni_kayit)
@@ -650,7 +726,7 @@ class UzunMetinAltSekmeMixin:
                 self.cmb_hazir_metin.setCurrentIndex(len(self.metin_listesi) - 1)
                 self.oturum_durumunu_kaydet()
         except Exception as e:
-            QMessageBox.critical(self, "Hata", f"Metin dosyası okunamadı:\n{e}")
+            QMessageBox.critical(self, tr("common.error"), tr("longtext.metin_dosyasi_okunamadi", e=e))
 
     def _coklu_grup_degisti_metin(self, grup_id: str) -> None:
         """Çoklu metin üretimi sırasında aktif okuma metnini ekranda canlı olarak açar."""
@@ -689,7 +765,7 @@ class UzunMetinAltSekmeMixin:
             ak_item.setForeground(QColor("#10b981"))
             self.tablo_metin_cumleler.setItem(r_idx, 2, ak_item)
 
-            self.tablo_metin_cumleler.setItem(r_idx, 3, QTableWidgetItem("⏳ Hazır"))
+            self.tablo_metin_cumleler.setItem(r_idx, 3, _metin_durum_hucresi(STATUS_READY))
             self.tablo_metin_cumleler.setCellWidget(r_idx, 4, self._metin_islem_hucresi_olustur(r_idx, ""))
 
             aktif_idx = self.cmb_hazir_metin.currentData()
@@ -701,11 +777,11 @@ class UzunMetinAltSekmeMixin:
 
     def _metin_secili_cumle_sil(self) -> None:
         if self.ozel_worker is not None and self.ozel_worker.isRunning():
-            QMessageBox.warning(self, "İşlem Sürüyor", "Seslendirme devam ederken satır silinemez.")
+            QMessageBox.warning(self, tr("batch.islem_suruyor"), tr("dialogue.seslendirme_devam_ederken_satir_silineme"))
             return
         secili = self.tablo_metin_cumleler.currentRow()
         if secili < 0:
-            QMessageBox.information(self, "Satır Seçilmedi", "Lütfen silmek istediğiniz cümle satırına tablodan tıklayın.")
+            QMessageBox.information(self, tr("batch.satir_secilmedi"), tr("longtext.lutfen_silmek_istediginiz_cumle_satirina"))
             return
 
         aktif_idx = self.cmb_hazir_metin.currentData()
@@ -724,8 +800,10 @@ class UzunMetinAltSekmeMixin:
                 mevcut_w = self.tablo_metin_cumleler.cellWidget(r_i, 4)
                 if isinstance(mevcut_w, QWidget):
                     for btn in mevcut_w.findChildren(QPushButton):
-                        if "Dinle" in btn.text():
-                            uretilen_yol = btn.toolTip().replace("Üretilen Cümleyi Dinle: ", "").strip()
+                        # Ses yolu görünen metinden değil, dil-bağımsız dinamik özellikten okunur.
+                        yol_ozellik = btn.property(_P_SES_YOLU)
+                        if yol_ozellik:
+                            uretilen_yol = str(yol_ozellik)
                             break
                 self.tablo_metin_cumleler.setCellWidget(r_i, 4, self._metin_islem_hucresi_olustur(r_i, uretilen_yol))
             self._metin_filtresini_uygula()
@@ -788,15 +866,13 @@ class UzunMetinAltSekmeMixin:
                 ak_item.setForeground(QColor("#10b981"))
                 self.tablo_metin_cumleler.setItem(r_idx, 2, ak_item)
 
-                durum_str = "✅ Hazır (Mevcut)" if mevcut_yol_str else "⏳ Hazır"
-                self.tablo_metin_cumleler.setItem(r_idx, 3, QTableWidgetItem(durum_str))
+                durum_kodu = STATUS_EXISTING if mevcut_yol_str else STATUS_READY
+                self.tablo_metin_cumleler.setItem(r_idx, 3, _metin_durum_hucresi(durum_kodu))
                 self.tablo_metin_cumleler.setCellWidget(r_idx, 4, self._metin_islem_hucresi_olustur(r_idx, mevcut_yol_str))
 
-            self.lbl_metin_sayac.setText(
-                f"📋 Adım 3 — Okuma Metni Cümle Kuyruğu ({len(satir_nesneleri)} cümle • Aktif: {m_id})"
-            )
+            bind_text(self.lbl_metin_sayac, "longtext.adim_3_okuma_metni_cumle_2", satir_nesneleri_count=len(satir_nesneleri), m_id=m_id)
             if self.ozel_worker is None or not self.ozel_worker.isRunning():
-                self.progress_metin.setFormat("Hazır (%p%)")
+                bind_format(self.progress_metin, "batch.hazir_p")
         finally:
             self._metin_tablo_yukleniyor = False
 
@@ -827,7 +903,7 @@ class UzunMetinAltSekmeMixin:
                 ak_item.setForeground(QColor("#10b981"))
                 self.tablo_metin_cumleler.setItem(r_idx, 2, ak_item)
 
-                self.tablo_metin_cumleler.setItem(r_idx, 3, QTableWidgetItem("⏳ Hazır"))
+                self.tablo_metin_cumleler.setItem(r_idx, 3, _metin_durum_hucresi(STATUS_READY))
                 self.tablo_metin_cumleler.setCellWidget(r_idx, 4, self._metin_islem_hucresi_olustur(r_idx, ""))
 
             aktif_idx = self.cmb_hazir_metin.currentData()
@@ -843,7 +919,7 @@ class UzunMetinAltSekmeMixin:
         if self.tablo_metin_cumleler.rowCount() == 0:
             self._uzun_metni_parcalara_ayir_ve_tabloya_yaz()
         if self.tablo_metin_cumleler.rowCount() == 0:
-            QMessageBox.warning(self, "Metin Boş", "Lütfen seslendirilecek bir Arapça metin girin.")
+            QMessageBox.warning(self, tr("dialogue.metin_bos"), tr("longtext.lutfen_seslendirilecek_bir_arapca_metin"))
             return
         if not self._ozel_isci_hazirla_ve_bekle():
             return
@@ -886,7 +962,7 @@ class UzunMetinAltSekmeMixin:
             })
 
         if not any(s.get("arapca") for s in satirlar):
-            QMessageBox.warning(self, "Metin Boş", "Seslendirilecek dolu bir cümle satırı bulunamadı.")
+            QMessageBox.warning(self, tr("dialogue.metin_bos"), tr("longtext.seslendirilecek_dolu_bir_cumle_satiri"))
             return
 
         m_id = guvenli_kimlik_temizle(self.edt_metin_id.text().strip(), varsayilan="metin_001")
@@ -899,7 +975,7 @@ class UzunMetinAltSekmeMixin:
         self.btn_metin_duraklat.setEnabled(True)
         self.btn_metin_durdur.setEnabled(True)
         self.progress_metin.setValue(2)
-        self.progress_metin.setFormat("Başlatılıyor... (%p%)")
+        bind_format(self.progress_metin, "dialogue.baslatiliyor_p")
         
         self._son_metin_tek_satir_mi = bool(sadece_satirlar is not None and len(sadece_satirlar) <= 1)
         
@@ -929,12 +1005,12 @@ class UzunMetinAltSekmeMixin:
 
     def _coklu_metin_sec_ve_uret_diyalogu(self) -> None:
         if not self.metin_listesi:
-            QMessageBox.warning(self, "Metin Yok", "Lütfen önce '📂 Dosya Aç' veya '✨ Demo' ile okuma metni yükleyin.")
+            QMessageBox.warning(self, tr("longtext.metin_yok"), tr("longtext.lutfen_once_dosya_ac_veya"))
             return
 
         dlg = CokluKayitSecimDialog(
             self.metin_listesi,
-            baslik="Çoklu Okuma Metni Seçimi — Ayrı Klasörlerde Toplu Seslendirme",
+            baslik=tr("longtext.coklu_okuma_metni_secimi_ayri"),
             varsayilan_hepsi_secili=False if self.secili_metin_indisleri else True,
             onceden_secili_indisler=self.secili_metin_indisleri,
             koyu_tema=self.koyu_tema,
@@ -996,7 +1072,7 @@ class UzunMetinAltSekmeMixin:
         self.btn_metin_duraklat.setEnabled(True)
         self.btn_metin_durdur.setEnabled(True)
         self.progress_metin.setValue(2)
-        self.progress_metin.setFormat("Çoklu üretim başlatılıyor... (%p%)")
+        bind_format(self.progress_metin, "dialogue.coklu_uretim_baslatiliyor_p")
         
         self._son_metin_tek_satir_mi = False
         
@@ -1030,17 +1106,19 @@ class UzunMetinAltSekmeMixin:
     def _metin_satir_durumu_guncelle(self, idx: int, durum: str, dosya_yolu: str) -> None:
         if idx < 0 or idx >= self.tablo_metin_cumleler.rowCount():
             return
-        self.tablo_metin_cumleler.setItem(idx, 3, QTableWidgetItem(durum))
-        if "🎙️" in durum:
+        # İşçi yükü: "STATUS_X", "STATUS_X|detay" veya eski Türkçe metin → dil-bağımsız kod
+        kod, detay = status_code_from_legacy(durum)
+        self.tablo_metin_cumleler.setItem(idx, 3, _metin_durum_hucresi(kod, detay))
+        if kod == STATUS_GENERATING:
             for r in range(self.tablo_metin_cumleler.rowCount()):
                 if r != idx:
-                    eski_d = self.tablo_metin_cumleler.item(r, 3).text() if self.tablo_metin_cumleler.item(r, 3) else ""
-                    eski_tip = "tamam" if ("✅" in eski_d or "⏭️" in eski_d) else ("hata" if "❌" in eski_d else "normal")
+                    eski_kod = item_status_code(self.tablo_metin_cumleler.item(r, 3))
+                    eski_tip = "tamam" if status_is_ok(eski_kod) else ("hata" if status_is_failed(eski_kod) else "normal")
                     _tablo_satirini_vurgula(self.tablo_metin_cumleler, r, eski_tip, self.koyu_tema, metin_sutunlari=(0, 1, 3))
             _tablo_satirini_vurgula(self.tablo_metin_cumleler, idx, "aktif", self.koyu_tema, metin_sutunlari=(0, 1, 3))
-        elif "✅" in durum or "⏭️" in durum:
+        elif status_is_ok(kod):
             _tablo_satirini_vurgula(self.tablo_metin_cumleler, idx, "tamam", self.koyu_tema, metin_sutunlari=(0, 1, 3))
-        elif "❌" in durum:
+        elif status_is_failed(kod):
             _tablo_satirini_vurgula(self.tablo_metin_cumleler, idx, "hata", self.koyu_tema, metin_sutunlari=(0, 1, 3))
         else:
             _tablo_satirini_vurgula(self.tablo_metin_cumleler, idx, "normal", self.koyu_tema, metin_sutunlari=(0, 1, 3))
@@ -1053,7 +1131,7 @@ class UzunMetinAltSekmeMixin:
         self.btn_metin_uret.setEnabled(True)
         self.btn_metin_coklu_uret.setEnabled(True)
         self.btn_metin_duraklat.setEnabled(False)
-        self.btn_metin_duraklat.setText("⏸️ Duraklat")
+        bind_text(self.btn_metin_duraklat, "common.pause")
         self.btn_metin_durdur.setEnabled(False)
         self.oturum_durumunu_kaydet()
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
@@ -1061,7 +1139,7 @@ class UzunMetinAltSekmeMixin:
 
         if basarili:
             self.progress_metin.setValue(100)
-            self.progress_metin.setFormat("✅ Tamamlandı (%100)")
+            bind_format(self.progress_metin, "dialogue.tamamlandi_100")
             if birlesik_yol and os.path.exists(birlesik_yol):
                 self.son_birlesik_metin_yolu = birlesik_yol
                 self.ana_pencere.son_erkek_veya_tek_ses = birlesik_yol
@@ -1075,6 +1153,9 @@ class UzunMetinAltSekmeMixin:
             if birlesik_yol and os.path.exists(birlesik_yol):
                 self.ana_pencere.ses_dosyasini_cal(birlesik_yol)
         else:
-            self.progress_metin.setFormat("⏹️ Durduruldu / Yeni işleme hazır")
-            if "durduruldu" not in mesaj.lower():
-                QMessageBox.warning(self, "Diyalog / Metin Uyarısı", mesaj)
+            bind_format(self.progress_metin, "common.stopped_ready")
+            # Durdurma kararı mesaj metninden değil, işçinin dil-bağımsız sonuç kodundan okunur.
+            w = self.ozel_worker
+            kullanici_durdurdu = bool(getattr(w, "kullanici_durdurdu", False)) or getattr(w, "sonuc_kodu", "") == "STOPPED"
+            if not kullanici_durdurdu:
+                QMessageBox.warning(self, tr("longtext.diyalog_metin_uyarisi"), mesaj)

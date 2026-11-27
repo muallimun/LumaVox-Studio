@@ -55,6 +55,34 @@ from ui.theme_and_params import (
     profesyonel_arapca_font_olustur,
     studyo_tema_qss_olustur,
 )
+from ui.i18n_bridge import (
+    tr,
+    bind_text,
+    bind_tooltip,
+    bind_window_title,
+    fix_direction,
+    on_language_changed,
+)
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+)
 
 _OTURUMDA_HAREKE_UYARISI_GOSTERME: bool = False
 
@@ -518,32 +546,51 @@ def _kelime_hareke_orani_hesapla(kelime: str, cumle_sonu_mu: bool = False) -> Tu
     return harekeli_harf_sayisi, hedef_harf_sayisi, eksik_var
 
 
+def hareke_analizi_etiketi(analiz: Dict[str, Any]) -> str:
+    """Analiz sonucunun etiketini GEÇERLİ arayüz dilinde yeniden üretir.
+
+    ``arapca_hareke_analizi_yap`` sonucundaki ``etiket`` alanı çağrı anındaki dilde
+    üretilir; dil değişiminde etiketi yenilemek için bu yardımcıyı (veya
+    ``bind_text(lbl, analiz["etiket_anahtari"], **analiz["etiket_args"])``) kullanın.
+    """
+    anahtar = str(analiz.get("etiket_anahtari") or "")
+    if not anahtar:
+        return str(analiz.get("etiket", ""))
+    args = analiz.get("etiket_args") or {}
+    return tr(anahtar, **args)
+
+
+def _analiz_sonucu(
+    oran: int, eksik: int, durum: str, anahtar: str, renk: str, spark_uygun: bool, **args: Any
+) -> Dict[str, Any]:
+    return {
+        "oran": oran,
+        "eksik_kelime_sayisi": eksik,
+        "durum": durum,
+        "etiket": tr(anahtar, **args),
+        "etiket_anahtari": anahtar,
+        "etiket_args": dict(args),
+        "renk": renk,
+        "spark_uygun": spark_uygun,
+    }
+
+
 def arapca_hareke_analizi_yap(metin: str) -> Dict[str, Any]:
     """
     Hem harf bazlı gerçek hareke oranını hem de son/iç harfi harekesiz bırakılmış
     kelime sayısını hesaplar.
+
+    Dönüş alanları: ``oran``, ``eksik_kelime_sayisi``, ``durum`` (dil-bağımsız kod:
+    "bos"/"tam"/"kismi"/"harekesiz"), ``etiket`` (yerelleştirilmiş görünen metin),
+    ``etiket_anahtari`` + ``etiket_args`` (canlı dil değişimi için), ``renk``, ``spark_uygun``.
     """
     temiz = str(metin or "").strip()
     if not temiz:
-        return {
-            "oran": 0,
-            "eksik_kelime_sayisi": 0,
-            "durum": "bos",
-            "etiket": "⚪ Metin Boş",
-            "renk": "#64748b",
-            "spark_uygun": False,
-        }
+        return _analiz_sonucu(0, 0, "bos", "tashkeel.analysis_empty", "#64748b", False)
 
     kelimeler = [k for k in temiz.split() if ARAPCA_HARF_REGEX.search(k)]
     if not kelimeler:
-        return {
-            "oran": 0,
-            "eksik_kelime_sayisi": 0,
-            "durum": "bos",
-            "etiket": "⚪ Arapça Harf Yok",
-            "renk": "#64748b",
-            "spark_uygun": False,
-        }
+        return _analiz_sonucu(0, 0, "bos", "tashkeel.analysis_no_arabic", "#64748b", False)
 
     toplam_harekeli_harf = 0
     toplam_hedef_harf = 0
@@ -562,33 +609,20 @@ def arapca_hareke_analizi_yap(metin: str) -> Dict[str, Any]:
     oran = 100 if toplam_hedef_harf == 0 else min(100, int(round((toplam_harekeli_harf / float(max(1, toplam_hedef_harf))) * 100)))
 
     if oran >= 84 and eksik_kelime_sayisi == 0:
-        return {
-            "oran": oran,
-            "eksik_kelime_sayisi": 0,
-            "durum": "tam",
-            "etiket": f"🟢 Tam Harekeli (%{oran}) — Spark-TTS İçin İdeal",
-            "renk": "#10b981",
-            "spark_uygun": True,
-        }
+        return _analiz_sonucu(oran, 0, "tam", "tashkeel.analysis_full", "#10b981", True, percent=oran)
     elif oran >= 20:
-        ek_not = f" ({eksik_kelime_sayisi} kelimede eksik hareke var)" if eksik_kelime_sayisi > 0 else ""
-        return {
-            "oran": oran,
-            "eksik_kelime_sayisi": eksik_kelime_sayisi,
-            "durum": "kismi",
-            "etiket": f"🟡 Kısmi Harekeli (%{oran}){ek_not} — '✨ Otomatik Harekele'ye Basın",
-            "renk": "#f59e0b",
-            "spark_uygun": False,
-        }
+        if eksik_kelime_sayisi > 0:
+            return _analiz_sonucu(
+                oran, eksik_kelime_sayisi, "kismi", "tashkeel.analysis_partial_missing", "#f59e0b", False,
+                percent=oran, count=eksik_kelime_sayisi,
+            )
+        return _analiz_sonucu(
+            oran, eksik_kelime_sayisi, "kismi", "tashkeel.analysis_partial", "#f59e0b", False, percent=oran
+        )
     else:
-        return {
-            "oran": oran,
-            "eksik_kelime_sayisi": eksik_kelime_sayisi,
-            "durum": "harekesiz",
-            "etiket": f"🔴 Harekesiz Metin (%{oran}) — Spark-TTS İçin Harekeleme Zorunlu!",
-            "renk": "#ef4444",
-            "spark_uygun": False,
-        }
+        return _analiz_sonucu(
+            oran, eksik_kelime_sayisi, "harekesiz", "tashkeel.analysis_none", "#ef4444", False, percent=oran
+        )
 
 
 class ArapcaHarekelemeMotoru:
@@ -813,18 +847,45 @@ class ArapcaHarekelemeMotoru:
 
         return hareke_siralamasini_normallestir("".join(sonuc_parcalar))
 
+    # Dil-bağımsız harekeleme kaynağı kodları → çeviri anahtarları
+    KAYNAK_BOS = "BOS"
+    KAYNAK_YEREL = "YEREL"
+    KAYNAK_CEVRIMICI = "CEVRIMICI"
+    _KAYNAK_ANAHTARLARI: Dict[str, str] = {
+        "BOS": "tashkeel.source_empty",
+        "YEREL": "tashkeel.source_local",
+        "CEVRIMICI": "tashkeel.source_online",
+    }
+
+    @classmethod
+    def kaynak_etiketi_getir(cls, kaynak_kodu: str) -> str:
+        """Kaynak kodunun (BOS/YEREL/CEVRIMICI) geçerli dildeki görünen etiketi."""
+        anahtar = cls._KAYNAK_ANAHTARLARI.get(str(kaynak_kodu or ""), "")
+        return tr(anahtar) if anahtar else str(kaynak_kodu or "")
+
     @classmethod
     def metni_otomatik_harekele(
         cls, metin: str, cevrimici_dene: bool = True, cevrimici_zorla: bool = False
     ) -> Tuple[str, str]:
+        """(harekeli_metin, yerelleştirilmiş_kaynak_etiketi) döndürür."""
+        sonuc_metin, kaynak_kodu = cls.metni_otomatik_harekele_kodlu(
+            metin, cevrimici_dene=cevrimici_dene, cevrimici_zorla=cevrimici_zorla
+        )
+        return sonuc_metin, cls.kaynak_etiketi_getir(kaynak_kodu)
+
+    @classmethod
+    def metni_otomatik_harekele_kodlu(
+        cls, metin: str, cevrimici_dene: bool = True, cevrimici_zorla: bool = False
+    ) -> Tuple[str, str]:
+        """(harekeli_metin, dil-bağımsız kaynak kodu: BOS/YEREL/CEVRIMICI) döndürür."""
         ham = str(metin or "").strip()
         if not ham:
-            return "", "Boş metin"
+            return "", cls.KAYNAK_BOS
 
         ham_duzeltilmis = re.sub(r"ل[\u064B-\u0652]*ا\s*ب[\u064B-\u0652]*د[\u064B-\u0652]*", "لَا بُدَّ", ham)
 
         baz_metin = ham_duzeltilmis
-        kaynak_etiketi = "📚 Yerel Eğitim Sözlüğü + Tam İ'rab Motoru"
+        kaynak_etiketi = cls.KAYNAK_YEREL
 
         mevcut_analiz = arapca_hareke_analizi_yap(ham_duzeltilmis)
         if cevrimici_zorla or (cevrimici_dene and mevcut_analiz["oran"] < 75):
@@ -832,7 +893,7 @@ class ArapcaHarekelemeMotoru:
             cevrimici_sonuc = cls._cevrimici_mishkal_harekele(yalin_girdi, zorla=cevrimici_zorla)
             if cevrimici_sonuc:
                 baz_metin = cevrimici_sonuc
-                kaynak_etiketi = "✨ Çevrimiçi Neural Tashkeel + Tam İ'rab Tamamlayıcı"
+                kaynak_etiketi = cls.KAYNAK_CEVRIMICI
 
         satirlar = baz_metin.splitlines()
         tamamlanmis_satirlar: List[str] = []
@@ -878,7 +939,7 @@ class HarekeUyariVeOnayDialog(QDialog):
         self.onaylanan_metin = orijinal_metin
         self.secim_sonucu = "IPTAL"
 
-        self.setWindowTitle("⚠️ Harekesiz / Eksik Harekeli Metin Tespit Edildi")
+        bind_window_title(self, "tashkeel.dlg_window_title")
         self.setMinimumSize(860, 520)
         self.resize(910, 560)
         self.setStyleSheet(studyo_tema_qss_olustur("koyu" if koyu_tema else "aydinlik"))
@@ -887,70 +948,67 @@ class HarekeUyariVeOnayDialog(QDialog):
         layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(10)
 
-        analiz = arapca_hareke_analizi_yap(orijinal_metin)
-        uyari_baslik = QLabel(
-            f"⚠️ <b>Harekesiz / Eksik Harekeli Metin Tespit Edildi ({analiz['etiket']})</b>"
-        )
+        self._analiz = arapca_hareke_analizi_yap(orijinal_metin)
+        self.lbl_uyari_baslik = QLabel()
+        uyari_baslik = self.lbl_uyari_baslik
         uyari_baslik.setWordWrap(True)
         uyari_baslik.setStyleSheet("font-size: 11.5pt; color: #f59e0b;")
         layout.addWidget(uyari_baslik)
 
-        aciklama = QLabel(
-            "Seçili olan <b>⭐ Spark-TTS (24kHz BiCodec)</b> ses klonlama motoru yalnızca <b>tam harekeli Arapça metinlerle</b> "
-            "eğitilmiştir; harekesiz kelimelerde erken durabilir veya yanlış sesler üretebilir.<br>"
-            "Aşağıda metninizin <b>Tam Harekelenmiş</b> halini görebilir, dilerseniz düzenleyip onaylayabilirsiniz:"
-        )
+        aciklama = QLabel()
+        bind_text(aciklama, "tashkeel.dlg_desc_html")
         aciklama.setWordWrap(True)
         layout.addWidget(aciklama)
 
-        oto_metin, kaynak_bilgi = ArapcaHarekelemeMotoru.metni_otomatik_harekele(orijinal_metin)
+        oto_metin, self._kaynak_kodu = ArapcaHarekelemeMotoru.metni_otomatik_harekele_kodlu(orijinal_metin)
 
         ust_arac = QHBoxLayout()
-        self.lbl_kaynak = QLabel(f"🔍 Harekeleme Kaynağı: <b>{kaynak_bilgi}</b>")
+        self.lbl_kaynak = QLabel()
         self.lbl_kaynak.setStyleSheet("color: #10b981; font-size: 9.5pt;")
         ust_arac.addWidget(self.lbl_kaynak)
         ust_arac.addStretch()
 
-        btn_mishkal = QPushButton("🌐 Çevrimiçi (Mishkal) Dene")
+        btn_mishkal = QPushButton()
+        bind_text(btn_mishkal, "tashkeel.btn_mishkal")
         btn_mishkal.setFixedHeight(26)
-        btn_mishkal.setToolTip("Metni çevrimiçi Mishkal Neural Tashkeel servisiyle yeniden harekeler.")
+        bind_tooltip(btn_mishkal, "tashkeel.btn_mishkal_tip")
         btn_mishkal.setStyleSheet("background-color: #0284c7; color: white; border: none; padding: 2px 10px;")
         btn_mishkal.clicked.connect(self._mishkal_ile_yeniden_dene)
         ust_arac.addWidget(btn_mishkal)
 
         harekeler = [
-            ("Fetha (ـَ)", "\u064E"),
-            ("Kesra (ـِ)", "\u0650"),
-            ("Damme (ـُ)", "\u064F"),
-            ("Sükûn (ـْ)", "\u0652"),
-            ("Şedde (ـّ)", "\u0651"),
-            ("Tenvin (ـٌ)", "\u064C"),
+            ("tashkeel.mark_fatha", "\u064E"),
+            ("tashkeel.mark_kasra", "\u0650"),
+            ("tashkeel.mark_damma", "\u064F"),
+            ("tashkeel.mark_sukun", "\u0652"),
+            ("tashkeel.mark_shadda", "\u0651"),
+            ("tashkeel.mark_tanwin", "\u064C"),
         ]
-        for etiket, ch in harekeler:
-            b = QPushButton(etiket)
+        for etiket_anahtari, ch in harekeler:
+            b = QPushButton()
+            bind_text(b, etiket_anahtari)
             b.setFixedHeight(26)
             b.clicked.connect(lambda checked=False, k=ch: self._hareke_ekle(k))
             ust_arac.addWidget(b)
         layout.addLayout(ust_arac)
 
         self.txt_harekeli = QTextEdit()
-        self.txt_harekeli.setLayoutDirection(Qt.RightToLeft)
+        fix_direction(self.txt_harekeli, "rtl")
         self.txt_harekeli.setFont(profesyonel_arapca_font_olustur())
         self.txt_harekeli.setPlainText(oto_metin)
         layout.addWidget(self.txt_harekeli, stretch=1)
 
         ipucu_ve_oturum_bar = QHBoxLayout()
-        self.chk_oturum_boyunca_gosterme = QCheckBox("Bu oturum boyunca bir daha gösterme")
+        self.chk_oturum_boyunca_gosterme = QCheckBox()
+        bind_text(self.chk_oturum_boyunca_gosterme, "tashkeel.chk_dont_show_session")
         self.chk_oturum_boyunca_gosterme.setChecked(not oturumda_hareke_uyarisi_aktif_mi())
         self.chk_oturum_boyunca_gosterme.setStyleSheet("font-weight: bold; color: #0284c7;")
-        self.chk_oturum_boyunca_gosterme.setToolTip(
-            "İşaretlendiğinde uygulama kapatılana kadar bu uyarı penceresi tekrar gösterilmez.\n"
-            "Uygulama yeniden başlatıldığında varsayılan uyarı davranışı otomatik olarak geri yüklenir."
-        )
+        bind_tooltip(self.chk_oturum_boyunca_gosterme, "tashkeel.chk_dont_show_session_tip")
         ipucu_ve_oturum_bar.addWidget(self.chk_oturum_boyunca_gosterme)
         ipucu_ve_oturum_bar.addStretch()
 
-        ipucu = QLabel("💡 <i>Onayladığınız kelimeler Stüdyo Telaffuz Sözlüğüne otomatik kaydedilir.</i>")
+        ipucu = QLabel()
+        bind_text(ipucu, "tashkeel.hint_html")
         ipucu.setStyleSheet("color: #64748b; font-size: 9pt;")
         ipucu_ve_oturum_bar.addWidget(ipucu)
         layout.addLayout(ipucu_ve_oturum_bar)
@@ -958,7 +1016,8 @@ class HarekeUyariVeOnayDialog(QDialog):
         btn_bar = QHBoxLayout()
         btn_bar.setSpacing(8)
 
-        btn_onayla_spark = QPushButton("✨ 1. Harekeli Metni Onayla ve Spark-TTS ile Seslendir")
+        btn_onayla_spark = QPushButton()
+        bind_text(btn_onayla_spark, "tashkeel.btn_approve_spark")
         btn_onayla_spark.setFixedHeight(38)
         btn_onayla_spark.setStyleSheet(
             "background-color: #059669; color: white; border: none; padding: 6px 14px; font-weight: bold;"
@@ -966,7 +1025,8 @@ class HarekeUyariVeOnayDialog(QDialog):
         btn_onayla_spark.clicked.connect(self._onayla_spark)
         btn_bar.addWidget(btn_onayla_spark, stretch=2)
 
-        btn_direkt_tts = QPushButton("⚡ 2. 'Hızlı Direkt TTS' ile Oku")
+        btn_direkt_tts = QPushButton()
+        bind_text(btn_direkt_tts, "tashkeel.btn_direct_tts")
         btn_direkt_tts.setFixedHeight(38)
         btn_direkt_tts.setStyleSheet(
             "background-color: #0284c7; color: white; border: none; padding: 6px 12px; font-weight: bold;"
@@ -974,25 +1034,40 @@ class HarekeUyariVeOnayDialog(QDialog):
         btn_direkt_tts.clicked.connect(self._direkt_tts_sec)
         btn_bar.addWidget(btn_direkt_tts, stretch=1)
 
-        btn_mevcut = QPushButton("▶️ 3. Harekelenmeden Devam Et")
+        btn_mevcut = QPushButton()
+        bind_text(btn_mevcut, "tashkeel.btn_continue_as_is")
         btn_mevcut.setFixedHeight(38)
         btn_mevcut.clicked.connect(self._mevcut_devam)
         btn_bar.addWidget(btn_mevcut, stretch=1)
 
-        btn_iptal = QPushButton("İptal")
+        btn_iptal = QPushButton()
+        bind_text(btn_iptal, "common.cancel")
         btn_iptal.setFixedHeight(38)
         btn_iptal.clicked.connect(self.reject)
         btn_bar.addWidget(btn_iptal)
 
         layout.addLayout(btn_bar)
 
+        self._dinamik_metinleri_yenile()
+        on_language_changed(self, self._dinamik_metinleri_yenile)
+
+    def _dinamik_metinleri_yenile(self) -> None:
+        """Analiz etiketi ve harekeleme kaynağı gibi bileşik metinleri geçerli dilde yeniden yazar."""
+        self.lbl_uyari_baslik.setText(
+            tr("tashkeel.dlg_header_html", analysis=hareke_analizi_etiketi(self._analiz))
+        )
+        self.lbl_kaynak.setText(
+            tr("tashkeel.dlg_source_html", source=ArapcaHarekelemeMotoru.kaynak_etiketi_getir(self._kaynak_kodu))
+        )
+
     def _mishkal_ile_yeniden_dene(self) -> None:
-        yeni_metin, yeni_kaynak = ArapcaHarekelemeMotoru.metni_otomatik_harekele(
+        yeni_metin, yeni_kaynak_kodu = ArapcaHarekelemeMotoru.metni_otomatik_harekele_kodlu(
             self.orijinal_metin, cevrimici_dene=True, cevrimici_zorla=True
         )
         if yeni_metin:
             self.txt_harekeli.setPlainText(yeni_metin)
-            self.lbl_kaynak.setText(f"🔍 Harekeleme Kaynağı: <b>{yeni_kaynak}</b>")
+            self._kaynak_kodu = yeni_kaynak_kodu
+            self._dinamik_metinleri_yenile()
 
     def _oturum_tercihini_uygula(self) -> None:
         if self.chk_oturum_boyunca_gosterme.isChecked():

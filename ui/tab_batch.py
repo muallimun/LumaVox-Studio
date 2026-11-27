@@ -99,6 +99,167 @@ from ui.dialogue_workers import (
     CokluGrupSentezWorker,
     DiyalogSesDenetimWorker,
 )
+from ui.i18n_bridge import (
+    tr,
+    tr_raw,
+    fix_direction,
+    on_language_changed,
+    bind_text,
+    bind_tooltip,
+    bind_title,
+    bind_format,
+    bind_header_labels,
+    add_combo_item,
+    STATUS_READY,
+    STATUS_EXISTING,
+    STATUS_GENERATING,
+    STATUS_PREPARING,
+    STATUS_CORRUPT,
+    STATUS_STOPPED,
+    status_text,
+    status_code_from_legacy,
+    set_status_item,
+    item_status_code,
+    bind_status_column,
+    status_is_ok,
+    status_is_failed,
+    status_is_pending,
+    LV_STATUS_ROLE,
+)
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+)
+
+# Durum hücresinde "🎯 Seçili (Sırada)" işaretini dil-bağımsız tutan rol (kod: STATUS_READY).
+_SECILI_SIRADA_ROLE = int(Qt.UserRole) + 121
+
+# İçerik türü (preset kodu) → çeviri anahtarı: batch.mode_<kod>
+_BILINEN_MOD_KODLARI = ("tek_kelime", "cumle", "atasozu", "diyalog", "uzun_metin")
+# Duygu tonu kodu → çeviri anahtarı: batch.emotion_<kod>
+_BILINEN_DUYGU_KODLARI = frozenset({
+    "otomatik",
+    "tek_kelime_sozluk",
+    "muallim_net",
+    "babacan_hikmetli",
+    "canli_diyalog",
+    "soru_merak",
+    "coskulu_hitabet",
+    "oykuleyici_dingin",
+})
+
+# Kuyruk tablosu sütun başlıkları ve ipuçları (sütun sırasıyla)
+_KUYRUK_BASLIK_ANAHTARLARI: List[Tuple[str, str]] = [
+    ("batch.col_id", "batch.col_id_tip"),
+    ("batch.col_arabic", "batch.col_arabic_tip"),
+    ("batch.col_waqf", "batch.col_waqf_tip"),
+    ("batch.col_meaning", "batch.col_meaning_tip"),
+    ("batch.col_voice", "batch.col_voice_tip"),
+    ("batch.col_status", "batch.col_status_tip"),
+    ("batch.col_listen", "batch.col_listen_tip"),
+    ("batch.col_action", "batch.col_action_tip"),
+]
+
+
+# core/studyo_motoru ve core/batch_worker'ın gönderdiği (Türkçe) ilerleme mesajları → çeviri anahtarı.
+# Yalnızca görüntüleme için eşlenir; hiçbir mantık bu metinlere bağlı değildir.
+_MOTOR_ILERLEME_ANAHTARLARI: List[Tuple[str, str]] = [
+    ("⏳ Ses motoru belleğe yükleniyor...", "batch.progress_engine_loading"),
+    ("⚡ Hızlı Direkt Neural TTS (Çevrimiçi) sentezleniyor...", "batch.eng_fast_tts_synth"),
+    ("🎚️ 24kHz 5-Katmanlı Stüdyo DSP uygulanıyor...", "batch.eng_dsp_5layer"),
+    ("🔊 BiCodec 24kHz ses dalgası çözülüyor...", "batch.eng_bicodec_decode"),
+    ("📥 Spark-TTS 24kHz modeli belleğe yükleniyor...", "batch.eng_spark_loading"),
+    ("🎛️ Referans ses kimliği ve tonlama aktarılıyor...", "batch.eng_ref_transfer"),
+    ("🔄 Akustik kalite koruması: 2. deneme yapılıyor...", "batch.eng_quality_retry"),
+    ("🛡️ Saf Akustik Klonlama güvencesi uygulanıyor...", "batch.eng_pure_clone"),
+    ("🗣️ Coqui XTTS v2 ses dalgası sentezleniyor...", "batch.eng_xtts_synth"),
+    ("🎚️ Doğal Sönümlenmeli Stüdyo DSP Mastering uygulanıyor...", "batch.eng_dsp_mastering"),
+    ("⏳ Metin ve ses motoru hazırlanıyor...", "batch.eng_preparing"),
+    ("✅ Hızlı Direkt TTS ile ses üretildi!", "batch.eng_fast_tts_done"),
+    ("✅ Ses üretimi tamamlandı!", "batch.eng_done"),
+]
+
+_RE_ILERLEME_YUZDE = re.compile(r"^%(\d+)\s*—\s*(.*)$", re.S)
+_RE_ILERLEME_TERMAL = re.compile(r"GPU Termal Koruma:\s*(\d+)\s*°C\s*->\s*(\d+)\s*°C.*?\((\d+)\s*sn\)", re.S)
+_RE_ILERLEME_MOLA = re.compile(r"GPU Dinlendirme Molası\s*\((\d+)\.\s*satır\)\s*(?:\[(\d+)\s*°C\])?\s*:\s*(\d+)\s*sn", re.S)
+_RE_ILERLEME_SATIR = re.compile(r"^\[Satır\s+(\d+)([^\]]*)\]\s*(.*)$", re.S)
+_RE_ILERLEME_BOLUM = re.compile(r"^\[Bölüm\s+(\d+)\s*/\s*(\d+)\]\s*(.*)$", re.S)
+
+
+def _motor_mesajini_yerellestir(mesaj: str) -> str:
+    """Motorun serbest ilerleme metnini mümkünse yerelleştirir; eşlenemezse olduğu gibi döndürür."""
+    m = str(mesaj or "").strip()
+    if not m:
+        return ""
+    bolum = _RE_ILERLEME_BOLUM.match(m)
+    if bolum:
+        return tr(
+            "batch.progress_part",
+            part=int(bolum.group(1)),
+            parts=int(bolum.group(2)),
+            message=_motor_mesajini_yerellestir(bolum.group(3)),
+        )
+    cekirdek = m.rstrip(".…! ")
+    if len(cekirdek) >= 8:
+        for orijinal, anahtar in _MOTOR_ILERLEME_ANAHTARLARI:
+            orijinal_cekirdek = orijinal.rstrip(".…! ")
+            if orijinal_cekirdek.startswith(cekirdek) or cekirdek.startswith(orijinal_cekirdek):
+                return tr(anahtar)
+    return m
+
+
+def _ilerleme_aciklamasini_yerellestir(aciklama: str) -> str:
+    """StudyoBatchWorker.ilerleme_sinyali açıklamasını (\"%N — ...\" sonrası) yerelleştirir."""
+    a = str(aciklama or "").strip()
+    if not a:
+        return ""
+    termal = _RE_ILERLEME_TERMAL.search(a)
+    if termal:
+        return tr(
+            "batch.progress_thermal",
+            current=int(termal.group(1)),
+            target=int(termal.group(2)),
+            seconds=int(termal.group(3)),
+        )
+    mola = _RE_ILERLEME_MOLA.search(a)
+    if mola:
+        if mola.group(2):
+            return tr(
+                "batch.progress_rest_break_temp",
+                row=int(mola.group(1)),
+                temp=int(mola.group(2)),
+                seconds=int(mola.group(3)),
+            )
+        return tr("batch.progress_rest_break", row=int(mola.group(1)), seconds=int(mola.group(3)))
+    satir = _RE_ILERLEME_SATIR.match(a)
+    if satir:
+        etiket = satir.group(2)
+        mesaj = _motor_mesajini_yerellestir(satir.group(3))
+        if "Erkek" in etiket:
+            anahtar = "batch.progress_row_male"
+        elif "Kadın" in etiket:
+            anahtar = "batch.progress_row_female"
+        else:
+            anahtar = "batch.progress_row"
+        return tr(anahtar, row=int(satir.group(1)), message=mesaj)
+    return _motor_mesajini_yerellestir(a)
+
 
 class TopluSeslendirmeSekmesi(QWidget):
     def __init__(self, ana_pencere):
@@ -118,6 +279,36 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.setAcceptDrops(True)
         self._arayuzu_olustur()
         self.uzman_mod_guncelle(False)
+        on_language_changed(self, self._dil_degisti)
+
+    # ── Faz 2B: canlı dil değişimi yardımcıları ─────────────────────────
+    def _baslik_ipuclarini_uygula(self) -> None:
+        for c_i, (_, ipucu_anahtari) in enumerate(_KUYRUK_BASLIK_ANAHTARLARI):
+            h_item = self.tablo_kuyruk.horizontalHeaderItem(c_i)
+            if h_item is not None:
+                h_item.setToolTip(tr(ipucu_anahtari))
+
+    def _secili_sirada_isaretle(self, durum_it: QTableWidgetItem, secili: bool) -> None:
+        """"🎯 Seçili (Sırada)" görünümü: kod STATUS_READY kalır, işaret ayrı rolde tutulur."""
+        set_status_item(durum_it, STATUS_READY)
+        durum_it.setData(_SECILI_SIRADA_ROLE, bool(secili))
+        if secili:
+            durum_it.setText(tr("batch.secili_sirada"))
+
+    def _dil_degisti(self) -> None:
+        """Dil değişiminde bağlama ile kapsanmayan dinamik metinleri yeniler."""
+        self._baslik_ipuclarini_uygula()
+        onceki = self._tablo_yukleniyor
+        self._tablo_yukleniyor = True
+        try:
+            for r in range(self.tablo_kuyruk.rowCount()):
+                it = self.tablo_kuyruk.item(r, 5)
+                if it is not None and it.data(_SECILI_SIRADA_ROLE):
+                    it.setText(tr("batch.secili_sirada"))
+            # Satır ses seçicileri (kısa E1/K1 etiketleri) seçimi koruyarak yeniden kurulur.
+            self._referans_listelerini_doldur()
+        finally:
+            self._tablo_yukleniyor = onceki
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
         if event.mimeData().hasUrls():
@@ -146,58 +337,55 @@ class TopluSeslendirmeSekmesi(QWidget):
         ust_kartlar_h = QHBoxLayout()
         ust_kartlar_h.setSpacing(10)
 
-        adim1_grup = QGroupBox("Adım 1 — Veri Dosyası Yükleyin veya Hazır Şablon İndirin")
+        adim1_grup = bind_text(QGroupBox(), "batch.adim_1_veri_dosyasi_yukleyin")
         adim1_v = QVBoxLayout(adim1_grup)
         adim1_v.setContentsMargins(10, 8, 10, 8)
         adim1_v.setSpacing(6)
 
         a1_satir1 = QHBoxLayout()
         a1_satir1.setSpacing(6)
-        a1_satir1.addWidget(QLabel("İçerik Türü:"))
+        a1_satir1.addWidget(bind_text(QLabel(), "batch.icerik_turu"))
         self.cmb_toplu_mod = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_toplu_mod, 145)
         for kod in ["tek_kelime", "cumle", "atasozu", "diyalog", "uzun_metin"]:
             p = self.config_manager.get_preset(kod)
-            self.cmb_toplu_mod.addItem(p["baslik"], kod)
+            add_combo_item(self.cmb_toplu_mod, f"batch.mode_{kod}", kod, default=str(p["baslik"]))
         self.cmb_toplu_mod.setCurrentIndex(1)
-        self.cmb_toplu_mod.setToolTip("Toplu seslendirilecek içeriğin türünü (Kelime, Cümle, Atasözü, Diyalog veya Uzun Metin) seçin.")
+        bind_tooltip(self.cmb_toplu_mod, "batch.toplu_seslendirilecek_icerigin_turunu_ke")
         self.cmb_toplu_mod.currentIndexChanged.connect(self._toplu_mod_degisti)
         a1_satir1.addWidget(self.cmb_toplu_mod, stretch=1)
 
-        btn_demo_yukle = QPushButton("✨ Örnek Demo Yükle")
+        btn_demo_yukle = bind_text(QPushButton(), "batch.ornek_demo_yukle")
         btn_demo_yukle.setFixedHeight(28)
-        btn_demo_yukle.setToolTip("Seçili içerik türüne ait hazır örnek kayıtları tabloya yükler.")
+        bind_tooltip(btn_demo_yukle, "batch.secili_icerik_turune_ait_hazir")
         btn_demo_yukle.clicked.connect(self._gomulu_demo_setini_yukle)
         a1_satir1.addWidget(btn_demo_yukle)
         adim1_v.addLayout(a1_satir1)
 
         a1_satir2 = QHBoxLayout()
         a1_satir2.setSpacing(6)
-        btn_dosya_ac = QPushButton("📂 Bilgisayardan Dosya Yükle")
+        btn_dosya_ac = bind_text(QPushButton(), "batch.bilgisayardan_dosya_yukle")
         btn_dosya_ac.setFixedHeight(28)
-        btn_dosya_ac.setToolTip(
-            "Bilgisayarınızdan Excel (.xlsx), JSON, CSV veya TXT formatında veri dosyası yükler (Sürükle-bırak da desteklenir).\n"
-            "Dosyanızda 'ses_dosyasi', 'ses_erkek' veya 'ses_kadin' sütunu varsa çıktılar o isimle kaydedilir."
-        )
+        bind_tooltip(btn_dosya_ac, "batch.bilgisayarinizdan_excel_xlsx_json_csv")
         btn_dosya_ac.setStyleSheet(
             "background-color: #059669; color: white; border: none; padding: 4px 12px; font-weight: bold;"
         )
         btn_dosya_ac.clicked.connect(self._dosyadan_ice_aktar_diyalogu)
         a1_satir2.addWidget(btn_dosya_ac, stretch=1)
 
-        a1_satir2.addWidget(QLabel("Şablon:"))
+        a1_satir2.addWidget(bind_text(QLabel(), "batch.sablon"))
         self.cmb_sablon_format = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_sablon_format, 105)
-        self.cmb_sablon_format.addItem("📊 Excel (.xlsx)", ".xlsx")
-        self.cmb_sablon_format.addItem("🧩 JSON (.json)", ".json")
-        self.cmb_sablon_format.addItem("📄 CSV (.csv)", ".csv")
-        self.cmb_sablon_format.addItem("📝 Metin (.txt)", ".txt")
-        self.cmb_sablon_format.setToolTip("İndirmek istediğiniz örnek şablonun dosya formatını seçin.")
+        add_combo_item(self.cmb_sablon_format, "batch.excel_xlsx", ".xlsx")
+        add_combo_item(self.cmb_sablon_format, "batch.json_json", ".json")
+        add_combo_item(self.cmb_sablon_format, "batch.csv_csv", ".csv")
+        add_combo_item(self.cmb_sablon_format, "batch.metin_txt", ".txt")
+        bind_tooltip(self.cmb_sablon_format, "batch.indirmek_istediginiz_ornek_sablonun_dosy")
         a1_satir2.addWidget(self.cmb_sablon_format)
 
-        btn_sablon_indir = QPushButton("📥 Şablon İndir")
+        btn_sablon_indir = bind_text(QPushButton(), "batch.sablon_indir")
         btn_sablon_indir.setFixedHeight(28)
-        btn_sablon_indir.setToolTip("Seçili içerik türü için örnek verilerle dolu hazır şablon dosyasını bilgisayarınıza kaydeder.")
+        bind_tooltip(btn_sablon_indir, "batch.secili_icerik_turu_icin_ornek")
         btn_sablon_indir.setStyleSheet("background-color: #0284c7; color: white; border: none; padding: 4px 10px;")
         btn_sablon_indir.clicked.connect(self._ornek_sablon_indir)
         a1_satir2.addWidget(btn_sablon_indir)
@@ -205,14 +393,14 @@ class TopluSeslendirmeSekmesi(QWidget):
 
         ust_kartlar_h.addWidget(adim1_grup, stretch=1)
 
-        adim2_grup = QGroupBox("Adım 2 — Seslendirme Motoru ve Varsayılan Karakter Seçimi")
+        adim2_grup = bind_text(QGroupBox(), "batch.adim_2_seslendirme_motoru_ve")
         adim2_v = QVBoxLayout(adim2_grup)
         adim2_v.setContentsMargins(10, 8, 10, 8)
         adim2_v.setSpacing(6)
 
         a2_satir1 = QHBoxLayout()
         a2_satir1.setSpacing(8)
-        a2_satir1.addWidget(QLabel("Motor:"))
+        a2_satir1.addWidget(bind_text(QLabel(), "batch.motor"))
         self.cmb_toplu_motor = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_toplu_motor, 175)
         aktif_m = self.config_manager.user_settings.get("aktif_motor_tercihi", "SPARK_ARABIC")
@@ -220,11 +408,9 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.cmb_toplu_motor.currentIndexChanged.connect(self._toplu_motor_secimi_degisti)
         a2_satir1.addWidget(self.cmb_toplu_motor, stretch=1)
 
-        self.chk_toplu_cift = QCheckBox("👨+👩 Erkek + Kadın Çift Üretim")
+        self.chk_toplu_cift = bind_text(QCheckBox(), "batch.erkek_kadin_cift_uretim")
         self.chk_toplu_cift.setChecked(True)
-        self.chk_toplu_cift.setToolTip(
-            "İşaretli olduğunda her satırı hem Erkek hem Kadın sesiyle ('erkek/' ve 'kadin/' klasörlerine) ayrı ayrı üretir."
-        )
+        bind_tooltip(self.chk_toplu_cift, "batch.isaretli_oldugunda_her_satiri_hem")
         self.chk_toplu_cift.setStyleSheet("font-weight: bold; color: #0284c7;")
         self.chk_toplu_cift.toggled.connect(self._toplu_cift_secimi_degisti)
         a2_satir1.addWidget(self.chk_toplu_cift)
@@ -232,17 +418,17 @@ class TopluSeslendirmeSekmesi(QWidget):
 
         a2_satir2 = QHBoxLayout()
         a2_satir2.setSpacing(6)
-        self.lbl_toplu_erkek = QLabel("👨 Erkek:")
+        self.lbl_toplu_erkek = bind_text(QLabel(), "batch.erkek")
         self.cmb_toplu_erkek_ref = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_toplu_erkek_ref, 130)
-        self.cmb_toplu_erkek_ref.setToolTip("Varsayılan Erkek ses karakterini seçin.")
+        bind_tooltip(self.cmb_toplu_erkek_ref, "batch.varsayilan_erkek_ses_karakterini_secin")
         a2_satir2.addWidget(self.lbl_toplu_erkek)
         a2_satir2.addWidget(self.cmb_toplu_erkek_ref, stretch=1)
 
-        self.lbl_toplu_kadin = QLabel("👩 Kadın:")
+        self.lbl_toplu_kadin = bind_text(QLabel(), "batch.kadin")
         self.cmb_toplu_kadin_ref = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_toplu_kadin_ref, 130)
-        self.cmb_toplu_kadin_ref.setToolTip("Varsayılan Kadın ses karakterini seçin.")
+        bind_tooltip(self.cmb_toplu_kadin_ref, "batch.varsayilan_kadin_ses_karakterini_secin")
         a2_satir2.addWidget(self.lbl_toplu_kadin)
         a2_satir2.addWidget(self.cmb_toplu_kadin_ref, stretch=1)
         adim2_v.addLayout(a2_satir2)
@@ -250,47 +436,46 @@ class TopluSeslendirmeSekmesi(QWidget):
         ust_kartlar_h.addWidget(adim2_grup, stretch=1)
         layout.addLayout(ust_kartlar_h)
 
-        self.uzman_ayar_kutusu = QGroupBox("Uzman Mod — Duygu Tonu, Çıktı Klasörü ve Checkpoint Ayarları")
+        self.uzman_ayar_kutusu = bind_text(QGroupBox(), "batch.uzman_mod_duygu_tonu_cikti")
         uz_grid = QHBoxLayout(self.uzman_ayar_kutusu)
         uz_grid.setContentsMargins(10, 6, 10, 6)
         uz_grid.setSpacing(8)
 
-        uz_grid.addWidget(QLabel("Tonlama:"))
+        uz_grid.addWidget(bind_text(QLabel(), "batch.tonlama"))
         self.cmb_toplu_duygu = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_toplu_duygu, 140)
         for d_kod, d_bilgi in DUYGU_TONU_PROFILLERI.items():
-            self.cmb_toplu_duygu.addItem(d_bilgi["ad"], d_kod)
-        self.cmb_toplu_duygu.setToolTip("Toplu üretimde kullanılacak akustik okuma ve duygu tonunu seçin.")
+            add_combo_item(self.cmb_toplu_duygu, f"emotion.{d_kod}", d_kod, default=str(d_bilgi["ad"]))
+        bind_tooltip(self.cmb_toplu_duygu, "batch.toplu_uretimde_kullanilacak_akustik_okum")
         uz_grid.addWidget(self.cmb_toplu_duygu, stretch=1)
 
-        self.chk_mevcut_atla = QCheckBox("⏭️ Mevcutları Atla (Checkpoint)")
+        self.chk_mevcut_atla = bind_text(QCheckBox(), "batch.mevcutlari_atla_checkpoint")
         self.chk_mevcut_atla.setChecked(True)
-        self.chk_mevcut_atla.setToolTip(
-            "Daha önce aynı metin, ses karakteri ve ayarlarla üretilmiş sağlam dosyaları atlayarak kaldığı yerden devam eder."
-        )
+        bind_tooltip(self.chk_mevcut_atla, "batch.daha_once_ayni_metin_ses")
         uz_grid.addWidget(self.chk_mevcut_atla)
 
-        uz_grid.addWidget(QLabel("Çıktı Klasörü:"))
+        uz_grid.addWidget(bind_text(QLabel(), "batch.cikti_klasoru"))
         self.edt_toplu_cikti = QLineEdit(str(self.config_manager.get_default_output_dir()))
+        fix_direction(self.edt_toplu_cikti, "ltr")
         self.edt_toplu_cikti.setMinimumWidth(130)
-        self.edt_toplu_cikti.setToolTip("Üretilen ses dosyalarının kaydedileceği ana çıktı klasörü.")
+        bind_tooltip(self.edt_toplu_cikti, "batch.uretilen_ses_dosyalarinin_kaydedilecegi")
         uz_grid.addWidget(self.edt_toplu_cikti, stretch=1)
 
-        btn_klasor_sec = QPushButton("📁 Değiştir...")
+        btn_klasor_sec = bind_text(QPushButton(), "batch.degistir")
         btn_klasor_sec.setFixedHeight(26)
-        btn_klasor_sec.setToolTip("Çıktıların kaydedileceği klasörü değiştirir.")
+        bind_tooltip(btn_klasor_sec, "batch.ciktilarin_kaydedilecegi_klasoru_degisti")
         btn_klasor_sec.clicked.connect(self._cikti_klasoru_sec)
         uz_grid.addWidget(btn_klasor_sec)
 
-        self.btn_vakif_yenile = QPushButton("🔄 Vakıfları Güncelle")
+        self.btn_vakif_yenile = bind_text(QPushButton(), "batch.vakiflari_guncelle")
         self.btn_vakif_yenile.setFixedHeight(26)
-        self.btn_vakif_yenile.setToolTip("Tablodaki tüm Arapça metinlerin vakıflı/sükûnlu okunuşlarını yeniden hesaplar.")
+        bind_tooltip(self.btn_vakif_yenile, "batch.tablodaki_tum_arapca_metinlerin_vakifli")
         self.btn_vakif_yenile.clicked.connect(self._tablodaki_vakiflari_yenile)
         uz_grid.addWidget(self.btn_vakif_yenile)
 
-        self.btn_checkpoint_sifirla = QPushButton("🗑️ Geçmişi Sıfırla")
+        self.btn_checkpoint_sifirla = bind_text(QPushButton(), "batch.gecmisi_sifirla")
         self.btn_checkpoint_sifirla.setFixedHeight(26)
-        self.btn_checkpoint_sifirla.setToolTip("Bu listeye ait Checkpoint geçmişini siler; tüm satırların baştan üretilmesini sağlar.")
+        bind_tooltip(self.btn_checkpoint_sifirla, "batch.bu_listeye_ait_checkpoint_gecmisini")
         self.btn_checkpoint_sifirla.clicked.connect(self._checkpoint_gecmisini_temizle)
         uz_grid.addWidget(self.btn_checkpoint_sifirla)
 
@@ -300,66 +485,63 @@ class TopluSeslendirmeSekmesi(QWidget):
         tablo_ust_bar.setContentsMargins(2, 0, 2, 0)
         tablo_ust_bar.setSpacing(6)
 
-        self.lbl_kuyruk_sayac = QLabel("📋 Adım 3 — Seslendirme Kuyruğu (0 kayıt)")
+        self.lbl_kuyruk_sayac = bind_text(QLabel(), "batch.adim_3_seslendirme_kuyrugu_0")
         self.lbl_kuyruk_sayac.setStyleSheet("font-weight: bold; color: #0284c7;")
         tablo_ust_bar.addWidget(self.lbl_kuyruk_sayac)
         tablo_ust_bar.addStretch()
 
-        tablo_ust_bar.addWidget(QLabel("🔍 Görünüm:"))
+        tablo_ust_bar.addWidget(bind_text(QLabel(), "batch.gorunum"))
         self.cmb_kuyruk_filtre = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_kuyruk_filtre, 145)
-        self.cmb_kuyruk_filtre.addItem("📋 Tüm Kayıtları Göster", "TUMU")
-        self.cmb_kuyruk_filtre.addItem("🎯 Sadece Seçilenleri Göster", "SECILENLER")
-        self.cmb_kuyruk_filtre.addItem("❌ Sadece Hatalıları Göster", "HATALILAR")
-        self.cmb_kuyruk_filtre.addItem("✅ Tamamlananları Göster", "TAMAMLANANLAR")
-        self.cmb_kuyruk_filtre.addItem("⏳ Bekleyenleri Göster", "BEKLEYENLER")
-        self.cmb_kuyruk_filtre.setToolTip("Kuyruk tablosundaki satırları durumlarına göre filtreler.")
+        add_combo_item(self.cmb_kuyruk_filtre, "batch.tum_kayitlari_goster", "TUMU")
+        add_combo_item(self.cmb_kuyruk_filtre, "batch.sadece_secilenleri_goster", "SECILENLER")
+        add_combo_item(self.cmb_kuyruk_filtre, "batch.sadece_hatalilari_goster", "HATALILAR")
+        add_combo_item(self.cmb_kuyruk_filtre, "batch.tamamlananlari_goster", "TAMAMLANANLAR")
+        add_combo_item(self.cmb_kuyruk_filtre, "batch.bekleyenleri_goster", "BEKLEYENLER")
+        bind_tooltip(self.cmb_kuyruk_filtre, "batch.kuyruk_tablosundaki_satirlari_durumlarin")
         self.cmb_kuyruk_filtre.currentIndexChanged.connect(self._kuyruk_filtresini_uygula)
         tablo_ust_bar.addWidget(self.cmb_kuyruk_filtre)
 
-        btn_oto_harekele = QPushButton("✨ Harekesizleri Harekele")
+        btn_oto_harekele = bind_text(QPushButton(), "batch.harekesizleri_harekele")
         btn_oto_harekele.setFixedHeight(26)
         btn_oto_harekele.setStyleSheet("background-color: #059669; color: white; border: none; padding: 2px 10px;")
-        btn_oto_harekele.setToolTip("Tablodaki harekesiz veya eksik harekeli Arapça satırları otomatik harekeler (Spark-TTS için önerilir).")
+        bind_tooltip(btn_oto_harekele, "batch.tablodaki_harekesiz_veya_eksik_harekeli")
         btn_oto_harekele.clicked.connect(lambda: self._tablodaki_harekesizleri_otomatik_harekele(sessiz=False))
         tablo_ust_bar.addWidget(btn_oto_harekele)
 
-        self.btn_hatalilari_tekrarla = QPushButton("🔄 Hatalıları Üret")
+        self.btn_hatalilari_tekrarla = bind_text(QPushButton(), "batch.hatalilari_uret")
         self.btn_hatalilari_tekrarla.setFixedHeight(26)
-        self.btn_hatalilari_tekrarla.setToolTip("Tabloda ❌ Hata veren satırları tek tıkla yeniden sentezler.")
+        bind_tooltip(self.btn_hatalilari_tekrarla, "batch.tabloda_hata_veren_satirlari_tek")
         self.btn_hatalilari_tekrarla.clicked.connect(self._hatali_satirlari_yeniden_uret)
         tablo_ust_bar.addWidget(self.btn_hatalilari_tekrarla)
         
-        self.btn_sesleri_denetle = QPushButton("🩺 Sesleri Denetle")
+        self.btn_sesleri_denetle = bind_text(QPushButton(), "batch.sesleri_denetle")
         self.btn_sesleri_denetle.setFixedHeight(26)
-        self.btn_sesleri_denetle.setToolTip(
-            "Üretilmiş mevcut ses dosyalarını 4 boyutlu akustik analizörle tarar;\n"
-            "cızırtılı veya bozuk olanları ❌ Hata olarak işaretleyip Checkpoint kaydını siler."
-        )
+        bind_tooltip(self.btn_sesleri_denetle, "batch.uretilmis_mevcut_ses_dosyalarini_4")
         self.btn_sesleri_denetle.clicked.connect(self._mevcut_sesleri_akustik_denetle)
         tablo_ust_bar.addWidget(self.btn_sesleri_denetle)
 
-        self.btn_kuyrugu_kaydet = QPushButton("💾 Kuyruğu Kaydet")
+        self.btn_kuyrugu_kaydet = bind_text(QPushButton(), "batch.kuyrugu_kaydet")
         self.btn_kuyrugu_kaydet.setFixedHeight(26)
-        self.btn_kuyrugu_kaydet.setToolTip("Tablodaki güncel ve harekelenmiş listeyi Excel (.xlsx) veya JSON olarak dışa aktarır.")
+        bind_tooltip(self.btn_kuyrugu_kaydet, "batch.tablodaki_guncel_ve_harekelenmis_listeyi")
         self.btn_kuyrugu_kaydet.clicked.connect(self._guncel_kuyrugu_disa_aktar_diyalogu)
         tablo_ust_bar.addWidget(self.btn_kuyrugu_kaydet)
 
-        btn_satir_ekle = QPushButton("➕ Satır Ekle")
+        btn_satir_ekle = bind_text(QPushButton(), "batch.satir_ekle")
         btn_satir_ekle.setFixedHeight(26)
-        btn_satir_ekle.setToolTip("Kuyruk tablosunun sonuna yeni bir düzenlenebilir satır ekler.")
+        bind_tooltip(btn_satir_ekle, "batch.kuyruk_tablosunun_sonuna_yeni_bir")
         btn_satir_ekle.clicked.connect(self._tabloya_bos_satir_ekle)
         tablo_ust_bar.addWidget(btn_satir_ekle)
 
-        btn_satir_sil = QPushButton("➖ Satır Sil")
+        btn_satir_sil = bind_text(QPushButton(), "batch.satir_sil")
         btn_satir_sil.setFixedHeight(26)
-        btn_satir_sil.setToolTip("Tabloda tıklayarak seçtiğiniz satırı seslendirme kuyruğundan siler.")
+        bind_tooltip(btn_satir_sil, "batch.tabloda_tiklayarak_sectiginiz_satiri_ses")
         btn_satir_sil.clicked.connect(self._tablodan_secili_satiri_sil)
         tablo_ust_bar.addWidget(btn_satir_sil)
 
-        btn_tablo_temizle = QPushButton("✖️ Kaynağı Kaldır")
+        btn_tablo_temizle = bind_text(QPushButton(), "batch.kaynagi_kaldir")
         btn_tablo_temizle.setFixedHeight(26)
-        btn_tablo_temizle.setToolTip("Mevcut listeyi temizler ve kuyruğu sıfırlar.")
+        bind_tooltip(btn_tablo_temizle, "batch.mevcut_listeyi_temizler_ve_kuyrugu")
         btn_tablo_temizle.setStyleSheet("background-color: #475569; color: white;")
         btn_tablo_temizle.clicked.connect(self._tabloyu_temizle)
         tablo_ust_bar.addWidget(btn_tablo_temizle)
@@ -367,20 +549,10 @@ class TopluSeslendirmeSekmesi(QWidget):
 
         self.tablo_kuyruk = QTableWidget(0, 8)
         self.tablo_kuyruk.verticalHeader().setDefaultSectionSize(42)
-        baslik_bilgileri = [
-            ("ID / Dosya Adı", "Kaydın benzersiz ID'si veya kaynak dosyadaki özel ses_dosyasi adı."),
-            ("Arapça Metin (Düzenlenebilir)", "Seslendirilecek Arapça metin (Düzenlendiğinde vakıflı okunuş otomatik güncellenir)."),
-            ("Canlı Vakıflı Okunuş", "Motorun okuyacağı vakıflı/sükûnlu metin (Uzman Modda görünür)."),
-            ("Türkçe Anlamı / Not", "Bilgi amaçlı Türkçe çeviri veya ders notu."),
-            ("Ses Seçimi (Karakter)", "Bu satırın hangi ses karakteriyle okunacağı."),
-            ("Durum", "Satırın sentezlenme durumu (Seçili, Hazır, Üretiliyor, Tamamlandı, Hata)."),
-            ("Üretilen Sesi Dinle", "Üretilen Erkek ve Kadın seslerini anında dinleme butonları."),
-            ("İşlem", "Yalnızca bu satırı tek başına üretme veya yeniden üretme butonu."),
-        ]
-        self.tablo_kuyruk.setHorizontalHeaderLabels([b[0] for b in baslik_bilgileri])
-        for c_i, (_, ipucu) in enumerate(baslik_bilgileri):
-            if self.tablo_kuyruk.horizontalHeaderItem(c_i):
-                self.tablo_kuyruk.horizontalHeaderItem(c_i).setToolTip(ipucu)
+        bind_header_labels(self.tablo_kuyruk, [b[0] for b in _KUYRUK_BASLIK_ANAHTARLARI])
+        self._baslik_ipuclarini_uygula()
+        # Durum sütunu (5): dil değişiminde LV_STATUS_ROLE kodundan yeniden çevrilir.
+        bind_status_column(self.tablo_kuyruk, 5)
 
         self.tablo_kuyruk.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tablo_kuyruk.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -396,47 +568,42 @@ class TopluSeslendirmeSekmesi(QWidget):
         alt_btn_bar = QHBoxLayout()
         alt_btn_bar.setSpacing(6)
 
-        self.btn_toplu_baslat = QPushButton("🚀 Tümünü Seslendir")
+        self.btn_toplu_baslat = bind_text(QPushButton(), "batch.tumunu_seslendir")
         self.btn_toplu_baslat.setFixedHeight(36)
-        self.btn_toplu_baslat.setToolTip("Tablodaki tüm kayıtları sırayla seslendirmeye başlar.")
+        bind_tooltip(self.btn_toplu_baslat, "batch.tablodaki_tum_kayitlari_sirayla_seslendi")
         self.btn_toplu_baslat.setStyleSheet(
             "background-color: #059669; color: white; border: none; padding: 4px 14px; font-weight: bold;"
         )
         self.btn_toplu_baslat.clicked.connect(lambda: self.toplu_islemi_baslat(sadece_secili_indisler=None))
 
-        self.btn_toplu_secmeli = QPushButton("☑️ Seçmeli Satır Seç && Üret...")
+        self.btn_toplu_secmeli = bind_text(QPushButton(), "batch.secmeli_satir_sec_uret")
         self.btn_toplu_secmeli.setFixedHeight(36)
-        self.btn_toplu_secmeli.setToolTip(
-            "Arama yaparak, tek tek işaretleyerek veya satır aralığı (örn. 1-50) belirterek sadece seçtiğiniz satırları seslendirir."
-        )
+        bind_tooltip(self.btn_toplu_secmeli, "batch.arama_yaparak_tek_tek_isaretleyerek")
         self.btn_toplu_secmeli.setStyleSheet(
             "background-color: #7c3aed; color: white; border: none; padding: 4px 12px; font-weight: bold;"
         )
         self.btn_toplu_secmeli.clicked.connect(self._secmeli_satirlari_sec_ve_uret_diyalogu)
 
-        self.btn_toplu_duraklat = QPushButton("⏸️ Duraklat")
+        self.btn_toplu_duraklat = bind_text(QPushButton(), "common.pause")
         self.btn_toplu_duraklat.setFixedHeight(36)
         self.btn_toplu_duraklat.setEnabled(False)
-        self.btn_toplu_duraklat.setToolTip("Toplu üretimi geçici olarak duraklatır veya devam ettirir.")
+        bind_tooltip(self.btn_toplu_duraklat, "batch.toplu_uretimi_gecici_olarak_duraklatir")
         self.btn_toplu_duraklat.clicked.connect(self._duraklat_veya_devam_et)
 
-        self.btn_toplu_durdur = QPushButton("⏹️ DURDUR")
+        self.btn_toplu_durdur = bind_text(QPushButton(), "common.stop")
         self.btn_toplu_durdur.setFixedHeight(36)
         self.btn_toplu_durdur.setEnabled(False)
-        self.btn_toplu_durdur.setToolTip("Devam eden toplu seslendirme işlemini güvenli şekilde durdurur.")
+        bind_tooltip(self.btn_toplu_durdur, "batch.devam_eden_toplu_seslendirme_islemini")
         self.btn_toplu_durdur.setStyleSheet(
             "background-color: #dc2626; color: white; border: none; padding: 4px 12px; font-weight: bold;"
         )
         self.btn_toplu_durdur.clicked.connect(self._toplu_islemi_durdur)
 
-        self.chk_toplu_grup_birlestir = QCheckBox("🔗 Grup Cümlelerini Birleştir")
+        self.chk_toplu_grup_birlestir = bind_text(QCheckBox(), "batch.grup_cumlelerini_birlestir")
         self.chk_toplu_grup_birlestir.setChecked(
             bool(self.config_manager.user_settings.get("toplu_grup_birlestir", False))
         )
-        self.chk_toplu_grup_birlestir.setToolTip(
-            "İşaretli olduğunda Diyalog veya Uzun Metin gruplarında her grubun cümlelerini kendi klasöründe tek dosya (diyalog_tamami.mp3 / tamami.mp3) olarak da birleştirir.\n"
-            "Yalnızca tekil satır sesleri istiyorsanız işareti kaldırın."
-        )
+        bind_tooltip(self.chk_toplu_grup_birlestir, "batch.isaretli_oldugunda_diyalog_veya_uzun")
         self.chk_toplu_grup_birlestir.toggled.connect(self._toplu_grup_birlestir_degisti)
 
         self.progress_toplu = QProgressBar()
@@ -444,14 +611,14 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.progress_toplu.setMinimumWidth(160)
         self.progress_toplu.setRange(0, 100)
         self.progress_toplu.setValue(0)
-        self.progress_toplu.setFormat("Hazır (%p%)")
+        bind_format(self.progress_toplu, "batch.hazir_p")
 
         self.cmb_toplu_guc = _guc_secici_kombo_olustur()
         self.cmb_toplu_guc.setFixedHeight(34)
 
-        self.btn_toplu_klasor_ac = QPushButton("📂 Çıktı Klasörünü Aç")
+        self.btn_toplu_klasor_ac = bind_text(QPushButton(), "batch.cikti_klasorunu_ac")
         self.btn_toplu_klasor_ac.setFixedHeight(36)
-        self.btn_toplu_klasor_ac.setToolTip("Üretilen ses dosyalarının kaydedildiği klasörü Windows Gezgini'nde açar.")
+        bind_tooltip(self.btn_toplu_klasor_ac, "batch.uretilen_ses_dosyalarinin_kaydedildigi_k")
         self.btn_toplu_klasor_ac.setStyleSheet(
             "background-color: #0284c7; color: white; border: none; padding: 4px 12px; font-weight: bold;"
         )
@@ -519,11 +686,11 @@ class TopluSeslendirmeSekmesi(QWidget):
             if degisen_sayisi > 0:
                 QMessageBox.information(
                     self,
-                    "Otomatik Harekeleme Tamamlandı",
-                    f"Toplam {degisen_sayisi} harekesiz/eksik harekeli satır otomatik harekelendi ve vakıflı okunuşları güncellendi.",
+                    tr("batch.otomatik_harekeleme_tamamlandi"),
+                    tr("batch.toplam_harekesiz_eksik_harekeli_satir", degisen_sayisi=degisen_sayisi),
                 )
             else:
-                QMessageBox.information(self, "Bilgi", "Listedeki tüm satırlar zaten tam harekeli durumda.")
+                QMessageBox.information(self, tr("common.info"), tr("batch.listedeki_tum_satirlar_zaten_tam"))
         return degisen_sayisi
 
     def tema_guncelle(self, tema_kodu: str) -> None:
@@ -532,12 +699,12 @@ class TopluSeslendirmeSekmesi(QWidget):
         self._tablo_yukleniyor = True
         try:
             for r in range(self.tablo_kuyruk.rowCount()):
-                durum_txt = self.tablo_kuyruk.item(r, 5).text() if self.tablo_kuyruk.item(r, 5) else ""
+                kod = item_status_code(self.tablo_kuyruk.item(r, 5))
                 if r == self.aktif_okunan_satir:
                     _tablo_satirini_vurgula(self.tablo_kuyruk, r, "aktif", self.koyu_tema)
-                elif "✅" in durum_txt:
+                elif status_is_ok(kod):
                     _tablo_satirini_vurgula(self.tablo_kuyruk, r, "tamam", self.koyu_tema)
-                elif "❌" in durum_txt:
+                elif status_is_failed(kod):
                     _tablo_satirini_vurgula(self.tablo_kuyruk, r, "hata", self.koyu_tema)
                 elif r in self.secili_satir_indisleri:
                     _tablo_satirini_vurgula(self.tablo_kuyruk, r, "secili", self.koyu_tema)
@@ -577,46 +744,44 @@ class TopluSeslendirmeSekmesi(QWidget):
         gorunen = 0
 
         for r in range(toplam):
-            durum_it = self.tablo_kuyruk.item(r, 5)
-            durum_metin = durum_it.text() if durum_it else ""
+            kod = item_status_code(self.tablo_kuyruk.item(r, 5))
             goster = True
             if secim in ("SECILENLER", "SECILI"):
                 goster = (r in self.secili_satir_indisleri)
             elif secim in ("BEKLEYENLER", "BEKLEYEN"):
-                goster = ("⏳" in durum_metin or "Durduruldu" in durum_metin or "Seçili" in durum_metin)
+                goster = status_is_pending(kod)
             elif secim in ("TAMAMLANANLAR", "TAMAMLANAN"):
-                goster = ("✅" in durum_metin or "⏭️" in durum_metin)
+                goster = status_is_ok(kod)
             elif secim in ("HATALILAR", "HATALI"):
-                goster = ("❌" in durum_metin)
+                goster = status_is_failed(kod)
 
             self.tablo_kuyruk.setRowHidden(r, not goster)
             if goster:
                 gorunen += 1
 
-        self.lbl_kuyruk_sayac.setText(f"📋 Adım 3 — Kuyruk ({gorunen}/{toplam})")
-        self.lbl_kuyruk_sayac.setToolTip(f"Toplam {toplam} kayıttan {gorunen} tanesi tabloda görüntüleniyor.")
+        bind_text(self.lbl_kuyruk_sayac, "batch.adim_3_kuyruk", gorunen=gorunen, toplam=toplam)
+        bind_tooltip(self.lbl_kuyruk_sayac, "batch.toplam_kayittan_tanesi_tabloda_goruntule", toplam=toplam, gorunen=gorunen)
 
     def _hatali_satirlari_yeniden_uret(self) -> None:
         hatali_indisler = []
         for r in range(self.tablo_kuyruk.rowCount()):
-            durum_txt = self.tablo_kuyruk.item(r, 5).text() if self.tablo_kuyruk.item(r, 5) else ""
-            if "❌" in durum_txt:
+            if status_is_failed(item_status_code(self.tablo_kuyruk.item(r, 5))):
                 hatali_indisler.append(r)
         if not hatali_indisler:
-            QMessageBox.information(self, "Hatalı Satır Yok", "Kuyrukta yeniden üretilecek hatalı (❌) satır bulunamadı.")
+            QMessageBox.information(self, tr("batch.hatali_satir_yok"), tr("batch.kuyrukta_yeniden_uretilecek_hatali_satir"))
             return
         self.secili_satir_indisleri = set(hatali_indisler)
         self.toplu_islemi_baslat(sadece_secili_indisler=hatali_indisler)
 
     def _secmeli_satirlari_sec_ve_uret_diyalogu(self) -> None:
         if not self.yuklu_kayitlar:
-            QMessageBox.warning(self, "Liste Boş", "Lütfen önce bir veri dosyası yükleyin veya satır ekleyin.")
+            QMessageBox.warning(self, tr("batch.liste_bos"), tr("batch.lutfen_once_bir_veri_dosyasi"))
             return
 
         self._tablodaki_guncel_verileri_senkronize_et()
         dlg = CokluKayitSecimDialog(
             self.yuklu_kayitlar,
-            baslik="Seçmeli Kelime / Cümle Seslendirme",
+            baslik=tr("batch.secmeli_kelime_cumle_seslendirme"),
             varsayilan_hepsi_secili=False,
             onceden_secili_indisler=self.secili_satir_indisleri,
             koyu_tema=self.koyu_tema,
@@ -628,13 +793,14 @@ class TopluSeslendirmeSekmesi(QWidget):
             try:
                 for r in range(self.tablo_kuyruk.rowCount()):
                     durum_it = self.tablo_kuyruk.item(r, 5)
+                    kod = item_status_code(durum_it)
                     if r in self.secili_satir_indisleri:
-                        if durum_it and ("Hazır" in durum_it.text() or "Durduruldu" in durum_it.text()):
-                            durum_it.setText("🎯 Seçili (Sırada)")
+                        if durum_it and kod in (STATUS_READY, STATUS_STOPPED):
+                            self._secili_sirada_isaretle(durum_it, True)
                         _tablo_satirini_vurgula(self.tablo_kuyruk, r, "secili", self.koyu_tema)
                     else:
-                        if durum_it and "Seçili" in durum_it.text():
-                            durum_it.setText("⏳ Hazır")
+                        if durum_it and durum_it.data(_SECILI_SIRADA_ROLE):
+                            self._secili_sirada_isaretle(durum_it, False)
                         _tablo_satirini_vurgula(self.tablo_kuyruk, r, "normal", self.koyu_tema)
             finally:
                 self._tablo_yukleniyor = False
@@ -698,19 +864,19 @@ class TopluSeslendirmeSekmesi(QWidget):
     def _satir_ses_secici_olustur(self, secili_deger: str = "otomatik") -> QComboBox:
         cmb = QComboBox()
         _kompakt_combobox_ayarla(cmb, 130)
-        cmb.addItem("⚙️ Otomatik (Üst Ayar)", "otomatik")
-        cmb.addItem("👨+👩 İkisi (Çift Üretim)", "IKISI")
-        cmb.addItem("⚡ Direkt Hızlı TTS", "_varsayilan_sentetik_ref")
+        add_combo_item(cmb, "batch.otomatik_ust_ayar", "otomatik")
+        add_combo_item(cmb, "batch.ikisi_cift_uretim", "IKISI")
+        add_combo_item(cmb, "batch.direkt_hizli_tts", "_varsayilan_sentetik_ref")
 
         kisa_etiketler = {
-            "ref_erkek_1": "👨 Erkek 1 (E1)",
-            "ref_erkek_2": "👨 Erkek 2 (E2)",
-            "ref_kadin_1": "👩 Kadın 1 (K1)",
-            "ref_kadin_2": "👩 Kadın 2 (K2)",
-            "ref_erkek_cocuk_1": "👦 E.Çocuk 1 (EC1)",
-            "ref_erkek_cocuk_2": "👦 E.Çocuk 2 (EC2)",
-            "ref_kiz_cocuk_1": "👧 K.Çocuk 1 (KC1)",
-            "ref_kiz_cocuk_2": "👧 K.Çocuk 2 (KC2)",
+            "ref_erkek_1": tr("batch.erkek_1_e1"),
+            "ref_erkek_2": tr("batch.erkek_2_e2"),
+            "ref_kadin_1": tr("batch.kadin_1_k1"),
+            "ref_kadin_2": tr("batch.kadin_2_k2"),
+            "ref_erkek_cocuk_1": tr("batch.e_cocuk_1_ec1"),
+            "ref_erkek_cocuk_2": tr("batch.e_cocuk_2_ec2"),
+            "ref_kiz_cocuk_1": tr("batch.k_cocuk_1_kc1"),
+            "ref_kiz_cocuk_2": tr("batch.k_cocuk_2_kc2"),
         }
         for ses in self.config_manager.voice_pool:
             vid = ses["id"]
@@ -731,7 +897,7 @@ class TopluSeslendirmeSekmesi(QWidget):
         self._toplu_cift_secimi_degisti(cift_mi)
 
     def _cikti_klasoru_sec(self) -> None:
-        klasor = QFileDialog.getExistingDirectory(self, "Toplu Çıktı Klasörü Seç", self.edt_toplu_cikti.text())
+        klasor = QFileDialog.getExistingDirectory(self, tr("batch.toplu_cikti_klasoru_sec"), self.edt_toplu_cikti.text())
         if klasor:
             self.edt_toplu_cikti.setText(klasor)
 
@@ -741,17 +907,17 @@ class TopluSeslendirmeSekmesi(QWidget):
         varsayilan_ad = f"muallimun_ornek_sablon_{mod_kodu}{uzanti}"
 
         filtre_haritasi = {
-            ".xlsx": "Excel Dosyası (*.xlsx);;JSON Dosyası (*.json);;CSV Tablosu (*.csv);;Metin Dosyası (*.txt)",
-            ".json": "JSON Dosyası (*.json);;Excel Dosyası (*.xlsx);;CSV Tablosu (*.csv);;Metin Dosyası (*.txt)",
-            ".csv": "CSV Tablosu (*.csv);;Excel Dosyası (*.xlsx);;JSON Dosyası (*.json);;Metin Dosyası (*.txt)",
-            ".txt": "Metin Dosyası (*.txt);;Excel Dosyası (*.xlsx);;JSON Dosyası (*.json);;CSV Tablosu (*.csv)",
+            ".xlsx": tr_raw("batch.excel_dosyasi_xlsx_json_dosyasi.filter"),
+            ".json": tr_raw("batch.json_dosyasi_json_excel_dosyasi.filter"),
+            ".csv": tr_raw("batch.csv_tablosu_csv_excel_dosyasi.filter"),
+            ".txt": tr_raw("batch.metin_dosyasi_txt_excel_dosyasi.filter"),
         }
 
         hedef_yol, _ = QFileDialog.getSaveFileName(
             self,
-            "Örnek Şablonu Kaydet",
+            tr("batch.ornek_sablonu_kaydet"),
             str(Path.home() / "Desktop" / varsayilan_ad),
-            filtre_haritasi.get(uzanti, "Tüm Dosyalar (*.*)"),
+            filtre_haritasi.get(uzanti, tr_raw("batch.all_files.filter")),
         )
         if not hedef_yol:
             return
@@ -759,18 +925,18 @@ class TopluSeslendirmeSekmesi(QWidget):
             kaydedilen = OrnekSablonOlusturucu.sablon_kaydet(mod_kodu, hedef_yol)
             QMessageBox.information(
                 self,
-                "Örnek Şablon İndirildi",
-                f"Örnek şablon başarıyla kaydedildi:\n{kaydedilen}",
+                tr("batch.ornek_sablon_indirildi"),
+                tr("batch.ornek_sablon_basariyla_kaydedildi", kaydedilen=kaydedilen),
             )
         except Exception as e:
-            QMessageBox.critical(self, "Şablon Hatası", f"Şablon oluşturulurken hata oluştu:\n{e}")
+            QMessageBox.critical(self, tr("batch.sablon_hatasi"), tr("batch.sablon_olusturulurken_hata_olustu", e=e))
 
     def _dosyadan_ice_aktar_diyalogu(self) -> None:
         dosya, _ = QFileDialog.getOpenFileName(
             self,
-            "Veri Dosyası Seç (CSV / Excel .xlsx / JSON / TXT)",
+            tr("batch.veri_dosyasi_sec_csv_excel"),
             str(Path.home() / "Desktop"),
-            "Veri Dosyaları (*.json *.csv *.xlsx *.txt)",
+            tr_raw("batch.veri_dosyalari_json_csv_xlsx.filter"),
         )
         if dosya:
             self.dosya_yukle(dosya)
@@ -870,7 +1036,7 @@ class TopluSeslendirmeSekmesi(QWidget):
                     e_var = e_yol.exists() and e_yol.stat().st_size > 1000
                     k_var = bool(str(k_yol)) and k_yol.exists() and k_yol.stat().st_size > 1000
                     if (satir_cift and e_var and k_var) or (not satir_cift and e_var):
-                        self.tablo_kuyruk.setItem(r_idx, 5, QTableWidgetItem("✅ Hazır (Mevcut)"))
+                        self.tablo_kuyruk.setItem(r_idx, 5, set_status_item(QTableWidgetItem(), STATUS_EXISTING))
                         self.tablo_kuyruk.setCellWidget(
                             r_idx, 6, self._dinleme_hucresi_olustur(str(e_yol), str(k_yol) if satir_cift else "")
                         )
@@ -883,7 +1049,7 @@ class TopluSeslendirmeSekmesi(QWidget):
     def _mevcut_sesleri_akustik_denetle(self) -> None:
         """Diskteki üretilmiş sesleri 4 boyutlu analizörle tarar; cızırtılı/bozuk olanları ❌ Hata yapar."""
         if not self.yuklu_kayitlar:
-            QMessageBox.information(self, "Liste Boş", "Denetlenecek kayıt bulunamadı.")
+            QMessageBox.information(self, tr("batch.liste_bos"), tr("batch.denetlenecek_kayit_bulunamadi"))
             return
         self._tablodaki_guncel_verileri_senkronize_et()
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
@@ -949,7 +1115,9 @@ class TopluSeslendirmeSekmesi(QWidget):
                 if satir_bozuk:
                     bozuk_indisler.append(r_idx)
                     cp.satir_kaydini_sil(job_hash, item_id)
-                    self.tablo_kuyruk.setItem(r_idx, 5, QTableWidgetItem(f"❌ Bozuk: {bozuk_neden[:24]}"))
+                    self.tablo_kuyruk.setItem(
+                        r_idx, 5, set_status_item(QTableWidgetItem(), STATUS_CORRUPT, str(bozuk_neden)[:24])
+                    )
                     self.tablo_kuyruk.setCellWidget(r_idx, 6, self._dinleme_hucresi_olustur("", ""))
                     _tablo_satirini_vurgula(self.tablo_kuyruk, r_idx, "hata", self.koyu_tema)
         finally:
@@ -959,9 +1127,8 @@ class TopluSeslendirmeSekmesi(QWidget):
         if bozuk_indisler:
             cevap = QMessageBox.question(
                 self,
-                "Akustik Kalite Denetimi Tamamlandı",
-                f"Taranan {incelenen} satırdan {len(bozuk_indisler)} tanesinde cızırtı/bozukluk tespit edildi ve ❌ Hata olarak işaretlendi.\n\n"
-                "Bozuk satırları şimdi otomatik olarak yeniden üretmek ister misiniz?",
+                tr("batch.akustik_kalite_denetimi_tamamlandi"),
+                tr("batch.taranan_satirdan_tanesinde_cizirti_bozuk", incelenen=incelenen, bozuk_indisler_count=len(bozuk_indisler)),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.Yes,
             )
@@ -970,29 +1137,29 @@ class TopluSeslendirmeSekmesi(QWidget):
         else:
             QMessageBox.information(
                 self,
-                "Akustik Denetim Temiz",
-                f"Taranan {incelenen} mevcut ses dosyasının tamamı sağlam ve konuşma kalitesi uygun.",
+                tr("batch.akustik_denetim_temiz"),
+                tr("batch.taranan_mevcut_ses_dosyasinin_tamami", incelenen=incelenen),
             )
 
     def _guncel_kuyrugu_disa_aktar_diyalogu(self) -> None:
         if not self.yuklu_kayitlar:
-            QMessageBox.warning(self, "Liste Boş", "Dışa aktarılacak kayıt bulunamadı.")
+            QMessageBox.warning(self, tr("batch.liste_bos"), tr("batch.disa_aktarilacak_kayit_bulunamadi"))
             return
         self._tablodaki_guncel_verileri_senkronize_et()
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
         hedef, _ = QFileDialog.getSaveFileName(
             self,
-            "Güncel Kuyruk Listesini Kaydet",
+            tr("batch.guncel_kuyruk_listesini_kaydet"),
             str(Path.home() / "Desktop" / f"muallimun_kuyruk_{mod_kodu}.xlsx"),
-            "Excel Dosyası (*.xlsx);;JSON Dosyası (*.json)",
+            tr_raw("batch.excel_dosyasi_xlsx_json_dosyasi_2.filter"),
         )
         if not hedef:
             return
         try:
             kaydedilen = VeriIceAktarici.kuyrugu_disa_aktar(self.yuklu_kayitlar, hedef)
-            QMessageBox.information(self, "Kuyruk Kaydedildi", f"Güncel liste başarıyla kaydedildi:\n{kaydedilen}")
+            QMessageBox.information(self, tr("batch.kuyruk_kaydedildi"), tr("batch.guncel_liste_basariyla_kaydedildi", kaydedilen=kaydedilen))
         except Exception as e:
-            QMessageBox.critical(self, "Kaydetme Hatası", f"Liste kaydedilirken hata oluştu:\n{e}")
+            QMessageBox.critical(self, tr("batch.kaydetme_hatasi"), tr("batch.liste_kaydedilirken_hata_olustu", e=e))
 
     def _gomulu_demo_setini_yukle(self) -> None:
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
@@ -1009,7 +1176,7 @@ class TopluSeslendirmeSekmesi(QWidget):
             varsayilan_mod = self.cmb_toplu_mod.currentData() or "cumle"
             kayitlar, algilanan_mod = VeriIceAktarici.dosyadan_yukle(dosya_yolu, varsayilan_mod=varsayilan_mod)
             if not kayitlar:
-                QMessageBox.warning(self, "Boş Dosya", "Seçilen dosyada seslendirilecek Arapça kayıt bulunamadı.")
+                QMessageBox.warning(self, tr("batch.bos_dosya"), tr("batch.secilen_dosyada_seslendirilecek_arapca_k"))
                 return
 
             self.aktif_kaynak_dosya = dosya_yolu
@@ -1028,7 +1195,7 @@ class TopluSeslendirmeSekmesi(QWidget):
             self._mevcut_dosya_durumlarini_tabloya_yansit()
             self.oturum_durumunu_kaydet()
         except Exception as e:
-            QMessageBox.critical(self, "İçe Aktarma Hatası", f"Dosya okunurken hata oluştu:\n{e}")
+            QMessageBox.critical(self, tr("batch.ice_aktarma_hatasi"), tr("batch.dosya_okunurken_hata_olustu", e=e))
 
     def _dinleme_hucresi_olustur(self, erkek_veya_tek_yol: str = "", kadin_yol: str = "") -> QWidget:
         kutu = QWidget()
@@ -1040,25 +1207,25 @@ class TopluSeslendirmeSekmesi(QWidget):
         kadin_var = bool(kadin_yol and os.path.exists(kadin_yol))
 
         if not erkek_var and not kadin_var:
-            lbl = QLabel("Henüz Üretilmedi")
+            lbl = bind_text(QLabel(), "batch.henuz_uretilmedi")
             lbl.setStyleSheet("color: #64748b; font-size: 8.5pt;")
             lbl.setAlignment(Qt.AlignCenter)
             h.addWidget(lbl)
             return kutu
 
         if erkek_var:
-            etiket = "🔊 Erkek" if kadin_var else "🔊 Dinle"
+            etiket = tr("batch.erkek_2") if kadin_var else tr("batch.dinle")
             btn_e = QPushButton(etiket)
             btn_e.setFixedHeight(26)
-            btn_e.setToolTip(f"Dosya: {erkek_veya_tek_yol}")
+            bind_tooltip(btn_e, "batch.dosya", erkek_veya_tek_yol=erkek_veya_tek_yol)
             btn_e.setStyleSheet("background-color: #0284c7; color: white; border: none; padding: 2px 8px;")
             btn_e.clicked.connect(lambda checked=False, p=erkek_veya_tek_yol: self.ana_pencere.ses_dosyasini_cal(p))
             h.addWidget(btn_e)
 
         if kadin_var:
-            btn_k = QPushButton("🔊 Kadın")
+            btn_k = bind_text(QPushButton(), "batch.kadin_2")
             btn_k.setFixedHeight(26)
-            btn_k.setToolTip(f"Dosya: {kadin_yol}")
+            bind_tooltip(btn_k, "batch.dosya_2", kadin_yol=kadin_yol)
             btn_k.setStyleSheet("background-color: #db2777; color: white; border: none; padding: 2px 8px;")
             btn_k.clicked.connect(lambda checked=False, p=kadin_yol: self.ana_pencere.ses_dosyasini_cal(p))
             h.addWidget(btn_k)
@@ -1091,7 +1258,7 @@ class TopluSeslendirmeSekmesi(QWidget):
 
                 id_item = QTableWidgetItem(item_id)
                 if ozel_dosya:
-                    id_item.setToolTip(f"Özel Çıktı Dosya Adı: {ozel_dosya}")
+                    bind_tooltip(id_item, "batch.ozel_cikti_dosya_adi", ozel_dosya=ozel_dosya)
                 self.tablo_kuyruk.setItem(r_idx, 0, id_item)
 
                 ar_item = QTableWidgetItem(_rtl_gorunum_metni(arapca))
@@ -1107,13 +1274,13 @@ class TopluSeslendirmeSekmesi(QWidget):
 
                 self.tablo_kuyruk.setItem(r_idx, 3, QTableWidgetItem(turkce))
                 self.tablo_kuyruk.setCellWidget(r_idx, 4, self._satir_ses_secici_olustur(referans_ses))
-                self.tablo_kuyruk.setItem(r_idx, 5, QTableWidgetItem("⏳ Hazır"))
+                self.tablo_kuyruk.setItem(r_idx, 5, set_status_item(QTableWidgetItem(), STATUS_READY))
 
                 self.tablo_kuyruk.setCellWidget(r_idx, 6, self._dinleme_hucresi_olustur("", ""))
 
-                btn_tek_uret = QPushButton("🎙️ Üret")
+                btn_tek_uret = bind_text(QPushButton(), "batch.uret")
                 btn_tek_uret.setFixedHeight(26)
-                btn_tek_uret.setToolTip("Yalnızca bu satırı tek başına sentezler.")
+                bind_tooltip(btn_tek_uret, "batch.yalnizca_bu_satiri_tek_basina")
                 btn_tek_uret.clicked.connect(lambda checked=False, row=r_idx: self.toplu_islemi_baslat(sadece_secili_indisler=[row]))
                 self.tablo_kuyruk.setCellWidget(r_idx, 7, btn_tek_uret)
 
@@ -1171,12 +1338,12 @@ class TopluSeslendirmeSekmesi(QWidget):
 
             self.tablo_kuyruk.setItem(r_idx, 3, QTableWidgetItem(yeni_kayit["turkce"]))
             self.tablo_kuyruk.setCellWidget(r_idx, 4, self._satir_ses_secici_olustur("otomatik"))
-            self.tablo_kuyruk.setItem(r_idx, 5, QTableWidgetItem("⏳ Hazır"))
+            self.tablo_kuyruk.setItem(r_idx, 5, set_status_item(QTableWidgetItem(), STATUS_READY))
             self.tablo_kuyruk.setCellWidget(r_idx, 6, self._dinleme_hucresi_olustur("", ""))
 
-            btn_tek_uret = QPushButton("🎙️ Üret")
+            btn_tek_uret = bind_text(QPushButton(), "batch.uret")
             btn_tek_uret.setFixedHeight(26)
-            btn_tek_uret.setToolTip("Yalnızca bu satırı tek başına sentezler.")
+            bind_tooltip(btn_tek_uret, "batch.yalnizca_bu_satiri_tek_basina")
             btn_tek_uret.clicked.connect(lambda checked=False, row=r_idx: self.toplu_islemi_baslat(sadece_secili_indisler=[row]))
             self.tablo_kuyruk.setCellWidget(r_idx, 7, btn_tek_uret)
 
@@ -1214,9 +1381,9 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.aktif_okunan_satir = -1
         self.aktif_kaynak_dosya = "bos_liste"
         self.tablo_kuyruk.setRowCount(0)
-        self.lbl_kuyruk_sayac.setText("📋 Adım 3 — Seslendirme Kuyruğu (Kaynak kaldırıldı — 0 kayıt)")
+        bind_text(self.lbl_kuyruk_sayac, "batch.adim_3_seslendirme_kuyrugu_kaynak")
         self.progress_toplu.setValue(0)
-        self.progress_toplu.setFormat("Hazır (%p%)")
+        bind_format(self.progress_toplu, "batch.hazir_p")
 
     def _tablodaki_guncel_verileri_senkronize_et(self) -> None:
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
@@ -1256,11 +1423,11 @@ class TopluSeslendirmeSekmesi(QWidget):
 
     def _tablodan_secili_satiri_sil(self) -> None:
         if self.batch_worker is not None and self.batch_worker.isRunning():
-            QMessageBox.warning(self, "İşlem Sürüyor", "Seslendirme devam ederken satır silinemez. Lütfen önce işlemi durdurun.")
+            QMessageBox.warning(self, tr("batch.islem_suruyor"), tr("batch.seslendirme_devam_ederken_satir_silineme"))
             return
         secili_row = self.tablo_kuyruk.currentRow()
         if secili_row < 0 or secili_row >= len(self.yuklu_kayitlar):
-            QMessageBox.information(self, "Satır Seçilmedi", "Lütfen silmek istediğiniz satıra tablodan tıklayın.")
+            QMessageBox.information(self, tr("batch.satir_secilmedi"), tr("batch.lutfen_silmek_istediginiz_satira_tabloda"))
             return
 
         self._tablodaki_guncel_verileri_senkronize_et()
@@ -1292,13 +1459,14 @@ class TopluSeslendirmeSekmesi(QWidget):
         try:
             for r in range(self.tablo_kuyruk.rowCount()):
                 it = self.tablo_kuyruk.item(r, 5)
-                if it and ("🎙️" in it.text() or "⏳ Hazırlanıyor" in it.text()):
-                    it.setText("⏹️ Durduruldu")
+                kod = item_status_code(it)
+                if it and kod in (STATUS_GENERATING, STATUS_PREPARING):
+                    set_status_item(it, STATUS_STOPPED)
                     it.setForeground(QColor("#f59e0b"))
-                durum_txt = it.text() if it else ""
-                if "✅" in durum_txt or "⏭️" in durum_txt:
+                    kod = STATUS_STOPPED
+                if status_is_ok(kod):
                     _tablo_satirini_vurgula(self.tablo_kuyruk, r, "tamam", self.koyu_tema)
-                elif "❌" in durum_txt:
+                elif status_is_failed(kod):
                     _tablo_satirini_vurgula(self.tablo_kuyruk, r, "hata", self.koyu_tema)
                 elif r in self.secili_satir_indisleri:
                     _tablo_satirini_vurgula(self.tablo_kuyruk, r, "secili", self.koyu_tema)
@@ -1310,7 +1478,7 @@ class TopluSeslendirmeSekmesi(QWidget):
 
     def toplu_islemi_baslat(self, sadece_secili_indisler: Optional[List[int]] = None) -> None:
         if not self.yuklu_kayitlar:
-            QMessageBox.warning(self, "Liste Boş", "Lütfen önce bir veri dosyası yükleyin veya satır ekleyin.")
+            QMessageBox.warning(self, tr("batch.liste_bos"), tr("batch.lutfen_once_bir_veri_dosyasi"))
             return
 
         if self.batch_worker is not None and self.batch_worker.isRunning():
@@ -1318,8 +1486,8 @@ class TopluSeslendirmeSekmesi(QWidget):
             if not self.batch_worker.wait(2500):
                 QMessageBox.information(
                     self,
-                    "GPU Serbest Bırakılıyor",
-                    "Önceki işlem durduruluyor, ekran kartı belleği 1-2 saniye içinde hazır olacaktır. Lütfen tekrar tıklayın.",
+                    tr("common.gpu_releasing_title"),
+                    tr("batch.onceki_islem_durduruluyor_ekran_karti"),
                 )
                 return
 
@@ -1361,7 +1529,7 @@ class TopluSeslendirmeSekmesi(QWidget):
         ilk_hedef_idx = hedef_indisler[0] if hedef_indisler else 0
         if 0 <= ilk_hedef_idx < self.tablo_kuyruk.rowCount():
             self.aktif_okunan_satir = ilk_hedef_idx
-            self.tablo_kuyruk.setItem(ilk_hedef_idx, 5, QTableWidgetItem("⏳ Hazırlanıyor..."))
+            self.tablo_kuyruk.setItem(ilk_hedef_idx, 5, set_status_item(QTableWidgetItem(), STATUS_PREPARING))
             _tablo_satirini_vurgula(self.tablo_kuyruk, ilk_hedef_idx, "aktif", self.koyu_tema)
 
         motor_hazir_mi = (
@@ -1370,9 +1538,9 @@ class TopluSeslendirmeSekmesi(QWidget):
         )
         self.progress_toplu.setValue(4)
         if not motor_hazir_mi:
-            self.progress_toplu.setFormat("%p% — ⏳ Ses motoru belleğe yükleniyor, lütfen bekleyin...")
+            bind_format(self.progress_toplu, "batch.p_ses_motoru_bellege_yukleniyor")
         else:
-            self.progress_toplu.setFormat("%p% — 🎙️ Ses üretimi başlatılıyor...")
+            bind_format(self.progress_toplu, "batch.p_ses_uretimi_baslatiliyor")
 
         worker = StudyoBatchWorker(
             motor=self.ana_pencere.studyo_motor,
@@ -1419,13 +1587,13 @@ class TopluSeslendirmeSekmesi(QWidget):
         m_yuzde = re.search(r"^%(\d+)\s*—\s*(.*)$", str(yuzde_metni or ""))
         if m_yuzde:
             yuzde = int(m_yuzde.group(1))
-            aciklama = m_yuzde.group(2).strip()
+            aciklama = _ilerleme_aciklamasini_yerellestir(m_yuzde.group(2).strip())
             self.progress_toplu.setValue(yuzde)
-            self.progress_toplu.setFormat(f"%p% — [{tamamlanan}/{toplam}] {aciklama}")
+            bind_format(self.progress_toplu, "batch.p", tamamlanan=tamamlanan, toplam=toplam, aciklama=aciklama)
         else:
             yuzde = int(round((tamamlanan / max(1, toplam)) * 100))
             self.progress_toplu.setValue(yuzde)
-            self.progress_toplu.setFormat(f"Tamamlanan: {tamamlanan} / {toplam} (%p%)")
+            bind_format(self.progress_toplu, "batch.tamamlanan_p", tamamlanan=tamamlanan, toplam=toplam)
 
     def _toplu_satir_durum_guncelle(
         self, satir_idx: int, durum: str, akustik_metin: str, erkek_veya_tek_yol: str, kadin_yol: str, kaynak_worker: Optional[QThread] = None
@@ -1438,27 +1606,25 @@ class TopluSeslendirmeSekmesi(QWidget):
         self._tablo_yukleniyor = True
         try:
             if self.aktif_okunan_satir >= 0 and self.aktif_okunan_satir != satir_idx:
-                eski_durum = (
-                    self.tablo_kuyruk.item(self.aktif_okunan_satir, 5).text()
-                    if self.tablo_kuyruk.item(self.aktif_okunan_satir, 5)
-                    else ""
-                )
-                eski_tip = "tamam" if "✅" in eski_durum else ("hata" if "❌" in eski_durum else "normal")
+                eski_kod = item_status_code(self.tablo_kuyruk.item(self.aktif_okunan_satir, 5))
+                eski_tip = "tamam" if status_is_ok(eski_kod) else ("hata" if status_is_failed(eski_kod) else "normal")
                 _tablo_satirini_vurgula(self.tablo_kuyruk, self.aktif_okunan_satir, eski_tip, self.koyu_tema)
 
             if self.tablo_kuyruk.item(satir_idx, 2) and akustik_metin:
                 self.tablo_kuyruk.item(satir_idx, 2).setText(_rtl_gorunum_metni(akustik_metin))
 
-            durum_item = QTableWidgetItem(durum)
-            durum_item.setToolTip(durum)
+            # core/batch_worker (Türkçe görünen metin) veya kod yükü → dil-bağımsız durum kodu
+            kod, detay = status_code_from_legacy(durum)
+            durum_item = set_status_item(QTableWidgetItem(), kod, detay)
+            durum_item.setToolTip(durum_item.text())
             self.tablo_kuyruk.setItem(satir_idx, 5, durum_item)
 
-            if "🎙️" in durum:
+            if kod == STATUS_GENERATING:
                 self.aktif_okunan_satir = satir_idx
                 _tablo_satirini_vurgula(self.tablo_kuyruk, satir_idx, "aktif", self.koyu_tema)
-            elif "✅" in durum or "⏭️" in durum:
+            elif status_is_ok(kod):
                 _tablo_satirini_vurgula(self.tablo_kuyruk, satir_idx, "tamam", self.koyu_tema)
-            elif "❌" in durum:
+            elif status_is_failed(kod):
                 _tablo_satirini_vurgula(self.tablo_kuyruk, satir_idx, "hata", self.koyu_tema)
             else:
                 _tablo_satirini_vurgula(self.tablo_kuyruk, satir_idx, "normal", self.koyu_tema)
@@ -1469,7 +1635,7 @@ class TopluSeslendirmeSekmesi(QWidget):
                 )
                 btn_yeniden = self.tablo_kuyruk.cellWidget(satir_idx, 7)
                 if isinstance(btn_yeniden, QPushButton):
-                    btn_yeniden.setText("🔄 Yeniden")
+                    bind_text(btn_yeniden, "batch.yeniden")
 
                 if erkek_veya_tek_yol and os.path.exists(erkek_veya_tek_yol):
                     self.ana_pencere.son_erkek_veya_tek_ses = erkek_veya_tek_yol
@@ -1483,11 +1649,11 @@ class TopluSeslendirmeSekmesi(QWidget):
             return
         if self.batch_worker._duraklat_istegi:
             self.batch_worker.devam_et()
-            self.btn_toplu_duraklat.setText("⏸️ Duraklat")
+            bind_text(self.btn_toplu_duraklat, "common.pause")
         else:
             self.batch_worker.mola_atla()
             self.batch_worker.duraklat()
-            self.btn_toplu_duraklat.setText("▶️ Devam Et")
+            bind_text(self.btn_toplu_duraklat, "common.resume")
 
     def _toplu_islemi_durdur(self) -> None:
         if self.batch_worker is not None:
@@ -1496,10 +1662,10 @@ class TopluSeslendirmeSekmesi(QWidget):
         self._asili_uretim_satirlarini_sifirla()
         self.btn_toplu_durdur.setEnabled(False)
         self.btn_toplu_duraklat.setEnabled(False)
-        self.btn_toplu_duraklat.setText("⏸️ Duraklat")
+        bind_text(self.btn_toplu_duraklat, "common.pause")
         self.btn_toplu_baslat.setEnabled(True)
         self.btn_toplu_secmeli.setEnabled(True)
-        self.progress_toplu.setFormat("⏹️ Durduruldu — Yeni işleme hazır")
+        bind_format(self.progress_toplu, "common.stopped_ready")
         self.oturum_durumunu_kaydet()
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()
@@ -1520,7 +1686,7 @@ class TopluSeslendirmeSekmesi(QWidget):
             cift_uretim=self.chk_toplu_cift.isChecked(),
         )
         cp.is_gecmisini_temizle(job_hash)
-        QMessageBox.information(self, "Geçmiş Sıfırlandı", "Bu veri setine ait Checkpoint geçmişi temizlendi.")
+        QMessageBox.information(self, tr("batch.gecmis_sifirlandi"), tr("batch.bu_veri_setine_ait_checkpoint"))
 
     
     def _toplu_islem_tamamlandi(self, ozet: Dict[str, Any], kaynak_worker: Optional[QThread] = None) -> None:
@@ -1530,23 +1696,24 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.btn_toplu_baslat.setEnabled(True)
         self.btn_toplu_secmeli.setEnabled(True)
         self.btn_toplu_duraklat.setEnabled(False)
-        self.btn_toplu_duraklat.setText("⏸️ Duraklat")
+        bind_text(self.btn_toplu_duraklat, "common.pause")
         self.btn_toplu_durdur.setEnabled(False)
         self.oturum_durumunu_kaydet()
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()
 
         if ozet.get("durduruldu_mu"):
-            self.progress_toplu.setFormat("⏹️ Durduruldu — Yeni işleme hazır")
+            bind_format(self.progress_toplu, "common.stopped_ready")
             return
 
         self.progress_toplu.setValue(100)
-        birlestirilen_not = f" • Birleşen Grup: {ozet.get('birlestirilen_grup')}" if ozet.get("birlestirilen_grup") else ""
-        ozet_metni = (
-            f"✅ Tamamlandı | Üretilen: {ozet.get('basarili')} • Atlanan: {ozet.get('atlanan')} "
-            f"• Hatalı: {ozet.get('hatali')}{birlestirilen_not} ({ozet.get('gecen_saniye')} sn)"
+        birlestirilen_not = tr("batch.birlesen_grup", v1=ozet.get('birlestirilen_grup')) if ozet.get("birlestirilen_grup") else ""
+        ozet_args = dict(
+            v1=ozet.get('basarili'), v2=ozet.get('atlanan'), v3=ozet.get('hatali'),
+            birlestirilen_not=birlestirilen_not, v4=ozet.get('gecen_saniye'),
         )
-        self.progress_toplu.setFormat(ozet_metni)
+        ozet_metni = tr("batch.tamamlandi_uretilen_atlanan_hatali_sn", **ozet_args)
+        bind_format(self.progress_toplu, "batch.tamamlandi_uretilen_atlanan_hatali_sn", **ozet_args)
 
         guc_eylemi = self.cmb_toplu_guc.currentData() if hasattr(self, "cmb_toplu_guc") else "YOK"
         if guc_eylemi and guc_eylemi != "YOK" and not ozet.get("tek_satir_mi", False):

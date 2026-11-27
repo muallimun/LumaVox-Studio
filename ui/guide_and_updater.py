@@ -57,12 +57,32 @@ from ui.theme_and_params import (
 )
 
 from ui.arabic_tashkeel import oturumda_hareke_uyarisi_aktif_mi, oturumda_hareke_uyarisini_sustur
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+)
 
 class BaslangicTuruDialog(QDialog):
     def __init__(self, config_manager: ConfigManager, parent=None):
         super().__init__(parent)
         self.config_manager = config_manager
-        self.setWindowTitle("🎓 LumaVox Studio — Adım Adım Başlangıç Turu ve Sistem Hazırlığı")
+        bind_window_title(self, "guide.lumavox_studio_adim_adim_baslangic")
         self.setMinimumSize(860, 560)
         self.resize(920, 600)
 
@@ -74,12 +94,12 @@ class BaslangicTuruDialog(QDialog):
         layout.setSpacing(10)
 
         ust_bar = QHBoxLayout()
-        self.lbl_baslik = QLabel("🎓 Hoş Geldiniz — 5 Adımda Stüdyo Başlangıç Turu")
+        self.lbl_baslik = bind_text(QLabel(), "guide.hos_geldiniz_5_adimda_studyo")
         self.lbl_baslik.setStyleSheet("font-size: 13.5pt; font-weight: bold; color: #10b981;")
         ust_bar.addWidget(self.lbl_baslik)
         ust_bar.addStretch()
 
-        self.lbl_adim_sayac = QLabel("Adım 1 / 5")
+        self.lbl_adim_sayac = bind_text(QLabel(), "guide.adim_1_5")
         self.lbl_adim_sayac.setStyleSheet(
             "background-color: #0284c7; color: white; padding: 5px 14px; border-radius: 12px; font-weight: bold;"
         )
@@ -91,23 +111,23 @@ class BaslangicTuruDialog(QDialog):
         layout.addWidget(self.stack, stretch=1)
 
         alt_bar = QHBoxLayout()
-        self.chk_bir_daha_gosterme = QCheckBox("Açılışta bu başlangıç turunu bir daha otomatik gösterme")
+        self.chk_bir_daha_gosterme = bind_text(QCheckBox(), "guide.acilista_bu_baslangic_turunu_bir")
         self.chk_bir_daha_gosterme.setChecked(True)
         alt_bar.addWidget(self.chk_bir_daha_gosterme)
         alt_bar.addStretch()
 
-        self.btn_geri = QPushButton("⬅️ Önceki Adım")
+        self.btn_geri = bind_text(QPushButton(), "guide.onceki_adim")
         self.btn_geri.setFixedHeight(34)
         self.btn_geri.clicked.connect(self._onceki_adim)
         alt_bar.addWidget(self.btn_geri)
 
-        self.btn_ileri = QPushButton("Sonraki Adım ➡️")
+        self.btn_ileri = bind_text(QPushButton(), "guide.sonraki_adim")
         self.btn_ileri.setFixedHeight(34)
         self.btn_ileri.setStyleSheet("background-color: #0284c7; color: white; padding: 6px 16px; font-weight: bold;")
         self.btn_ileri.clicked.connect(self._sonraki_adim)
         alt_bar.addWidget(self.btn_ileri)
 
-        self.btn_bitir = QPushButton("🚀 Stüdyoyu Kullanmaya Başla")
+        self.btn_bitir = bind_text(QPushButton(), "guide.studyoyu_kullanmaya_basla")
         self.btn_bitir.setFixedHeight(34)
         self.btn_bitir.setStyleSheet("background-color: #059669; color: white; padding: 6px 18px; font-weight: bold;")
         self.btn_bitir.clicked.connect(self._turu_tamamla)
@@ -119,7 +139,7 @@ class BaslangicTuruDialog(QDialog):
     def _sistem_sagligi_html_uret(self) -> str:
         gpu_bilgi = gpu_vram_durumu_getir()
         anlik_c = gpu_sicakligi_oku()
-        sicaklik_ek = f" • 🌡️ Anlık Sıcaklık: {anlik_c}°C" if anlik_c is not None else ""
+        sicaklik_ek = tr("guide.anlik_sicaklik_c", anlik_c=anlik_c) if anlik_c is not None else ""
         termal = self.config_manager.termal_ayarlari_getir()
         ffmpeg_var = bool(shutil.which("ffmpeg"))
         mevcut_ref = sum(
@@ -129,60 +149,27 @@ class BaslangicTuruDialog(QDialog):
         toplam_ref = len(self.config_manager.voice_pool)
 
         gpu_durum = (
-            f"<span style='color:#10b981; font-weight:bold;'>✅ Aktif ({gpu_bilgi['cihaz_adi']} — Boş VRAM: {gpu_bilgi.get('bos_gb', 0)}/{gpu_bilgi.get('toplam_gb', 0)} GB{sicaklik_ek})</span>"
+            tr("guide.aktif_bos_vram_gb", cihaz_adi=gpu_bilgi['cihaz_adi'], v1=gpu_bilgi.get('bos_gb', 0), v2=gpu_bilgi.get('toplam_gb', 0), sicaklik_ek=sicaklik_ek)
             if gpu_bilgi["aktif"]
-            else "<span style='color:#f59e0b; font-weight:bold;'>💻 CPU Modu (Harici CUDA GPU Bulunamadı)</span>"
+            else tr("guide.cpu_modu_harici_cuda_gpu")
         )
         termal_durum = (
-            f"<span style='color:#10b981; font-weight:bold;'>🛡️ Aktif ({termal['duraklat_derece']}°C Duraklat → {termal['devam_derece']}°C Devam • {termal['mola_satir_araligi']} satırda {termal['mola_suresi_sn']} sn mola)</span>"
+            tr("guide.aktif_c_duraklat_c_devam", duraklat_derece=termal['duraklat_derece'], devam_derece=termal['devam_derece'], mola_satir_araligi=termal['mola_satir_araligi'], mola_suresi_sn=termal['mola_suresi_sn'])
             if termal.get("aktif", True)
-            else "<span style='color:#f59e0b; font-weight:bold;'>⚪ Kapalı (⚡ GPU Optimize penceresinden açılabilir)</span>"
+            else tr("guide.kapali_gpu_optimize_penceresinden_acilab")
         )
         ffmpeg_durum = (
-            "<span style='color:#10b981; font-weight:bold;'>✅ Kurulu (192kbps MP3, Limiter ve Hız Ayarı Hazır)</span>"
+            tr("guide.kurulu_192kbps_mp3_limiter_ve")
             if ffmpeg_var
-            else "<span style='color:#ef4444; font-weight:bold;'>⚠️ Eksik (Yalnızca WAV üretilebilir; MP3 için Modeller & Kurulum'dan FFmpeg kurun)</span>"
+            else tr("guide.eksik_yalnizca_wav_uretilebilir_mp3")
         )
         ref_durum = (
-            f"<span style='color:#10b981; font-weight:bold;'>✅ {mevcut_ref} / {toplam_ref} Referans Ses Dosyası Hazır</span>"
+            tr("guide.referans_ses_dosyasi_hazir", mevcut_ref=mevcut_ref, toplam_ref=toplam_ref)
             if mevcut_ref >= 8
-            else f"<span style='color:#f59e0b; font-weight:bold;'>⚠️ {mevcut_ref} / {toplam_ref} Referans Ses Bulundu</span>"
+            else tr("guide.referans_ses_bulundu", mevcut_ref=mevcut_ref, toplam_ref=toplam_ref)
         )
 
-        return f"""
-        <div style='line-height: 1.65; font-size: 11.5pt; padding: 8px;'>
-            <h2 style='color:#0284c7; margin-top:0;'>🩺 Adım 1: Canlı Sistem Sağlığı, Donanım ve Termal Koruma</h2>
-            <p><b>LumaVox Studio (v{APP_VERSION})</b>, Arapça eğitim materyallerini (sözlük kelimeleri, gramer cümleleri, atasözleri,
-            çoklu karakter diyalogları ve uzun okuma metinlerini) vakıf/vasıl kurallarına uygun olarak seslendirmek için tasarlanmıştır.</p>
-            <table width='100%' cellpadding='9' cellspacing='0' style='border: 1px solid #334155; border-radius: 8px; margin-top: 8px;'>
-                <tr>
-                    <td width='34%'><b>🚀 Grafik İşlemci (GPU / VRAM):</b></td>
-                    <td>{gpu_durum}</td>
-                </tr>
-                <tr>
-                    <td><b>🌡️ GPU Termal Koruma Kalkanı:</b></td>
-                    <td>{termal_durum}</td>
-                </tr>
-                <tr>
-                    <td><b>⚙️ Önerilen Çalışma Kademesi:</b></td>
-                    <td><span style='color:#0284c7; font-weight:bold;'>{gpu_bilgi['profil_detay']['ad']}</span></td>
-                </tr>
-                <tr>
-                    <td><b>🎞️ FFmpeg Ses Motoru:</b></td>
-                    <td>{ffmpeg_durum}</td>
-                </tr>
-                <tr>
-                    <td><b>🎙️ Stüdyo Referans Ses Havuzu:</b></td>
-                    <td>{ref_durum}</td>
-                </tr>
-                <tr>
-                    <td><b>⭐ Varsayılan Ana Ses Motoru:</b></td>
-                    <td><span style='color:#10b981; font-weight:bold;'>IbrahimSalah/Arabic-TTS-Spark (24kHz BiCodec Klonlama)</span></td>
-                </tr>
-            </table>
-            <p style='margin-top:12px;'>💡 <b>Hızlı İpucu:</b> Üst bardaki <b>⚡ GPU Optimize</b> butonundan ekran kartı sıcaklık kalkanını ve dinlendirme sürelerini yönetebilirsiniz.</p>
-        </div>
-        """
+        return tr("guide.adim_1_canli_sistem_sagligi", APP_VERSION=APP_VERSION, gpu_durum=gpu_durum, termal_durum=termal_durum, ad=gpu_bilgi['profil_detay']['ad'], ffmpeg_durum=ffmpeg_durum, ref_durum=ref_durum)
 
     def _sayfa_widget_olustur(self, html_icerik: str) -> QWidget:
         sayfa = QWidget()
@@ -197,73 +184,16 @@ class BaslangicTuruDialog(QDialog):
     def _sayfalari_olustur(self) -> None:
         self.stack.addWidget(self._sayfa_widget_olustur(self._sistem_sagligi_html_uret()))
 
-        sayfa2_html = """
-        <div style='line-height: 1.65; font-size: 11.5pt; padding: 8px;'>
-            <h2 style='color:#0284c7; margin-top:0;'>🧠 Adım 2: Ses Motorları ve Harekeleme Kuralı (Çok Önemli!)</h2>
-            <p>Uygulamada farklı ihtiyaçlara göre <b>3 seslendirme motoru</b> bulunur:</p>
-            <ul>
-                <li><b style='color:#10b981;'>1. ⭐ Spark-TTS (24kHz BiCodec — Önerilen Ana Stüdyo Motoru):</b><br>
-                Tam harekeli Arapça metinlerde <b>en yüksek mahreç, hareke ve ses klonlama kalitesini</b> sunar.
-                8 stüdyo sesini veya kendi eklediğiniz sesi birebir klonlar ve tamamen çevrimdışı çalışır.<br>
-                <span style='color:#ef4444; font-weight:bold;'>⚠️ Kritik Kural:</span> Spark-TTS yalnızca <b>tam harekeli metinleri</b> doğru okuyabilir;
-                harekesiz veya yarım harekeli metin girildiğinde uygulama sizi otomatik uyarır ve <b>✨ Otomatik Harekele</b> aracıyla eksik harfleri tamamlar.</li>
-                <br>
-                <li><b style='color:#0284c7;'>2. ⚡ Hızlı Direkt Neural TTS (Çevrimiçi Hazır Ses + 24kHz DSP):</b><br>
-                İnternet üzerinden hazır Arapça neural sesleri kullanır. Hem harekeli hem harekesiz metinleri ~1 saniyede okur.</li>
-                <br>
-                <li><b style='color:#f59e0b;'>3. 🗣️ Coqui XTTS v2 (Alternatif Çok Dilli Motor):</b><br>
-                Genel amaçlı çok dilli modeldir. Arapça ses doğallığı Spark-TTS kadar yüksek değildir; yalnızca alternatif amaçlıdır.</li>
-            </ul>
-        </div>
-        """
+        sayfa2_html = tr("guide.adim_2_ses_motorlari_ve")
         self.stack.addWidget(self._sayfa_widget_olustur(sayfa2_html))
 
-        sayfa3_html = """
-        <div style='line-height: 1.65; font-size: 11.5pt; padding: 8px;'>
-            <h2 style='color:#0284c7; margin-top:0;'>🎙️ Adım 3: Tekli Stüdyo, Yazı Boyutu (+/-) ve 8 Tonlama Profili</h2>
-            <p><b>1. Seslendirme Stüdyosu</b> sekmesinde tek bir kelime, cümle veya atasözünü anında sentezleyebilirsiniz:</p>
-            <ol>
-                <li><b>🔍 Arapça Yazı Boyutu (+ / -):</b> Metin kutusunun üstündeki <b>A+</b> ve <b>A-</b> butonlarıyla harekeli Arapça metni
-                göz konforunuza göre büyütebilir veya küçültebilirsiniz.</li>
-                <li><b>🎭 8 Akustik Tonlama Profili:</b> <i>Sözlük & Tek Kelime</i>, <i>Akademik Muallim</i>, <i>Babacan Nasihat</i>,
-                <i>Canlı Diyalog</i>, <i>Soru Vurgusu</i>, <i>Coşkulu Hitabet</i> ve <i>Dingin Öyküleyici</i> profilleri hız, sıcaklık ve DSP parametrelerini otomatik ayarlar.</li>
-                <li><b>✨ Otomatik Harekele Butonu:</b> Harekesiz veya eksik harekeli bir Arapça cümle yapıştırdığınızda
-                <b>✨ Otomatik Harekele</b> butonuna basarak tüm kelimeleri eksiksiz harekeleyebilirsiniz.</li>
-            </ol>
-        </div>
-        """
+        sayfa3_html = tr("guide.adim_3_tekli_studyo_yazi")
         self.stack.addWidget(self._sayfa_widget_olustur(sayfa3_html))
 
-        sayfa4_html = """
-        <div style='line-height: 1.65; font-size: 11.5pt; padding: 8px;'>
-            <h2 style='color:#0284c7; margin-top:0;'>📦 Adım 4: Toplu Seslendirme, Kalıcı Oturum ve Termal Koruma</h2>
-            <p><b>4. Toplu Seslendirme</b> sekmesi Excel (<code>.xlsx</code>), JSON, CSV ve TXT listelerini güvenle seslendirir:</p>
-            <ul>
-                <li><b>💾 Kalıcı Oturum Belleği ve Kuyruk Kaydetme:</b> Yüklediğiniz kaynak dosyalar ve tablo düzenlemeleri uygulamayı kapatıp açtığınızda kaybolmaz.
-                Harekelenmiş güncel tabloyu <b>💾 Kuyruğu Kaydet</b> butonuyla Excel veya JSON olarak dışa aktarabilirsiniz.</li>
-                <li><b>🩺 4 Boyutlu Cızırtı Kalkanı ve Sesleri Denetle:</b> Üretim sırasında cızırtılı veya bozuk sesler otomatik reddedilir.
-                <b>🩺 Sesleri Denetle</b> butonuyla mevcut ses klasörlerinizi tarayıp bozuk kayıtları tek tıkla yeniden üretebilirsiniz.</li>
-                <li><b>🌡️ GPU Termal Kalkanı ve İşlem Sonu Güç Yönetimi:</b> Uzun listelerde GPU <b>75°C</b>'ye ulaştığında soğutma molası verilir (<b>62°C</b>'de devam eder)
-                ve her <b>40 satırda 60 sn</b> dinlendirilir. Alt bardan işlem bitince <b>Bilgisayarı Kapat / Uykuya Al</b> seçebilirsiniz.</li>
-            </ul>
-        </div>
-        """
+        sayfa4_html = tr("guide.adim_4_toplu_seslendirme_kalici")
         self.stack.addWidget(self._sayfa_widget_olustur(sayfa4_html))
 
-        sayfa5_html = """
-        <div style='line-height: 1.65; font-size: 11.5pt; padding: 8px;'>
-            <h2 style='color:#0284c7; margin-top:0;'>🎭 Adım 5: Çoklu Rol Diyalog (8 Karakter) ve Uzun Metin Stüdyosu</h2>
-            <p><b>5. Diyalog & Uzun Metin</b> sekmesi ders kitaplarındaki karşılıklı konuşmaları ve okuma parçalarını üretir:</p>
-            <ul>
-                <li><b>🎲 8 Sesten Otomatik Rol Ata:</b> Diyalogdaki konuşmacıların isimlerine (Öğretmen, Anne, Baba, Çocuk vb.) ve cinsiyetlerine göre
-                çakışmasız ses karakteri dağıtır.</li>
-                <li><b>📚 Çoklu Seç & Üret ve Kalıcı Kaynak Hafızası:</b> Yüklediğiniz çoklu diyalog ve metin JSON dosyaları oturum hafızasında saklanır;
-                seçtiğiniz gruplar kendi klasörlerinde (<code>cikti_sesler/diyaloglar/dlg_001/</code>) hem satır satır hem de birleşik üretilir.</li>
-                <li><b>🔗 İsteğe Bağlı Birleştirme ve Güç Yönetimi:</b> Alt bardaki <b>🔗 Tek Dosyada Birleştir</b> kutusuyla <code>tamami.mp3</code> üretimini yönetebilir,
-                uzun çoklu üretimlerin sonunda bilgisayarın otomatik kapanmasını veya uykuya geçmesini sağlayabilirsiniz.</li>
-            </ul>
-        </div>
-        """
+        sayfa5_html = tr("guide.adim_5_coklu_rol_diyalog")
         self.stack.addWidget(self._sayfa_widget_olustur(sayfa5_html))
 
     def _onceki_adim(self) -> None:
@@ -281,7 +211,7 @@ class BaslangicTuruDialog(QDialog):
     def _buton_durumlarini_guncelle(self) -> None:
         idx = self.stack.currentIndex()
         toplam = self.stack.count()
-        self.lbl_adim_sayac.setText(f"Adım {idx + 1} / {toplam}")
+        bind_text(self.lbl_adim_sayac, "guide.adim", v1=idx + 1, toplam=toplam)
         self.btn_geri.setEnabled(idx > 0)
         self.btn_ileri.setVisible(idx < toplam - 1)
         self.btn_bitir.setVisible(idx == toplam - 1)
@@ -299,7 +229,7 @@ class KullanimKilavuzuDialog(QDialog):
     def __init__(self, config_manager: ConfigManager, parent=None):
         super().__init__(parent)
         self.config_manager = config_manager
-        self.setWindowTitle("📘 LumaVox Studio — Kapsamlı Tanıtım Rehberi ve Kullanım Kılavuzu")
+        bind_window_title(self, "guide.lumavox_studio_kapsamli_tanitim_rehberi")
         self.setMinimumSize(1040, 650)
         self.resize(1140, 720)
 
@@ -315,18 +245,18 @@ class KullanimKilavuzuDialog(QDialog):
         layout.setSpacing(8)
 
         ust = QHBoxLayout()
-        lbl = QLabel("📘 LUMAVOX STUDIO — KULLANIM KILAVUZU VE TEKNİK REHBER")
+        lbl = bind_text(QLabel(), "guide.lumavox_studio_kullanim_kilavuzu_ve")
         lbl.setStyleSheet("font-size: 12pt; font-weight: bold; color: #0284c7;")
         ust.addWidget(lbl)
         ust.addStretch()
 
-        btn_tur_ac = QPushButton("🎓 5 Adımlı Başlangıç Turunu Aç")
+        btn_tur_ac = bind_text(QPushButton(), "guide.5_adimli_baslangic_turunu_ac")
         btn_tur_ac.clicked.connect(self._baslangic_turunu_ac)
         ust.addWidget(btn_tur_ac)
 
-        btn_disa_aktar = QPushButton("🌐 Çevrimiçi Web Kılavuzunu Aç (muallimun.com)")
+        btn_disa_aktar = bind_text(QPushButton(), "guide.cevrimici_web_kilavuzunu_ac_muallimun")
         btn_disa_aktar.setCursor(Qt.PointingHandCursor)
-        btn_disa_aktar.setToolTip("https://muallimun.com/muallimun_ses_studyosu/ adresindeki görsel stüdyo rehberini tarayıcıda açar.")
+        bind_tooltip(btn_disa_aktar, "guide.web_guide_tip", url="https://muallimun.com/muallimun_ses_studyosu/")
         btn_disa_aktar.setStyleSheet("background-color: #059669; color: white;")
         btn_disa_aktar.clicked.connect(self._kilavuzu_html_kaydet)
         ust.addWidget(btn_disa_aktar)
@@ -338,9 +268,9 @@ class KullanimKilavuzuDialog(QDialog):
         layout.addWidget(self.tabs, stretch=1)
 
         alt = QHBoxLayout()
-        alt.addWidget(QLabel(f"Sürüm: v{APP_VERSION} • Muallimun Dijital Eğitim Teknolojileri (muallimun.net)"))
+        alt.addWidget(bind_text(QLabel(), "guide.surum_v_muallimun_dijital_egitim", APP_VERSION=APP_VERSION))
         alt.addStretch()
-        btn_kapat = QPushButton("Kapat")
+        btn_kapat = bind_text(QPushButton(), "common.close")
         btn_kapat.setFixedWidth(110)
         btn_kapat.clicked.connect(self.accept)
         alt.addWidget(btn_kapat)
@@ -380,256 +310,37 @@ class KullanimKilavuzuDialog(QDialog):
         b.setOpenExternalLinks(True)
         b.setHtml(sarili_html)
         v.addWidget(b)
-        self.tabs.addTab(w, baslik)
+        self.tabs.addTab(w, str(baslik).replace("&&", "&").replace("&", "&&"))
 
     def _sekmeleri_hazirla(self) -> None:
         self._sekme_ekle(
-            "1. 🌟 Genel && Modeller",
-            """
-            <h2>LumaVox Studio (v1.2.2) Nedir?</h2>
-            <div class='kart'>
-                <p><b>LumaVox Studio</b>; Arapça ders kitapları, dijital sözlükler, etkileşimli flipbook'lar,
-                mobil eğitim uygulamaları ve e-öğrenme portalları için <b>24kHz stüdyo kalitesinde, hareke ve vakıf/vasıl kurallarına duyarlı</b>
-                yapay zeka dublaj ve toplu seslendirme üretmek amacıyla geliştirilmiştir.</p>
-                <ul>
-                    <li><b>💾 Kalıcı Oturum Belleği:</b> 4. ve 5. sekmelere yüklediğiniz kaynak dosyalar, harekelemeler ve mevcut ses durumları uygulama kapatılıp açıldığında korunur.</li>
-                    <li><b>🌡️ GPU Termal Kalkanı & Canlı Sıcaklık:</b> Ekran kartı sıcaklığını <code>nvml.dll</code> ile anlık izler; <b>75°C</b>'de soğutma molasına girer, <b>62°C</b>'de devam eder ve her <b>40 satırda 60 sn</b> periyodik dinlendirme uygular.</li>
-                    <li><b>🩺 4 Boyutlu Akustik Kalite Kalkanı:</b> Cızırtılı veya konuşma içermeyen bozuk seslerin kaydedilmesini engeller; mevcut sesleri tarayıp onarır.</li>
-                </ul>
-            </div>
-
-            <div class='uyari'>
-                <b>⚠️ KRİTİK KALİTE KURALI (Spark-TTS ve Tam Harekeli Metin Zorunluluğu):</b><br>
-                Varsayılan ana motorumuz olan <b>⭐ Spark-TTS (IbrahimSalah/Arabic-TTS-Spark)</b> yalnızca <b>tam harekeli Arapça metinlerle</b>
-                eğitilmiştir. Harekesiz veya yarım harekeli bir metin girildiğinde model kelimenin harekelerini tahmin edemez.<br>
-                • Metninizde eksik hareke varsa üst bardaki <b>✨ Otomatik Harekele</b> butonuna basarak tüm harfleri eksiksiz harekeleyin,<br>
-                • Veya harekesiz metinleri doğrudan okutmak için <b>⚡ Hızlı Direkt Neural TTS</b> motorunu seçin.
-            </div>
-
-            <h3>Desteklenen 3 Seslendirme Motoru Karşılaştırması</h3>
-            <table>
-                <tr>
-                    <th width='26%'>Ses Motoru</th>
-                    <th width='22%'>Çalışma Ortamı</th>
-                    <th width='24%'>Hareke & Klonlama</th>
-                    <th>En Uygun Kullanım Senaryosu</th>
-                </tr>
-                <tr>
-                    <td><b>1. ⭐ Spark-TTS (Önerilen Ana Motor)</b></td>
-                    <td>Yerel GPU / CPU (Çevrimdışı)</td>
-                    <td><b>Tam Harekeli Metin Zorunlu</b> • Birebir Ses Klonlama</td>
-                    <td>Harekeli ders kitapları, sözlük kelimeleri, gramer cümleleri, atasözleri ve 8 karakterli diyaloglar.</td>
-                </tr>
-                <tr>
-                    <td><b>2. ⚡ Hızlı Direkt Neural TTS</b></td>
-                    <td>Çevrimiçi Servis (0 MB VRAM)</td>
-                    <td>Harekeli ve Harekesiz Okur • Hazır Ses Kullanır</td>
-                    <td>Harekesiz metinler, hızlı ön-izleme ve ekran kartı olmayan bilgisayarlarda seri üretim.</td>
-                </tr>
-                <tr>
-                    <td><b>3. 🗣️ Coqui XTTS v2</b></td>
-                    <td>Yerel GPU / CPU (Çevrimdışı)</td>
-                    <td>Alternatif / Deneysel</td>
-                    <td>Genel amaçlı 17 dilli modeldir; Arapça mahreç ve hareke kalitesi Spark-TTS kadar yüksek değildir.</td>
-                </tr>
-            </table>
-            """,
+            tr("guide.1_genel_modeller"),
+            tr("guide.lumavox_studio_v1_2_2"),
         )
 
         self._sekme_ekle(
-            "2. 🕌 Vakıf && Harekeleme",
-            """
-            <h2>Fasih Arapça Vakıf/Vasıl Motoru, 8 Tonlama Profili ve Otomatik Harekeleme</h2>
-            <div class='kart'>
-                <h3>1. ✨ 2 Aşamalı Eksiksiz Otomatik Harekeleme (Auto-Tashkeel)</h3>
-                <p>Harekesiz veya kısmi harekeli bir Arapça cümle girdiğinizde <b>✨ Otomatik Harekele</b> butonu:</p>
-                <ol>
-                    <li>Önce <b>Öğrenen Stüdyo Sözlüğü (<code>config/tashkeel_sozluk.json</code>)</b> ve <b>Çevrimiçi Mishkal Neural Tashkeel</b> servisini çalıştırır,</li>
-                    <li>Ardından <b>2. Aşama İ'rab Tamamlayıcı</b> ile cümlede harekesiz bırakılan tüm harfleri ve kelime sonlarını
-                    (Harf-i Cer sonrası kesra, İnne/Nasb sonrası fetha, Elif-Lam ve Tâ-i Merbûta kuralları) eksiksiz tamamlar.</li>
-                </ol>
-            </div>
-
-            <div class='kart'>
-                <h3>2. 🎭 8 Akustik Tonlama Profili Ses Çıktısını Nasıl Etkiler?</h3>
-                <table>
-                    <tr>
-                        <th width='32%'>Tonlama Profili</th>
-                        <th>Akustik ve DSP Etkisi</th>
-                    </tr>
-                    <tr>
-                        <td><b>🔤 Sözlük & Tek Kelime</b></td>
-                        <td>Düşük sıcaklık (<code>0.50</code>), dar örnekleme (<code>top_k=22</code>, <code>top_p=0.80</code>) ve net vakıf sükûnu ile mahreç odaklı okur.</td>
-                    </tr>
-                    <tr>
-                        <td><b>🎓 Akademik Muallim</b></td>
-                        <td>Tane tane ders anlatım hızı (<code>0.94x</code>) ve dengeli vurgu sağlar.</td>
-                    </tr>
-                    <tr>
-                        <td><b>🌿 Babacan & Hikmetli Nasihat</b></td>
-                        <td>Ağırbaşlı tempo (<code>0.89x</code>), bağlaçlardan önce otomatik tefekkür durağı (<code>،</code>) ve sıcak tını uygular.</td>
-                    </tr>
-                    <tr>
-                        <td><b>🎭 Canlı Diyalog / ❓ Soru / ❗ Hitabet</b></td>
-                        <td>Soru, ünlem ve karşılıklı konuşmalarda tonlama dinamizmini ve vurguyu artırır.</td>
-                    </tr>
-                </table>
-            </div>
-            """,
+            tr("guide.2_vakif_harekeleme"),
+            tr("guide.fasih_arapca_vakif_vasil_motoru"),
         )
 
         self._sekme_ekle(
-            "3. 📦 Toplu && Termal Koruma",
-            """
-            <h2>Toplu Seslendirme, Kalıcı Kuyruk, Termal Koruma ve Güç Yönetimi</h2>
-            <div class='ipucu'>
-                <b>💾 Kalıcı Oturum Belleği, 🩺 Sesleri Denetle ve 💾 Kuyruğu Kaydet:</b><br>
-                • Yüklediğiniz listeler uygulama kapanıp açıldığında <code>config/oturum_durumu.json</code> üzerinden otomatik geri yüklenir.<br>
-                • <b>🩺 Sesleri Denetle</b> butonu mevcut ses klasörünü 4 boyutlu akustik analizörle tarar; cızırtılı/bozuk olanları ❌ Hata olarak işaretleyip yeniden üretmenizi sağlar.<br>
-                • <b>💾 Kuyruğu Kaydet</b> butonuyla otomatik harekelediğiniz veya düzenlediğiniz tabloyu <code>.xlsx</code> veya <code>.json</code> olarak kaydedebilirsiniz.
-            </div>
-
-            <div class='kart'>
-                <h3>🌡️ GPU Termal Koruma (75°C / 62°C) ve İşlem Sonu Güç Yönetimi</h3>
-                <ul>
-                    <li><b>Canlı Sıcaklık Kalkanı ve Periyodik Dinlendirme:</b> Uzun toplu üretimlerde GPU sıcaklığı <b>75°C</b>'ye ulaşırsa üretim otomatik duraklatılır ve kart <b>62°C</b>'ye soğuduğunda devam eder. Ayrıca her <b>40 aktif üretim satırında bir 60 saniye</b> dinlendirme molası verilir (Üst bardaki <b>⚡ GPU Optimize</b> butonundan özelleştirilebilir).</li>
-                    <li><b>⚡ İşlem Bitince Otomatik Güç Yönetimi:</b> Alt çubuktaki açılır menüden <b>Bilgisayarı Kapat, Yeniden Başlat, Uykuya Al, Ekranı Kilitle veya Uygulamayı Kapat</b> seçebilirsiniz. İşlem bittiğinde 60 saniyelik iptal edilebilir geri sayım penceresi açılır ve çıktı klasörüne <code>son_uretim_raporu.txt</code> kaydedilir.</li>
-                    <li><b>🔗 Grup Cümlelerini Birleştir:</b> 4. sekmede yalnızca tekil satır sesleri üretmek için varsayılan olarak kapalıdır; grup birleştirmesi (<code>tamami.mp3</code>) istediğinizde kutucuğu işaretleyebilirsiniz.</li>
-                </ul>
-            </div>
-
-            <div class='kart'>
-                <h3>Desteklenen Sütun / Alan İsimleri (JSON, CSV ve Excel)</h3>
-                <table>
-                    <tr>
-                        <th>Alan / Sütun Adı</th>
-                        <th>Zorunlu mu?</th>
-                        <th>Ne İşe Yarar?</th>
-                    </tr>
-                    <tr>
-                        <td><code>arapca</code> (veya <code>metin</code>, <code>kelime</code>)</td>
-                        <td>✅ Zorunlu</td>
-                        <td>Seslendirilecek Arapça kelime veya cümle.</td>
-                    </tr>
-                    <tr>
-                        <td><code>ses_dosyasi</code> (veya <code>dosya_adi</code>, <code>filename</code>)</td>
-                        <td>İsteğe Bağlı</td>
-                        <td>Tekil üretimde çıkacak ses dosyasının özel adı (Örn: <code>unite1_kelime05.mp3</code>). Yoksa <code>id</code> kullanılır.</td>
-                    </tr>
-                    <tr>
-                        <td><code>ses_erkek</code> / <code>ses_kadin</code></td>
-                        <td>İsteğe Bağlı</td>
-                        <td>Çift üretimde (Erkek+Kadın) erkek ve kadın ses dosyalarına verilecek özel dosya adları.</td>
-                    </tr>
-                    <tr>
-                        <td><code>id</code> (veya <code>kod</code>, <code>sira</code>)</td>
-                        <td>Önerilir</td>
-                        <td>Özel dosya adı belirtilmemişse ses dosyasının kaydedileceği benzersiz kimlik (Örn: <code>cumle_0001</code>).</td>
-                    </tr>
-                    <tr>
-                        <td><code>ses_secimi</code> (veya <code>referans_ses</code>)</td>
-                        <td>İsteğe Bağlı</td>
-                        <td><code>IKISI</code> (Çift üretim), <code>E1</code>, <code>E2</code>, <code>K1</code>, <code>K2</code>, <code>EC1</code>, <code>EC2</code>, <code>KC1</code>, <code>KC2</code>, <code>DIREKT</code>.</td>
-                    </tr>
-                </table>
-            </div>
-            """,
+            tr("guide.3_toplu_termal_koruma"),
+            tr("guide.toplu_seslendirme_kalici_kuyruk_termal"),
         )
 
         self._sekme_ekle(
-            "4. 🎭 Diyalog && Metin",
-            """
-            <h2>Çoklu Rol Diyalog (8 Karakter) ve Uzun Metin / Paragraf Stüdyosu</h2>
-            <div class='kart'>
-                <h3>🎭 A) Çoklu Rol Diyalog Stüdyosu (Kalıcı Kaynak Hafızalı)</h3>
-                <ul>
-                    <li><b>🎲 8 Sesten Otomatik Rol Ata:</b> Diyalogdaki konuşmacıların adlarını (Öğretmen, Anne, Baba, Ömer, Leyla, Çocuk vb.)
-                    ve cinsiyetlerini (<code>E</code> / <code>K</code>) analiz ederek 8 stüdyo karakterinden çakışmasız rol dağıtır.</li>
-                    <li><b>📚 Çoklu Seç & Üret ve 🩺 Sesleri Denetle:</b> Yüklediğiniz çoklu diyalog JSON dosyaları uygulama kapanıp açıldığında korunur.
-                    Her diyalog kendi klasörü içinde (<code>cikti_sesler/diyaloglar/&lt;diyalog_id&gt;/</code>) hem satır satır hem de isteğe bağlı
-                    <code>diyalog_tamami.mp3</code> olarak kaydedilir.</li>
-                </ul>
-            </div>
-
-            <div class='kart'>
-                <h3>📖 B) Uzun Metin / Paragraf Stüdyosu</h3>
-                <ul>
-                    <li><b>✂️ Harf-i Cer ve Tamlama Korumalı Cümle Bölücü:</b> Uzun Arapça paragrafları satır sonlarını ve noktalama işaretlerini koruyarak
-                    doğal cümlelere ayırır; edatları ve izafet tamlamalarını satır sonunda bölmez.</li>
-                    <li><b>🔗 Cümleleri Birleştir (<code>tamami.mp3</code>) ve Güç Yönetimi:</b> Alt bardaki onay kutusu işaretli olduğunda,
-                    cümle cümle seslendirme biter bitmez cümleler aktif konuşma enerjisi (Gated RMS) dengelenerek tek dosyada birleştirilir.</li>
-                </ul>
-            </div>
-            """,
+            tr("guide.4_diyalog_metin"),
+            tr("guide.coklu_rol_diyalog_8_karakter"),
         )
 
         self._sekme_ekle(
-            "5. 🎚️ DSP && Kalite (QA)",
-            """
-            <h2>5-Katmanlı 24kHz Stüdyo DSP Mastering ve 4 Boyutlu Akustik Cızırtı Kalkanı</h2>
-            <div class='kart'>
-                <h3>Sentez Sonrası Uygulanan Akustik Katmanlar</h3>
-                <ol>
-                    <li><b>Saf Referans Klonlama:</b> Referans sesin doğal nefesleri, vurguları ve konuşma ritmi korunarak BiCodec modeline aktarılır.</li>
-                    <li><b>18ms Onset Yumuşatma & Sıfır Fazlı Butterworth HPF:</b> Sesin doğal gövdesini koruyarak dip uğultularını temizler.</li>
-                    <li><b>Kenar Dolgulu (Edge-Padded) RMS Gate ve İlk Hece Kalkanı:</b> İlk 50 ms'de ses kaybı yaşatmadan kelime arası tıslamaları süzer.</li>
-                    <li><b>Anti-Aliasing Harmonik Sıcaklık (Tanh Drive -> LPF):</b> Tanh doygunluğu Low-Pass filtreden önce uygulanarak üst harmonik cızırtılar süzülür.</li>
-                    <li><b>Kosinüs Eğrili Doğal Çıkış (Raised-Cosine Fade-Out) ve FFmpeg True-Peak Limiter (<code>-1.0 dBFS</code>):</b> Son kelimenin kesilmesini ve MP3 kırpılmasını önler.</li>
-                </ol>
-            </div>
-
-            <div class='ipucu'>
-                <b>🩺 4 Boyutlu Akustik Kalite ve Cızırtı Kalkanı Neleri Denetler?</b><br>
-                Üretilen her ses diske yazılmadan önce tüm cümle boyunca şu 4 kriterle denetlenir:<br>
-                1. <b>İnsan Sesi Harmonik Perdesi (80–420 Hz Voicing):</b> Sesin gerçek insan konuşması içerdiğini doğrular.<br>
-                2. <b>Spektral Tıslama Oranı (&gt;5.5 kHz):</b> Yüksek frekanslı beyaz gürültü ve tıslamaları yakalar.<br>
-                3. <b>Genel ve Kuyruk Sıfır Geçiş Oranı (ZCR):</b> Cümle sonundaki robotik cızırtıları tespit eder.<br>
-                4. <b>Kelime Başına Süre ve Zarf Dinamizmi (CV):</b> Erken kesilen veya uzayan halüsinasyonları reddeder.
-            </div>
-            """,
+            tr("guide.5_dsp_kalite_qa"),
+            tr("guide.5_katmanli_24khz_studyo_dsp"),
         )
 
         self._sekme_ekle(
-            "6. ⌨️ Kısayollar && SSS",
-            """
-            <h2>Klavye Kısayolları ve Sık Karşılaşılan Sorunların Çözümü</h2>
-            <div class='kart'>
-                <table>
-                    <tr>
-                        <th width='28%'>Klavye Kısayolu</th>
-                        <th>İşlevi</th>
-                    </tr>
-                    <tr>
-                        <td><b>Ctrl + Enter</b></td>
-                        <td>1. Sekmede (Tekli Stüdyo) yazılan Arapça metni anında seslendirir.</td>
-                    </tr>
-                    <tr>
-                        <td><b>Esc (Escape)</b></td>
-                        <td>1. Sekmede devam eden tekli seslendirme işlemini güvenli şekilde durdurur.</td>
-                    </tr>
-                    <tr>
-                        <td><b>Ctrl + + / Ctrl + -</b></td>
-                        <td>Arapça metin yazı boyutunu büyütür veya küçültür.</td>
-                    </tr>
-                    <tr>
-                        <td><b>F1</b></td>
-                        <td>Kapsamlı Kullanım Kılavuzu penceresini açar.</td>
-                    </tr>
-                </table>
-            </div>
-
-            <div class='kart'>
-                <h3>Sık Sorulan Sorular (SSS)</h3>
-                <ul>
-                    <li><b>Soru: Uzun toplu üretimlerde ekran kartımın aşırı ısınmasını nasıl önlerim?</b><br>
-                    <b>Cevap:</b> Üst bardaki <b>⚡ GPU Optimize</b> penceresinde yer alan <b>🛡️ GPU Sıcaklık Kalkanı ve Periyodik Dinlendirme</b> özelliği varsayılan olarak açıktır (75°C'de duraklatır, 62°C'de devam eder ve her 40 satırda 60 sn dinlendirir).</li>
-                    <li><b>Soru: Toplu üretim sürerken diğer sekmelerde gezinebilir miyim?</b><br>
-                    <b>Cevap:</b> Evet! Toplu üretim sürerken sekmeler arasında gezinebilir, kılavuzu okuyabilir ve tamamlanan sesleri dinleyebilirsiniz; çakışmayı önlemek için yalnızca diğer sekmelerdeki sentez başlatma butonları geçici olarak kilitlenir.</li>
-                    <li><b>Soru: Önceden üretilmiş bir klasördeki cızırtılı veya bozuk sesleri nasıl bulabilirim?</b><br>
-                    <b>Cevap:</b> 4. veya 5. sekmedeki <b>🩺 Sesleri Denetle</b> butonuna tıklayın; uygulama tüm mevcut sesleri tarayıp bozuk olanları ❌ Hata olarak işaretler ve tek tıkla yeniden üretmenizi sağlar.</li>
-                </ul>
-            </div>
-            """,
+            tr("guide.6_kisayollar_sss"),
+            tr("guide.klavye_kisayollari_ve_sik_karsilasilan"),
         )
 
     def _kilavuzu_html_kaydet(self) -> None:
@@ -711,7 +422,7 @@ class GuncellemeKontrolDialog(QDialog):
         repo_varsayilan = self.config_manager.user_settings.get("github_repo", VARSAYILAN_GITHUB_REPO)
         self.indir_url = f"https://github.com/{repo_varsayilan}"
 
-        self.setWindowTitle("🔄 GitHub Sürüm ve Güncelleme Kontrolü")
+        bind_window_title(self, "guide.github_surum_ve_guncelleme_kontrolu")
         self.setMinimumSize(620, 380)
         self.resize(660, 420)
 
@@ -722,42 +433,43 @@ class GuncellemeKontrolDialog(QDialog):
         layout.setContentsMargins(14, 12, 14, 12)
         layout.setSpacing(8)
 
-        lbl_ust = QLabel(f"📦 Mevcut Uygulama Sürümü: <b>v{APP_VERSION}</b>")
+        lbl_ust = bind_text(QLabel(), "guide.mevcut_uygulama_surumu_v", APP_VERSION=APP_VERSION)
         lbl_ust.setStyleSheet("font-size: 11pt; color: #10b981;")
         layout.addWidget(lbl_ust)
 
         repo_bar = QHBoxLayout()
-        repo_bar.addWidget(QLabel("GitHub Deposu:"))
+        repo_bar.addWidget(bind_text(QLabel(), "guide.github_deposu"))
         self.edt_repo = QLineEdit(repo_varsayilan)
+        fix_direction(self.edt_repo, "ltr")
         repo_bar.addWidget(self.edt_repo, stretch=1)
 
-        self.btn_denetle = QPushButton("🔍 Şimdi Kontrol Et")
+        self.btn_denetle = bind_text(QPushButton(), "guide.simdi_kontrol_et")
         self.btn_denetle.setStyleSheet("background-color: #0284c7; color: white;")
         self.btn_denetle.clicked.connect(self.guncelleme_sorgula)
         repo_bar.addWidget(self.btn_denetle)
         layout.addLayout(repo_bar)
 
-        self.lbl_durum = QLabel("⏳ Sürüm durumu sorgulanmaya hazır.")
+        self.lbl_durum = bind_text(QLabel(), "guide.surum_durumu_sorgulanmaya_hazir")
         self.lbl_durum.setStyleSheet("font-weight: bold; font-size: 10pt;")
         layout.addWidget(self.lbl_durum)
 
         self.txt_notlar = QTextBrowser()
-        self.txt_notlar.setPlaceholderText("Yeni sürüm değişiklik notları (Changelog) burada görüntülenir...")
+        bind_placeholder(self.txt_notlar, "guide.yeni_surum_degisiklik_notlari_changelog")
         layout.addWidget(self.txt_notlar, stretch=1)
 
         alt_bar = QHBoxLayout()
-        self.chk_oto_kontrol = QCheckBox("Uygulama açılışında yeni sürümü otomatik kontrol et")
+        self.chk_oto_kontrol = bind_text(QCheckBox(), "guide.uygulama_acilisinda_yeni_surumu_otomatik")
         self.chk_oto_kontrol.setChecked(bool(self.config_manager.user_settings.get("otomatik_guncelleme_kontrolu", True)))
         self.chk_oto_kontrol.toggled.connect(self._oto_ayar_kaydet)
         alt_bar.addWidget(self.chk_oto_kontrol)
         alt_bar.addStretch()
 
-        self.btn_github_ac = QPushButton("🌐 GitHub Sayfasını / İndirmeyi Aç")
+        self.btn_github_ac = bind_text(QPushButton(), "guide.github_sayfasini_indirmeyi_ac")
         self.btn_github_ac.setStyleSheet("background-color: #059669; color: white; padding: 6px 14px;")
         self.btn_github_ac.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.indir_url)))
         alt_bar.addWidget(self.btn_github_ac)
 
-        btn_kapat = QPushButton("Kapat")
+        btn_kapat = bind_text(QPushButton(), "common.close")
         btn_kapat.clicked.connect(self.accept)
         alt_bar.addWidget(btn_kapat)
         layout.addLayout(alt_bar)
@@ -796,7 +508,7 @@ class GuncellemeKontrolDialog(QDialog):
         self.config_manager.save_user_settings()
 
         self.btn_denetle.setEnabled(False)
-        self.lbl_durum.setText("⏳ GitHub üzerinden yeni sürüm kontrol ediliyor...")
+        bind_text(self.lbl_durum, "guide.github_uzerinden_yeni_surum_kontrol")
         self.worker = GitHubGuncellemeKontrolWorker(github_repo=repo, mevcut_surum=APP_VERSION)
         self.worker.sonuc_sinyali.connect(self._sonuc_goster)
         self.worker.start()
@@ -806,19 +518,18 @@ class GuncellemeKontrolDialog(QDialog):
         self.indir_url = str(bilgi.get("indir_url", self.indir_url))
 
         if not basarili:
-            self.lbl_durum.setText("ℹ️ GitHub deposuna şu an ulaşılamadı veya henüz sürüm (Release) yayınlanmadı.")
+            bind_text(self.lbl_durum, "guide.github_deposuna_su_an_ulasilamadi")
             self.txt_notlar.setHtml(
-                f"<p>GitHub deponuz (<code>{self.edt_repo.text().strip()}</code>) yayına alındığında ve kök dizine "
-                f"<code>version.json</code> eklendiğinde yeni sürümler otomatik olarak burada görünecektir.</p>"
+                tr("guide.github_deponuz_yayina_alindiginda_ve", v1=self.edt_repo.text().strip())
             )
             return
 
         uzak = bilgi.get("uzak_surum", APP_VERSION)
-        notlar = bilgi.get("yayin_notlari") or "Değişiklik notu belirtilmemiş."
+        notlar = bilgi.get("yayin_notlari") or tr("guide.degisiklik_notu_belirtilmemis")
         if bilgi.get("yeni_surum_var"):
-            self.lbl_durum.setText(f"🎉 Yeni Sürüm Mevcut: v{uzak} (Mevcut: v{APP_VERSION})")
+            bind_text(self.lbl_durum, "guide.yeni_surum_mevcut_v_mevcut", uzak=uzak, APP_VERSION=APP_VERSION)
             self.lbl_durum.setStyleSheet("color: #10b981; font-weight: bold; font-size: 10.5pt;")
-            self.txt_notlar.setHtml(f"<h3>🚀 v{uzak} Yenilikleri:</h3><pre style='white-space:pre-wrap;'>{notlar}</pre>")
+            self.txt_notlar.setHtml(tr("guide.v_yenilikleri", uzak=uzak, notlar=notlar))
         else:
-            self.lbl_durum.setText(f"✅ Uygulamanız Güncel! (v{APP_VERSION})")
-            self.txt_notlar.setHtml(f"<p>En güncel sürümü (<b>v{APP_VERSION}</b>) kullanıyorsunuz.</p><pre>{notlar}</pre>")
+            bind_text(self.lbl_durum, "guide.uygulamaniz_guncel_v", APP_VERSION=APP_VERSION)
+            self.txt_notlar.setHtml(tr("guide.en_guncel_surumu_v_kullaniyorsunuz", APP_VERSION=APP_VERSION, notlar=notlar))

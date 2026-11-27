@@ -74,7 +74,42 @@ from ui.rehber_ve_guncelleyici import (
     oturum_arapca_font_boyutu_ayarla,
     profesyonel_arapca_font_olustur,
 )
+from ui.i18n_bridge import (
+    tr,
+    tr_raw,
+    fix_direction,
+    on_language_changed,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_window_title,
+    bind_header_labels,
+    add_combo_item,
+    status_highlight_type,
+)
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+    LazyText,
+)
 
+# Gömülü demo verileri (Arapça içerik / örnek veri) bilinçli olarak çevrilmez.
 GOMULU_DEMO_DIYALOGLAR: List[Dict[str, Any]] = ORNEK_COKLU_DIYALOGLAR_JSON
 GOMULU_DEMO_METINLER: List[Dict[str, Any]] = ORNEK_COKLU_METINLER_JSON
 
@@ -113,14 +148,10 @@ def _motor_secici_doldur(cmb: QComboBox, varsayilan_kod: str = "SPARK_ARABIC") -
     cmb.blockSignals(True)
     try:
         cmb.clear()
-        cmb.addItem("🎙️ ⭐ Spark-TTS (Önerilen Klonlama)", "SPARK_ARABIC")
-        cmb.addItem("⚡ Hızlı Direkt TTS (Çevrimiçi Hazır Ses)", "FAST_DIRECT_TTS")
-        cmb.addItem("🗣️ Coqui XTTS v2 (Alternatif - Düşük Kalite)", "XTTS_STUDIO")
-        cmb.setToolTip(
-            "• ⭐ Spark-TTS (Önerilen): Tam harekeli Arapçada en yüksek mahreç ve ses klonlama kalitesi (Yerel GPU/CPU).\n"
-            "• ⚡ Hızlı Direkt TTS: İnternet üzerinden hazır seslerle ~1 saniyede hızlı üretim (Harekesiz metinleri de okur).\n"
-            "• 🗣️ Coqui XTTS v2: Alternatif çok dilli model (Arapça ses kalitesi Spark-TTS kadar yüksek değildir)."
-        )
+        add_combo_item(cmb, "shared.spark_tts_onerilen_klonlama", "SPARK_ARABIC")
+        add_combo_item(cmb, "shared.hizli_direkt_tts_cevrimici_hazir", "FAST_DIRECT_TTS")
+        add_combo_item(cmb, "shared.coqui_xtts_v2_alternatif_dusuk", "XTTS_STUDIO")
+        bind_tooltip(cmb, "shared.spark_tts_onerilen_tam_harekeli")
         idx = cmb.findData(
             varsayilan_kod if varsayilan_kod in ("SPARK_ARABIC", "FAST_DIRECT_TTS", "XTTS_STUDIO") else "SPARK_ARABIC"
         )
@@ -139,25 +170,19 @@ def _toplu_harekesiz_satir_onayi_al(parent: QWidget, harekesiz_adet: int, toplam
         return "MEVCUT_DEVAM"
 
     msg = QMessageBox(parent)
-    msg.setWindowTitle("⚠️ Harekesiz / Eksik Harekeli Metin Tespit Edildi")
+    msg.setWindowTitle(tr("shared.diacritics_title"))
     msg.setIcon(QMessageBox.Warning)
-    msg.setText(
-        f"Seçili listedeki <b>{toplam_adet}</b> satırdan <b>{harekesiz_adet}</b> tanesinde eksik hareke bulundu.<br><br>"
-        "Seçili olan <b>⭐ Spark-TTS</b> motoru yalnızca <b>tam harekeli metinleri</b> doğru okuyabilir; "
-        "harekesiz kelimelerde erken durabilir veya hatalı ses üretebilir. Ne yapmak istersiniz?"
-    )
+    msg.setText(tr("shared.diacritics_body_html", total=toplam_adet, missing=harekesiz_adet))
 
-    chk_oturum_sustur = QCheckBox("Bu oturum boyunca bir daha gösterme")
-    chk_oturum_sustur.setToolTip(
-        "İşaretlendiğinde uygulama kapatılana kadar bu uyarı tekrar gösterilmez.\n"
-        "Uygulama yeniden başlatıldığında varsayılan uyarı davranışı geri yüklenir."
-    )
+    chk_oturum_sustur = QCheckBox()
+    bind_text(chk_oturum_sustur, "shared.diacritics_dont_show")
+    bind_tooltip(chk_oturum_sustur, "shared.diacritics_dont_show_tip")
     msg.setCheckBox(chk_oturum_sustur)
 
-    btn_harekele = msg.addButton("✨ Eksik Harekeleri Otomatik Tamamla ve Spark-TTS ile Üret (Önerilen)", QMessageBox.AcceptRole)
-    btn_direkt = msg.addButton("⚡ Harekesiz Olarak 'Hızlı Direkt TTS' ile Üret", QMessageBox.ActionRole)
-    btn_devam = msg.addButton("▶️ Mevcut Haliyle Devam Et", QMessageBox.DestructiveRole)
-    btn_iptal = msg.addButton("İptal", QMessageBox.RejectRole)
+    btn_harekele = msg.addButton(tr("shared.diacritics_btn_auto"), QMessageBox.AcceptRole)
+    btn_direkt = msg.addButton(tr("shared.diacritics_btn_direct"), QMessageBox.ActionRole)
+    btn_devam = msg.addButton(tr("shared.diacritics_btn_continue"), QMessageBox.DestructiveRole)
+    btn_iptal = msg.addButton(tr("common.cancel"), QMessageBox.RejectRole)
 
     msg.exec()
     tiklanan = msg.clickedButton()
@@ -245,6 +270,12 @@ def _tablo_satirini_vurgula(
     if aktif_row < 0 or aktif_row >= tablo.rowCount():
         return
 
+    # Dil-bağımsız tip: "aktif" / "tamam" / "hata" / "secili" / "normal".
+    # Doğrudan bir durum kodu (STATUS_*) verilirse status_highlight_type() ile eşlenir.
+    durum_tipi = str(durum_tipi or "normal").strip().lower()
+    if durum_tipi.startswith("status_"):
+        durum_tipi = status_highlight_type(durum_tipi.upper())
+
     renk_haritasi = {
         "aktif": (QColor("#78350f"), QColor("#fef3c7")) if koyu_tema else (QColor("#fef08a"), QColor("#713f12")),
         "tamam": (QColor("#064e3b"), QColor("#ecfdf5")) if koyu_tema else (QColor("#dcfce7"), QColor("#14532d")),
@@ -270,12 +301,12 @@ def _tablo_satirini_vurgula(
 # İŞLEM SONU GÜÇ YÖNETİMİ (60 SANİYE GERİ SAYIMLI GÜVENLİ KAPAT / UYKU / YENİDEN BAŞLAT)
 # ==============================================================================
 ISLEM_SONU_GUC_SECENEKLERI: List[Tuple[str, str]] = [
-    ("⚡ İşlem Bitince: Hiçbir Şey Yapma", "YOK"),
-    ("🌙 İşlem Bitince: Bilgisayarı Uykuya Al", "UYKU"),
-    ("🔒 İşlem Bitince: Ekranı Kilitle", "KILITLE"),
-    ("🚪 İşlem Bitince: Uygulamayı Kapat", "UYGULAMAYI_KAPAT"),
-    ("🔄 İşlem Bitince: Bilgisayarı Yeniden Başlat", "YENIDEN_BASLAT"),
-    ("🛑 İşlem Bitince: Bilgisayarı Kapat", "KAPAT"),
+    (lazy_tr("shared.islem_bitince_hicbir_sey_yapma"), "YOK"),
+    (lazy_tr("shared.islem_bitince_bilgisayari_uykuya_al"), "UYKU"),
+    (lazy_tr("shared.islem_bitince_ekrani_kilitle"), "KILITLE"),
+    (lazy_tr("shared.islem_bitince_uygulamayi_kapat"), "UYGULAMAYI_KAPAT"),
+    (lazy_tr("shared.islem_bitince_bilgisayari_yeniden_baslat"), "YENIDEN_BASLAT"),
+    (lazy_tr("shared.islem_bitince_bilgisayari_kapat"), "KAPAT"),
 ]
 
 
@@ -284,15 +315,14 @@ def _guc_secici_kombo_olustur() -> QComboBox:
     cmb.setMinimumWidth(245)
     cmb.setSizeAdjustPolicy(QComboBox.AdjustToContents)
     for etiket, kod in ISLEM_SONU_GUC_SECENEKLERI:
-        cmb.addItem(etiket, kod)
+        if isinstance(etiket, LazyText):
+            add_combo_item(cmb, etiket.key, kod)
+        else:
+            cmb.addItem(str(etiket), kod)
     cmb.setCurrentIndex(0)
     if cmb.view() is not None:
         cmb.view().setMinimumWidth(320)
-    cmb.setToolTip(
-        "Toplu seslendirme tamamlandığında yapılacak güç işlemi:\n"
-        "• Bilgisayarı Kapat / Yeniden Başlat / Uykuya Al seçildiğinde işlem bitiminde 60 saniyelik onay sayacı açılır.\n"
-        "• Güvenlik için uygulama her açıldığında varsayılan olarak 'Hiçbir Şey Yapma' seçili gelir."
-    )
+    bind_tooltip(cmb, "shared.toplu_seslendirme_tamamlandiginda_yapila")
     return cmb
 
 
@@ -301,24 +331,24 @@ class IslemSonuGucSayacDialog(QDialog):
         super().__init__(parent)
         self.eylem_kodu = eylem_kodu
         self.kalan_saniye = 60
-        self.setWindowTitle("⏳ Toplu İşlem Tamamlandı — Otomatik Güç Yönetimi")
+        bind_window_title(self, "shared.toplu_islem_tamamlandi_otomatik_guc")
         self.setMinimumSize(480, 230)
         self.setModal(True)
 
         eylem_adlari = {
-            "UYKU": "🌙 Bilgisayar Uykuya Alınacak",
-            "KILITLE": "🔒 Bilgisayar Ekranı Kilitlenecek",
-            "UYGULAMAYI_KAPAT": "🚪 Muallimun Ses Stüdyosu Kapatılacak",
-            "YENIDEN_BASLAT": "🔄 Bilgisayar Yeniden Başlatılacak",
-            "KAPAT": "🛑 Bilgisayar Kapatılacak",
+            "UYKU": tr("shared.bilgisayar_uykuya_alinacak"),
+            "KILITLE": tr("shared.bilgisayar_ekrani_kilitlenecek"),
+            "UYGULAMAYI_KAPAT": tr("shared.muallimun_ses_studyosu_kapatilacak"),
+            "YENIDEN_BASLAT": tr("shared.bilgisayar_yeniden_baslatilacak"),
+            "KAPAT": tr("shared.bilgisayar_kapatilacak"),
         }
-        self.eylem_baslik = eylem_adlari.get(eylem_kodu, "İşlem Uygulanacak")
+        self.eylem_baslik = eylem_adlari.get(eylem_kodu, tr("shared.action_will_apply"))
 
         v = QVBoxLayout(self)
         v.setContentsMargins(18, 16, 18, 16)
         v.setSpacing(12)
 
-        lbl_ust = QLabel(f"<b style='font-size:12pt; color:#f59e0b;'>{self.eylem_baslik}</b>")
+        lbl_ust = bind_text(QLabel(), "shared.text", eylem_baslik=self.eylem_baslik)
         v.addWidget(lbl_ust)
 
         if özet_bilgi:
@@ -339,11 +369,11 @@ class IslemSonuGucSayacDialog(QDialog):
         v.addWidget(self.prog)
 
         btn_bar = QHBoxLayout()
-        btn_simdi = QPushButton("⚡ Beklemeden Şimdi Uygula")
+        btn_simdi = bind_text(QPushButton(), "shared.beklemeden_simdi_uygula")
         btn_simdi.setStyleSheet("background-color: #d97706; color: white; font-weight: bold; padding: 7px 14px;")
         btn_simdi.clicked.connect(self.accept)
 
-        btn_iptal = QPushButton("🛑 İptal Et (Kapatma)")
+        btn_iptal = bind_text(QPushButton(), "shared.iptal_et_kapatma")
         btn_iptal.setStyleSheet("background-color: #059669; color: white; font-weight: bold; padding: 7px 18px;")
         btn_iptal.clicked.connect(self.reject)
 
@@ -358,10 +388,7 @@ class IslemSonuGucSayacDialog(QDialog):
         self._timer.start(1000)
 
     def _etiketi_guncelle(self) -> None:
-        self.lbl_sayac.setText(
-            f"⏱️ <b>{self.kalan_saniye} saniye</b> içinde işlem otomatik gerçekleştirilecek.\n"
-            "İptal etmek için '🛑 İptal Et' butonuna tıklayın."
-        )
+        bind_text(self.lbl_sayac, "shared.saniye_icinde_islem_otomatik_gerceklesti", kalan_saniye=self.kalan_saniye)
         self.prog.setValue(self.kalan_saniye)
 
     def _saniye_azalt(self) -> None:
@@ -403,11 +430,11 @@ def islem_sonu_guc_eylemini_calistir(ana_pencere, eylem_kodu: str, ozet_metni: s
         elif eylem_kodu == "UYKU":
             subprocess.Popen(["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"], creationflags=NoWin)
         elif eylem_kodu == "YENIDEN_BASLAT":
-            subprocess.Popen(["shutdown", "/r", "/t", "5", "/c", "LumaVox Studio toplu işlemi tamamlandı."], creationflags=NoWin)
+            subprocess.Popen(["shutdown", "/r", "/t", "5", "/c", tr("shared.lumavox_studio_toplu_islemi_tamamlandi")], creationflags=NoWin)
             if ana_pencere is not None:
                 ana_pencere.close()
         elif eylem_kodu == "KAPAT":
-            subprocess.Popen(["shutdown", "/s", "/t", "5", "/c", "LumaVox Studio toplu işlemi tamamlandı."], creationflags=NoWin)
+            subprocess.Popen(["shutdown", "/s", "/t", "5", "/c", tr("shared.lumavox_studio_toplu_islemi_tamamlandi")], creationflags=NoWin)
             if ana_pencere is not None:
                 ana_pencere.close()
 
@@ -467,7 +494,7 @@ def _ortak_termal_mola_kontrolu(
             ilerleme_sinyali.emit(
                 tamamlanan,
                 toplam,
-                f"🌡️ GPU Termal Koruma: {anlik_c}°C -> {devam_c}°C ({maks_bekleme - gecen} sn)...",
+                tr("shared.gpu_termal_koruma_c_c", anlik_c=anlik_c, devam_c=devam_c, v1=maks_bekleme - gecen),
             )
             time.sleep(1.0)
         return
@@ -483,11 +510,11 @@ def _ortak_termal_mola_kontrolu(
             if getattr(worker_obj, "_durdur", False) or worker_obj.cancel_token.is_cancelled:
                 break
             okunan_c = gpu_sicakligi_oku() if (kalan % 3 == 0 or kalan == mola_sure_sn) else None
-            c_ek = f" [{okunan_c}°C]" if okunan_c is not None else ""
+            c_ek = tr("shared.c", okunan_c=okunan_c) if okunan_c is not None else ""
             ilerleme_sinyali.emit(
                 tamamlanan,
                 toplam,
-                f"❄️ GPU Dinlendirme Molası ({aktif_satir_sayaci}. satır){c_ek}: {kalan} sn...",
+                tr("shared.gpu_dinlendirme_molasi_satir_sn", aktif_satir_sayaci=aktif_satir_sayaci, c_ek=c_ek, kalan=kalan),
             )
             time.sleep(1.0)
             
@@ -498,7 +525,7 @@ class CokluKayitSecimDialog(QDialog):
     def __init__(
         self,
         kayit_listesi: List[Dict[str, Any]],
-        baslik: str = "Seçmeli Seslendirme",
+        baslik: Optional[str] = None,
         aciklama_metni: Optional[str] = None,
         varsayilan_hepsi_secili: bool = True,
         onceden_secili_indisler: Optional[Set[int]] = None,
@@ -517,7 +544,9 @@ class CokluKayitSecimDialog(QDialog):
             else:
                 self._secim_durumlari[idx] = varsayilan_hepsi_secili
 
-        self.setWindowTitle(f"☑️ {baslik}")
+        if not baslik:
+            baslik = tr("shared.secmeli_seslendirme")
+        bind_window_title(self, "shared.text_2", baslik=baslik)
         self.setMinimumSize(780, 520)
         self.resize(860, 580)
 
@@ -526,8 +555,7 @@ class CokluKayitSecimDialog(QDialog):
         layout.setSpacing(8)
 
         ust_bilgi = aciklama_metni or (
-            "💡 <b>Seslendirilecek Satırları Seçin:</b> Tablodaki herhangi bir satıra tıklayarak seçebilir, "
-            "arama kutusuyla filtreleyebilir veya <b>Belirli Satır Aralığını (Örn: 1 - 50)</b> işaretleyebilirsiniz."
+            tr("shared.seslendirilecek_satirlari_secin_tablodak")
         )
         lbl_aciklama = QLabel(ust_bilgi)
         lbl_aciklama.setWordWrap(True)
@@ -535,22 +563,22 @@ class CokluKayitSecimDialog(QDialog):
 
         ust_bar = QHBoxLayout()
         self.edt_ara = QLineEdit()
-        self.edt_ara.setPlaceholderText("🔍 Sıra no, ID, dosya adı, Arapça metin veya Türkçe anlama göre filtrele...")
+        bind_placeholder(self.edt_ara, "shared.sira_no_id_dosya_adi")
         self.edt_ara.textChanged.connect(self._filtrele)
         ust_bar.addWidget(self.edt_ara, stretch=1)
 
-        btn_tumu = QPushButton("☑️ Görünenlerin Tümünü Seç")
+        btn_tumu = bind_text(QPushButton(), "shared.gorunenlerin_tumunu_sec")
         btn_tumu.clicked.connect(lambda: self._gorunenleri_isaretle(True))
         ust_bar.addWidget(btn_tumu)
 
-        btn_kaldir = QPushButton("☐ Seçimi Temizle")
+        btn_kaldir = bind_text(QPushButton(), "shared.secimi_temizle")
         btn_kaldir.setStyleSheet("background-color: #475569; color: white;")
         btn_kaldir.clicked.connect(lambda: self._gorunenleri_isaretle(False))
         ust_bar.addWidget(btn_kaldir)
         layout.addLayout(ust_bar)
 
         aralik_bar = QHBoxLayout()
-        aralik_bar.addWidget(QLabel("📏 <b>Satır Aralığı Seç:</b>  Başlangıç:"))
+        aralik_bar.addWidget(bind_text(QLabel(), "shared.satir_araligi_sec_baslangic"))
         toplam_adet = max(1, len(self.kayit_listesi))
 
         self.spn_baslangic = QSpinBox()
@@ -558,21 +586,21 @@ class CokluKayitSecimDialog(QDialog):
         self.spn_baslangic.setValue(1)
         aralik_bar.addWidget(self.spn_baslangic)
 
-        aralik_bar.addWidget(QLabel("Bitiş:"))
+        aralik_bar.addWidget(bind_text(QLabel(), "shared.bitis"))
         self.spn_bitis = QSpinBox()
         self.spn_bitis.setRange(1, toplam_adet)
         self.spn_bitis.setValue(min(50, toplam_adet))
         aralik_bar.addWidget(self.spn_bitis)
 
-        btn_aralik_sec = QPushButton("🎯 Sadece Bu Aralığı İşaretle")
+        btn_aralik_sec = bind_text(QPushButton(), "shared.sadece_bu_araligi_isaretle")
         btn_aralik_sec.setStyleSheet("background-color: #0284c7; color: white; font-weight: bold;")
-        btn_aralik_sec.setToolTip("Belirtilen satır aralığını işaretler ve tabloda yalnızca bu aralığı gösterir.")
+        bind_tooltip(btn_aralik_sec, "shared.belirtilen_satir_araligini_isaretler_ve")
         btn_aralik_sec.clicked.connect(self._araligi_isaretle)
         aralik_bar.addWidget(btn_aralik_sec)
 
-        btn_tum_satirlar = QPushButton("📋 Tüm Satırları Göster")
+        btn_tum_satirlar = bind_text(QPushButton(), "shared.tum_satirlari_goster")
         btn_tum_satirlar.setStyleSheet("background-color: #475569; color: white;")
-        btn_tum_satirlar.setToolTip("Filtrelenmiş görünümü kaldırıp listedeki tüm satırları tekrar gösterir.")
+        bind_tooltip(btn_tum_satirlar, "shared.filtrelenmis_gorunumu_kaldirip_listedeki")
         btn_tum_satirlar.clicked.connect(self._tum_satirlari_goster)
         aralik_bar.addWidget(btn_tum_satirlar)
 
@@ -584,12 +612,7 @@ class CokluKayitSecimDialog(QDialog):
         self.tablo.verticalHeader().setDefaultSectionSize(42)
         self.tablo.setSelectionMode(QAbstractItemView.NoSelection)
         self.tablo.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.tablo.setHorizontalHeaderLabels([
-            "Durum",
-            "Sıra & ID / Dosya Adı",
-            "Arapça Metin / Diyalog Başlığı",
-            "Türkçe Anlamı / Detay",
-        ])
+        bind_header_labels(self.tablo, ["shared.durum", "shared.sira_id_dosya_adi", "shared.arapca_metin_diyalog_basligi", "shared.turkce_anlami_detay"])
         self.tablo.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tablo.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.tablo.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
@@ -604,7 +627,7 @@ class CokluKayitSecimDialog(QDialog):
 
             if "satirlar" in k and isinstance(k["satirlar"], list):
                 ana_metin = str(k.get("baslik_tr", k_id))
-                detay_metin = f"{len(k['satirlar'])} satırlık çoklu kayıt"
+                detay_metin = tr("shared.satirlik_coklu_kayit", v1=len(k['satirlar']))
                 ar_mi = False
             else:
                 ana_metin = _rtl_temiz_metin(str(k.get("arapca", "")))
@@ -640,18 +663,18 @@ class CokluKayitSecimDialog(QDialog):
         alt_bar.addWidget(self.lbl_secili_sayac)
         alt_bar.addStretch()
 
-        btn_sadece_filtrele = QPushButton("🔍 Kuyrukta Sadece Seçilenleri Göster")
-        btn_sadece_filtrele.setToolTip("Üretimi hemen başlatmadan sadece seçtiğiniz satırları ana tabloda filtreler.")
+        btn_sadece_filtrele = bind_text(QPushButton(), "shared.kuyrukta_sadece_secilenleri_goster")
+        bind_tooltip(btn_sadece_filtrele, "shared.uretimi_hemen_baslatmadan_sadece_sectigi")
         btn_sadece_filtrele.setStyleSheet("background-color: #0284c7; color: white; padding: 7px 14px; font-weight: bold;")
         btn_sadece_filtrele.clicked.connect(self._sadece_sec_ve_kapat)
         alt_bar.addWidget(btn_sadece_filtrele)
 
-        btn_baslat = QPushButton("🚀 Seçili Kayıtları Seslendirmeye Başla")
+        btn_baslat = bind_text(QPushButton(), "shared.secili_kayitlari_seslendirmeye_basla")
         btn_baslat.setStyleSheet("background-color: #059669; color: white; padding: 7px 16px; font-weight: bold;")
         btn_baslat.clicked.connect(self._onayla_ve_uret)
         alt_bar.addWidget(btn_baslat)
 
-        btn_iptal = QPushButton("İptal")
+        btn_iptal = bind_text(QPushButton(), "common.cancel")
         btn_iptal.clicked.connect(self.reject)
         alt_bar.addWidget(btn_iptal)
         layout.addLayout(alt_bar)
@@ -681,7 +704,7 @@ class CokluKayitSecimDialog(QDialog):
         secili = self._secim_durumlari.get(row, False)
         durum_item = self.tablo.item(row, 0)
         if durum_item:
-            durum_item.setText("☑️ SEÇİLİ" if secili else "☐ Seç")
+            durum_item.setText(tr("shared.secili") if secili else tr("shared.sec"))
 
         if secili:
             bg = QColor("#064e3b") if self.koyu_tema else QColor("#d1fae5")
@@ -741,12 +764,12 @@ class CokluKayitSecimDialog(QDialog):
 
     def _sayaci_guncelle(self) -> None:
         secili = sum(1 for v in self._secim_durumlari.values() if v)
-        self.lbl_secili_sayac.setText(f"✅ Toplam {len(self.kayit_listesi)} kayıttan {secili} tanesi seçildi")
+        bind_text(self.lbl_secili_sayac, "shared.toplam_kayittan_tanesi_secildi", kayit_listesi_count=len(self.kayit_listesi), secili=secili)
 
     def _secimleri_topla(self) -> bool:
         self.secilen_indisler = sorted([r for r, secili in self._secim_durumlari.items() if secili])
         if not self.secilen_indisler:
-            QMessageBox.warning(self, "Seçim Yok", "Lütfen en az bir kayıt işaretleyin.")
+            QMessageBox.warning(self, tr("shared.secim_yok"), tr("shared.lutfen_en_az_bir_kayit"))
             return False
         return True
 

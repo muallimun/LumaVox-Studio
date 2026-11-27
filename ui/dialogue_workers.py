@@ -93,6 +93,50 @@ from ui.tab_shared import (
     _ortak_termal_mola_kontrolu,
     CokluKayitSecimDialog,
 )
+from ui.i18n_bridge import (
+    tr,
+    STATUS_GENERATING,
+    STATUS_SUCCESS,
+    STATUS_ERROR,
+    STATUS_SKIPPED,
+    STATUS_STOPPED,
+    STATUS_NOT_GENERATED,
+)
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+)
+
+# Worker sonuç kodları (dil-bağımsız): tamamlandi_sinyali gönderilmeden önce
+# ``worker.sonuc_kodu`` alanına yazılır. Tüketiciler mesaj metnini incelemek yerine
+# ``worker.sonuc_kodu == SONUC_DURDURULDU`` (veya ``worker.kullanici_durdurdu``) kullanmalıdır.
+SONUC_BASARILI = "SUCCESS"
+SONUC_KISMI = "PARTIAL"
+SONUC_DURDURULDU = "STOPPED"
+SONUC_HATA = "ERROR"
+
+
+def _durum_kodu(kod: str, detay: Any = "") -> str:
+    """Satır durum sinyali yükü: ``"STATUS_X"`` veya ``"STATUS_X|ham detay"``."""
+    d = str(detay or "").replace("|", "/").strip()
+    return f"{kod}|{d}" if d else kod
+
 
 class DiyalogVeMetinOzelWorker(QThread):
     satir_durum_sinyali = Signal(int, str, str)
@@ -135,6 +179,8 @@ class DiyalogVeMetinOzelWorker(QThread):
         self.cancel_token = CancelToken()
         self._durdur = False
         self._duraklat_istegi = False
+        self.sonuc_kodu = ""
+        self.kullanici_durdurdu = False
 
     def duraklat(self) -> None:
         self._duraklat_istegi = True
@@ -152,7 +198,7 @@ class DiyalogVeMetinOzelWorker(QThread):
     def run(self) -> None:
         import time
         try:
-            self.ilerleme_sinyali.emit(3, 100, "⏳ Ses motoru hazırlanıyor...")
+            self.ilerleme_sinyali.emit(3, 100, tr("workers.engine_preparing"))
             motor = self.ana_pencere.motoru_getir_veya_yukle(
                 log_fn=self.log_sinyali.emit,
                 zorunlu_motor_tipi=self.secilen_motor_tipi,
@@ -194,8 +240,10 @@ class DiyalogVeMetinOzelWorker(QThread):
                     time.sleep(0.15)
 
                 if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
-                    self.satir_durum_sinyali.emit(idx, "⏹️ Durduruldu", "")
-                    self.tamamlandi_sinyali.emit(False, "⏹️ İşlem kullanıcı tarafından durduruldu.", "")
+                    self.satir_durum_sinyali.emit(idx, STATUS_STOPPED, "")
+                    self.sonuc_kodu = SONUC_DURDURULDU
+                    self.kullanici_durdurdu = True
+                    self.tamamlandi_sinyali.emit(False, tr("common.stopped_by_user"), "")
                     return
 
                 arapca = str(satir.get("arapca", "")).strip()
@@ -210,8 +258,10 @@ class DiyalogVeMetinOzelWorker(QThread):
                     if satir_hedef.exists() and satir_hedef.stat().st_size > 2000:
                         islenen_sayac += 1
                         son_uretilen_satir_yolu = str(satir_hedef)
-                        self.satir_durum_sinyali.emit(idx, "⏭️ Atlandı (Mevcut)", str(satir_hedef))
-                        self.ilerleme_sinyali.emit(islenen_sayac, toplam, f"Satır {idx + 1} mevcut (Atlandı)")
+                        self.satir_durum_sinyali.emit(idx, STATUS_SKIPPED, str(satir_hedef))
+                        self.ilerleme_sinyali.emit(
+                            islenen_sayac, toplam, tr("workers.row_skipped_existing", row=idx + 1)
+                        )
                         continue
 
                 satir_ref_kullan = (
@@ -230,13 +280,19 @@ class DiyalogVeMetinOzelWorker(QThread):
                         arapca, kelime_turu=kelime_turu_str, hikmetli_durak_ekle=True
                     )
 
-                self.satir_durum_sinyali.emit(idx, "🎙️ Üretiliyor...", "")
-                self.ilerleme_sinyali.emit(islenen_sayac, toplam, f"Satır {idx + 1}/{len(self.satirlar)} sentezleniyor...")
+                self.satir_durum_sinyali.emit(idx, STATUS_GENERATING, "")
+                self.ilerleme_sinyali.emit(
+                    islenen_sayac,
+                    toplam,
+                    tr("workers.row_synthesizing", row=idx + 1, total=len(self.satirlar)),
+                )
 
                 def _alt_ilerleme(p_yuzde: int, p_mesaj: str, s_sayac=islenen_sayac, s_idx=idx):
                     if not self._durdur and not self.cancel_token.is_cancelled:
                         genel_tamam = int(((s_sayac + (p_yuzde / 100.0)) / float(toplam)) * 100)
-                        self.ilerleme_sinyali.emit(genel_tamam, 100, f"[Satır {s_idx + 1}] {p_mesaj}")
+                        self.ilerleme_sinyali.emit(
+                            genel_tamam, 100, tr("workers.row_sub_progress", row=s_idx + 1, message=str(p_mesaj))
+                        )
 
                 ok = motor.uret_ve_kaydet(
                     arapca_metin=arapca,
@@ -261,15 +317,17 @@ class DiyalogVeMetinOzelWorker(QThread):
                 )
 
                 if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
-                    self.satir_durum_sinyali.emit(idx, "⏹️ Durduruldu", "")
-                    self.tamamlandi_sinyali.emit(False, "⏹️ İşlem kullanıcı tarafından durduruldu.", "")
+                    self.satir_durum_sinyali.emit(idx, STATUS_STOPPED, "")
+                    self.sonuc_kodu = SONUC_DURDURULDU
+                    self.kullanici_durdurdu = True
+                    self.tamamlandi_sinyali.emit(False, tr("common.stopped_by_user"), "")
                     return
 
                 islenen_sayac += 1
                 if not ok:
                     hatali_sayisi += 1
-                    detay = getattr(motor, "son_hata_mesaji", "") or "Sentez hatası"
-                    self.satir_durum_sinyali.emit(idx, f"❌ Hata: {detay[:22]}", "")
+                    detay = str(getattr(motor, "son_hata_mesaji", "") or tr("workers.err_synthesis_default"))
+                    self.satir_durum_sinyali.emit(idx, _durum_kodu(STATUS_ERROR, detay[:22]), "")
                     continue
 
                 son_uretilen_satir_yolu = str(satir_hedef)
@@ -279,13 +337,14 @@ class DiyalogVeMetinOzelWorker(QThread):
                         self, cfg, self.secilen_motor_tipi, 
                         self._aktif_uretilen_sayac, islenen_sayac, toplam, self.ilerleme_sinyali
                     )
-                self.satir_durum_sinyali.emit(idx, "✅ Hazır", str(satir_hedef))
+                self.satir_durum_sinyali.emit(idx, STATUS_SUCCESS, str(satir_hedef))
 
             if not self.birlestir_aktif:
-                self.ilerleme_sinyali.emit(100, 100, "✅ Cümleler ayrı ayrı üretildi!")
+                self.ilerleme_sinyali.emit(100, 100, tr("workers.lines_generated_separately"))
+                self.sonuc_kodu = SONUC_BASARILI if hatali_sayisi == 0 else SONUC_KISMI
                 self.tamamlandi_sinyali.emit(
                     hatali_sayisi == 0,
-                    f"Cümleler seslendirildi (Hatalı: {hatali_sayisi}).\nKlasör: {self.cikti_klasoru}",
+                    tr("workers.lines_voiced_summary", failed=hatali_sayisi, path=str(self.cikti_klasoru)),
                     son_uretilen_satir_yolu,
                 )
                 return
@@ -297,8 +356,10 @@ class DiyalogVeMetinOzelWorker(QThread):
 
             if len(mevcut_satir_dosyalari) >= 2:
                 birlesik_hedef = guvenli_hedef_yol_cozumle(self.cikti_klasoru, self.birlesik_dosya_adi)
-                self.ilerleme_sinyali.emit(98, 100, f"{self.bosluk_ms}ms doğal boşlukla birleştiriliyor...")
-                self.log_sinyali.emit(f"🔗 {len(mevcut_satir_dosyalari)} parça birleştiriliyor -> {birlesik_hedef.name}")
+                self.ilerleme_sinyali.emit(98, 100, tr("workers.merging_with_gap", ms=self.bosluk_ms))
+                self.log_sinyali.emit(
+                    tr("workers.log_merging_parts", count=len(mevcut_satir_dosyalari), name=birlesik_hedef.name)
+                )
 
                 birlesim_ok = sesleri_studyo_kalitesinde_birlestir(
                     girdi_dosyalari=mevcut_satir_dosyalari,
@@ -308,21 +369,24 @@ class DiyalogVeMetinOzelWorker(QThread):
                     birlestirilmis_seviye_dengele=True,
                 )
                 if birlesim_ok:
-                    self.ilerleme_sinyali.emit(100, 100, "✅ Tamamlandı!")
+                    self.ilerleme_sinyali.emit(100, 100, tr("workers.completed"))
+                    self.sonuc_kodu = SONUC_BASARILI
                     self.tamamlandi_sinyali.emit(
                         True,
-                        f"Tüm satırlar üretildi ve '{birlesik_hedef.name}' olarak birleştirildi!",
+                        tr("workers.all_lines_merged", name=birlesik_hedef.name),
                         str(birlesik_hedef),
                     )
                     return
 
+            self.sonuc_kodu = SONUC_BASARILI if hatali_sayisi == 0 else SONUC_KISMI
             self.tamamlandi_sinyali.emit(
                 hatali_sayisi == 0,
-                f"İşlem tamamlandı (Hatalı satır: {hatali_sayisi}).",
+                tr("workers.job_done_failed_lines", failed=hatali_sayisi),
                 son_uretilen_satir_yolu,
             )
         except Exception as e:
-            self.tamamlandi_sinyali.emit(False, f"Stüdyo hatası: {e}", "")
+            self.sonuc_kodu = SONUC_HATA
+            self.tamamlandi_sinyali.emit(False, tr("workers.studio_error", error=str(e)), "")
 
 
 class CokluGrupSentezWorker(QThread):
@@ -361,6 +425,8 @@ class CokluGrupSentezWorker(QThread):
         self.cancel_token = CancelToken()
         self._durdur = False
         self._duraklat_istegi = False
+        self.sonuc_kodu = ""
+        self.kullanici_durdurdu = False
 
     def duraklat(self) -> None:
         self._duraklat_istegi = True
@@ -377,7 +443,7 @@ class CokluGrupSentezWorker(QThread):
     def run(self) -> None:
         import time
         try:
-            self.ilerleme_sinyali.emit(2, 100, "⏳ Ses motoru hazırlanıyor...")
+            self.ilerleme_sinyali.emit(2, 100, tr("workers.engine_preparing"))
             motor = self.ana_pencere.motoru_getir_veya_yukle(
                 log_fn=self.log_sinyali.emit,
                 zorunlu_motor_tipi=self.secilen_motor_tipi,
@@ -402,8 +468,10 @@ class CokluGrupSentezWorker(QThread):
                     time.sleep(0.15)
 
                 if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
+                    self.sonuc_kodu = SONUC_DURDURULDU
+                    self.kullanici_durdurdu = True
                     self.tamamlandi_sinyali.emit(
-                        False, f"⏹️ İşlem durduruldu ({basarili_grup}/{toplam_grup} klasör tamamlandı).", son_ses_yolu
+                        False, tr("workers.stopped_folders", done=basarili_grup, total=toplam_grup), son_ses_yolu
                     )
                     return
 
@@ -453,9 +521,11 @@ class CokluGrupSentezWorker(QThread):
                         time.sleep(0.15)
 
                     if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
-                        self.satir_durum_sinyali.emit(s_idx, "⏹️ Durduruldu", "")
+                        self.satir_durum_sinyali.emit(s_idx, STATUS_STOPPED, "")
+                        self.sonuc_kodu = SONUC_DURDURULDU
+                        self.kullanici_durdurdu = True
                         self.tamamlandi_sinyali.emit(
-                            False, f"⏹️ İşlem durduruldu ({basarili_grup}/{toplam_grup} klasör tamamlandı).", son_ses_yolu
+                            False, tr("workers.stopped_folders", done=basarili_grup, total=toplam_grup), son_ses_yolu
                         )
                         return
 
@@ -506,16 +576,19 @@ class CokluGrupSentezWorker(QThread):
                     if self.mevcut_sesleri_atla and satir_hedef.exists() and satir_hedef.stat().st_size > 2000:
                         uretilen_dosyalar.append(str(satir_hedef))
                         son_ses_yolu = str(satir_hedef)
-                        self.satir_durum_sinyali.emit(s_idx, "⏭️ Atlandı (Mevcut)", str(satir_hedef))
+                        self.satir_durum_sinyali.emit(s_idx, STATUS_SKIPPED, str(satir_hedef))
                         genel_yuzde = int(((g_idx + ((s_idx + 1) / float(satir_toplam))) / float(toplam_grup)) * 100)
                         self.ilerleme_sinyali.emit(
                             genel_yuzde,
                             100,
-                            f"[{g_idx + 1}/{toplam_grup} - {grup_id}] Satır {s_idx + 1}/{satir_toplam} (Mevcut)",
+                            tr(
+                                "workers.group_row_progress_existing",
+                                group=g_idx + 1, groups=toplam_grup, id=grup_id, row=s_idx + 1, rows=satir_toplam,
+                            ),
                         )
                         continue
 
-                    self.satir_durum_sinyali.emit(s_idx, "🎙️ Üretiliyor...", "")
+                    self.satir_durum_sinyali.emit(s_idx, STATUS_GENERATING, "")
                     ref_yol = str(cfg.resolve_voice_path(ref_id))
                     ref_metin = cfg.get_voice_prompt_text(ref_id)
 
@@ -523,7 +596,10 @@ class CokluGrupSentezWorker(QThread):
                     self.ilerleme_sinyali.emit(
                         genel_yuzde,
                         100,
-                        f"[{g_idx + 1}/{toplam_grup} - {grup_id}] Satır {s_idx + 1}/{satir_toplam}",
+                        tr(
+                            "workers.group_row_progress",
+                            group=g_idx + 1, groups=toplam_grup, id=grup_id, row=s_idx + 1, rows=satir_toplam,
+                        ),
                     )
 
                     ok = motor.uret_ve_kaydet(
@@ -547,21 +623,23 @@ class CokluGrupSentezWorker(QThread):
                         top_k_override=ton_detay["top_k"],
                     )
                     if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
-                        self.satir_durum_sinyali.emit(s_idx, "⏹️ Durduruldu", "")
+                        self.satir_durum_sinyali.emit(s_idx, STATUS_STOPPED, "")
+                        self.sonuc_kodu = SONUC_DURDURULDU
+                        self.kullanici_durdurdu = True
                         self.tamamlandi_sinyali.emit(
-                            False, f"⏹️ İşlem durduruldu ({basarili_grup}/{toplam_grup} klasör tamamlandı).", son_ses_yolu
+                            False, tr("workers.stopped_folders", done=basarili_grup, total=toplam_grup), son_ses_yolu
                         )
                         return
 
                     if ok and satir_hedef.exists() and satir_hedef.stat().st_size > 1200:
                         uretilen_dosyalar.append(str(satir_hedef))
                         son_ses_yolu = str(satir_hedef)
-                        self.satir_durum_sinyali.emit(s_idx, "✅ Hazır", str(satir_hedef))
+                        self.satir_durum_sinyali.emit(s_idx, STATUS_SUCCESS, str(satir_hedef))
                         self._aktif_uretilen_sayac = getattr(self, "_aktif_uretilen_sayac", 0) + 1
                         _ortak_termal_mola_kontrolu(self, cfg, self.secilen_motor_tipi, self._aktif_uretilen_sayac, g_idx, toplam_grup, self.ilerleme_sinyali)
                     else:
-                        detay = getattr(motor, "son_hata_mesaji", "") or "Üretilmedi"
-                        self.satir_durum_sinyali.emit(s_idx, f"❌ Üretilmedi: {detay[:20]}", "")
+                        detay = str(getattr(motor, "son_hata_mesaji", "") or "")
+                        self.satir_durum_sinyali.emit(s_idx, _durum_kodu(STATUS_NOT_GENERATED, detay[:20]), "")
 
                 if uretilen_dosyalar:
                     if self.birlestir_aktif:
@@ -578,16 +656,21 @@ class CokluGrupSentezWorker(QThread):
                     else:
                         basarili_grup += 1
 
-            self.ilerleme_sinyali.emit(100, 100, f"✅ {basarili_grup}/{toplam_grup} klasör tamamlandı!")
-            ek_not = "ve kendi klasörlerinde birleştirildi" if self.birlestir_aktif else "(ayrı cümleler halinde)"
+            self.ilerleme_sinyali.emit(100, 100, tr("workers.folders_done", done=basarili_grup, total=toplam_grup))
+            sonuc_anahtari = (
+                "workers.groups_voiced_merged" if self.birlestir_aktif else "workers.groups_voiced_separate"
+            )
+            self.sonuc_kodu = SONUC_BASARILI if basarili_grup >= toplam_grup else (
+                SONUC_KISMI if basarili_grup > 0 else SONUC_HATA
+            )
             self.tamamlandi_sinyali.emit(
                 basarili_grup > 0,
-                f"Seçilen {toplam_grup} kayıttan {basarili_grup} tanesi ayrı klasörlerde seslendirildi {ek_not}!\n"
-                f"Ana Klasör: {self.ust_cikti_klasoru}",
+                tr(sonuc_anahtari, total=toplam_grup, done=basarili_grup, path=str(self.ust_cikti_klasoru)),
                 son_ses_yolu,
             )
         except Exception as e:
-            self.tamamlandi_sinyali.emit(False, f"Toplu grup sentez hatası: {e}", "")
+            self.sonuc_kodu = SONUC_HATA
+            self.tamamlandi_sinyali.emit(False, tr("workers.group_synthesis_error", error=str(e)), "")
 
 class DiyalogSesDenetimWorker(QThread):
     ilerleme_sinyali = Signal(int, int, str)
@@ -637,7 +720,7 @@ class DiyalogSesDenetimWorker(QThread):
             self.ilerleme_sinyali.emit(
                 g_idx,
                 toplam_grup,
-                f"🩺 Taranıyor [{g_idx + 1}/{toplam_grup} — {g_id}]...",
+                tr("workers.audit_scanning", group=g_idx + 1, groups=toplam_grup, id=g_id),
             )
 
             for r_idx, s in enumerate(satirlar):
@@ -682,7 +765,7 @@ class DiyalogSesDenetimWorker(QThread):
                     "_eksik_satir_indisleri": grup_eksik_satir_indisleri,
                 })
 
-        self.ilerleme_sinyali.emit(toplam_grup, toplam_grup, "✅ Ses denetimi tamamlandı")
+        self.ilerleme_sinyali.emit(toplam_grup, toplam_grup, tr("workers.audit_done"))
         self.tamamlandi_sinyali.emit({
             "durduruldu": self._durdur,
             "grup_sayisi": len(self.hedef_gruplar),

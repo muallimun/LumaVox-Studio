@@ -1,0 +1,2999 @@
+{
+  "LUMAVOX STUDIO": {
+    "en": "LUMAVOX STUDIO",
+    "es": "ESTUDIO LUMAVOX"
+  },
+  "Muallimun EdTech": {
+    "en": "Muallimun EdTech",
+    "ar": "Muallimun EdTech",
+    "es": "Muallimun EdTech",
+    "fa": "Muallimun EdTech"
+  },
+  "LumaVox Studio şu anda zaten çalışıyor! / LumaVox Studio is already running!": {
+    "en": "LumaVox Studio is already working now! /LumaVox Studio is already running!",
+    "ar": "LumaVox Studio يعمل بالفعل الآن! /LumaVox Studio قيد التشغيل بالفعل!",
+    "es": "¡LumaVox Studio ya está funcionando! /LumaVox Studio ya se está ejecutando!",
+    "fa": "LumaVox Studio در حال حاضر کار می کند! /LumaVox Studio در حال اجرا است!"
+  },
+  "GitHub Yeni Sürüm ve Güncelleme Kontrolü": {
+    "en": "GitHub New Version and Update Checking",
+    "ar": "الإصدار الجديد من GitHub والتحقق من التحديث",
+    "es": "Nueva versión de GitHub y verificación de actualizaciones",
+    "fa": "نسخه جدید GitHub و بررسی به روز رسانی"
+  },
+  "Tema Değiştir: Aydınlık Mod (☀️) / Koyu Stüdyo Modu (🌙)": {
+    "en": "Change Theme: Light Mode (☀️) / Dark Studio Mode (🌙)",
+    "ar": "تغيير المظهر: الوضع الفاتح (☀️) / وضع الاستوديو الداكن (🌙)",
+    "es": "Cambiar tema: Modo claro (☀️) / Modo estudio oscuro (🌙)",
+    "fa": "تغییر تم: حالت روشن (☀️) / حالت استودیو تاریک (🌙)"
+  },
+  "Seçili Karakter: {v0}\n\nBu özel referans ses için metin (Prompt Text) tanımlanmamış.\nMotor yalnızca ses rengini kopyalayan 'Saf Akustik Kimlik Klonlama' modunda çalışacaktır.": {
+    "en": "Selected Character: {v0}\n\nNo text (Prompt Text) is defined for this particular reference sound.\nThe engine will run in 'Pure Acoustic Identity Cloning' mode which copies only the sound colour.",
+    "ar": "الشخصية المختارة: {v0}\n\nلم يتم تعريف أي نص (نص مطالبة) لهذا الصوت المرجعي المحدد.\nسيتم تشغيل المحرك في وضع \"استنساخ الهوية الصوتية النقية\" الذي ينسخ لون الصوت فقط.",
+    "es": "Carácter seleccionado: {v0}\n\nNo hay ningún texto (texto de aviso) definido para este sonido de referencia en particular.\nEl motor funcionará en modo 'Clonación de identidad acústica pura', que copia solo el color del sonido.",
+    "fa": "شخصیت انتخابی: {v0}\n\nهیچ متنی (Prompt Text) برای این صدای مرجع خاص تعریف نشده است.\nموتور در حالت Pure Acoustic Identity Cloning کار می کند که فقط رنگ صدا را کپی می کند."
+  },
+  "Excel, JSON, CSV veya TXT dosyalarını seçmeli kuyruk ve Checkpoint v2 ile seslendirin.": {
+    "en": "Speak Excel, JSON, CSV or TXT files with selective queuing and Checkpoint v2.",
+    "ar": "تحدث ملفات Excel أو JSON أو CSV أو TXT باستخدام قائمة انتظار انتقائية وCheckpoint v2.",
+    "es": "Hable archivos Excel, JSON, CSV o TXT con cola selectiva y Checkpoint v2.",
+    "fa": "فایل های Excel، JSON، CSV یا TXT را با صف بندی انتخابی و Checkpoint v2 صحبت کنید."
+  },
+  "İsim / Genel (Sonu Sükûn)": {
+    "en": "Name / General (Sonu Sükun)",
+    "ar": "الاسم / العام (سونو سوكون)",
+    "es": "Nombre / General (Sonu Sükun)",
+    "fa": "نام / ژنرال (Sonu Sükun)"
+  },
+  "Motor yükleme, token ve DSP işlem detaylarını gösteren kayıt penceresini açar.": {
+    "en": "It opens the registration window showing engine loading, token and DSP transaction details.",
+    "ar": "يفتح نافذة التسجيل التي تعرض تفاصيل تحميل المحرك والرمز المميز ومعاملة DSP.",
+    "es": "Abre la ventana de registro que muestra la carga del motor, el token y los detalles de la transacción DSP.",
+    "fa": "پنجره ثبت نام را باز می کند که بارگیری موتور، توکن و جزئیات تراکنش DSP را نشان می دهد."
+  },
+  "5 içerik modunun tamamını fabrika ayarlarına döndürür.": {
+    "en": "Resets all 5 content modes to factory settings.",
+    "ar": "يعيد ضبط جميع أوضاع المحتوى الخمسة على إعدادات المصنع.",
+    "es": "Restablece los 5 modos de contenido a la configuración de fábrica.",
+    "fa": "همه 5 حالت محتوا را به تنظیمات کارخانه بازنشانی می کند."
+  },
+  "Ses modellerini (Spark-TTS, Direkt TTS, XTTS v2) ve kütüphaneleri yönetir.": {
+    "en": "Manages sound models (Spark-TTS, Direct TTS, XTTS v2) and libraries.",
+    "ar": "إدارة نماذج الصوت (Spark-TTS، Direct TTS، XTTS v2) والمكتبات.",
+    "es": "Gestiona modelos de sonido (Spark-TTS, Direct TTS, XTTS v2) y bibliotecas.",
+    "fa": "مدل های صدا (Spark-TTS، Direct TTS، XTTS v2) و کتابخانه ها را مدیریت می کند."
+  },
+  "Seçili stüdyo karakterinin ses rengini, vurgusunu ve tonlamasını klonlayarak sentez yapar.": {
+    "en": "Synthesizes by cloning the voice color, emphasis and intonation of the selected studio character.",
+    "ar": "يتم التوليف عن طريق استنساخ لون الصوت والتأكيد ونغمة شخصية الاستوديو المحددة.",
+    "es": "Sintetiza clonando el color de voz, énfasis y entonación del personaje de estudio seleccionado.",
+    "fa": "با شبیه سازی رنگ صدا، تاکید و لحن شخصیت انتخاب شده استودیو ترکیب می شود."
+  },
+  "Varsayılan Çıktı Klasörü Seç": {
+    "en": "Select Default Output Folder",
+    "ar": "حدد مجلد الإخراج الافتراضي",
+    "es": "Seleccione la carpeta de salida predeterminada",
+    "fa": "پوشه خروجی پیش فرض را انتخاب کنید"
+  },
+  "Harekesiz veya kısmi harekeli Arapça metni 2 Aşamalı Hibrit Tashkeel Motoru ile eksiksiz harekeler.": {
+    "en": "Arabic text without or with partial vowels, complete with 2-Stage Hybrid Tashkeel Engine.",
+    "ar": "نص عربي بدون أو مع أحرف متحركة جزئية، مكتمل بمحرك تشكيل هجين على مرحلتين.",
+    "es": "Texto árabe sin o con vocales parciales, completo con motor Tashkeel híbrido de 2 etapas.",
+    "fa": "متن عربی بدون یا با حروف صدادار جزئی، کامل با موتور تشکیل ترکیبی 2 مرحله ای."
+  },
+  "Arka plandaki ses motoru işlemi henüz güvenle tamamlanmadı.\nLütfen birkaç saniye bekleyip tekrar kapatmayı deneyin.": {
+    "en": "Background audio engine processing has not yet completed safely.\nPlease wait a few seconds and try turning it off again.",
+    "ar": "لم تكتمل معالجة محرك الصوت في الخلفية بشكل آمن بعد.\nيرجى الانتظار بضع ثوان ومحاولة إيقاف تشغيله مرة أخرى.",
+    "es": "El procesamiento del motor de audio en segundo plano aún no se ha completado de forma segura.\nEspere unos segundos e intente apagarlo nuevamente.",
+    "fa": "پردازش موتور صوتی پس‌زمینه هنوز به طور ایمن کامل نشده است.\nلطفاً چند ثانیه صبر کنید و دوباره آن را خاموش کنید."
+  },
+  "⏹️ Ses oynatma durduruldu.": {
+    "en": "⏹️ Audio playback is stopped.",
+    "ar": "⏹️ توقف تشغيل الصوت.",
+    "es": "⏹️ La reproducción de audio se detiene.",
+    "fa": "⏹️ پخش صدا متوقف شده است."
+  },
+  "Boş: {v0}/{v1} GB": {
+    "en": "Blank: {v0}/{v1} GB",
+    "ar": "فارغ: {v0}/{v1} جيجابايت",
+    "es": "En blanco: {v0}/{v1} ES",
+    "fa": "خالی: {v0}/{v1} گیگابایت"
+  },
+  "📋 Stüdyo Teknik İşlem Kayıtları (Log)": {
+    "en": "📋 Studio Technical Process Records (Log)",
+    "ar": "📋 سجلات العمليات الفنية في الاستوديو (السجل)",
+    "es": "📋 Registros de procesos técnicos de estudio (Registro)",
+    "fa": "📋 سوابق فرآیند فنی استودیو (ورود)"
+  },
+  "Aynı metni hem Erkek hem Kadın referans sesiyle peş peşe üretir.": {
+    "en": "It produces the same text with both Male and Female reference voices one after the other.",
+    "ar": "وينتج نفس النص مع كل من الأصوات المرجعية للذكور والإناث واحدًا تلو الآخر.",
+    "es": "Produce el mismo texto con voces de referencia masculinas y femeninas, una tras otra.",
+    "fa": "این متن یکسان را با صدای مرجع مرد و زن یکی پس از دیگری تولید می کند."
+  },
+  "Kapsamlı Kullanım Kılavuzu ve 5 Adımlı Başlangıç Turu (F1)": {
+    "en": "Comprehensive User Guide and 5-Step Getting Started Tour (F1)",
+    "ar": "دليل المستخدم الشامل وجولة البدء المكونة من 5 خطوات (F1)",
+    "es": "Guía de usuario completa y recorrido de introducción de 5 pasos (F1)",
+    "fa": "راهنمای کاربر جامع و تور 5 مرحله ای شروع (F1)"
+  },
+  "18+ ince ayarın ne işe yaradığını anlatan renkli rehber penceresini açar.": {
+    "en": "Opens a colored guide window explaining what the 18+ tweaks do.",
+    "ar": "يفتح نافذة دليل ملونة تشرح ما تفعله التعديلات التي تزيد عن 18 عامًا.",
+    "es": "Abre una ventana de guía en color que explica lo que hacen los más de 18 ajustes.",
+    "fa": "یک پنجره راهنمای رنگی را باز می کند که توضیح می دهد ترفندهای 18+ چه کار می کنند."
+  },
+  "Referans Ses Arapça Metni (Prompt Text)": {
+    "en": "Reference Voice Arabic Text (Prompt Text)",
+    "ar": "مرجع الصوت النص العربي (نص موجه)",
+    "es": "Voz de referencia Texto árabe (texto de aviso)",
+    "fa": "متن عربی صدای مرجع (متن فوری)"
+  },
+  "En son sentezlenen ses dosyasını tekrar oynatır.": {
+    "en": "Replays the last synthesized audio file.",
+    "ar": "يعيد تشغيل آخر ملف صوتي تم تركيبه.",
+    "es": "Reproduce el último archivo de audio sintetizado.",
+    "fa": "آخرین فایل صوتی سنتز شده را دوباره پخش می کند."
+  },
+  "🏛️ Muallimun Dijital Eğitim Teknolojileri — 🌐 muallimun.net": {
+    "en": "🏛️ Muallimun Digital Education Technologies — 🌐 muallimun.net",
+    "ar": "🏛️ معلمون تقنيات التعليم الرقمي — 🌐 muallimun.net",
+    "es": "🏛️ Tecnologías de educación digital Muallimun — 🌐 muallimun.net",
+    "fa": "🏛️ فن آوری های آموزش دیجیتال Muallimun — 🌐 muallimun.net"
+  },
+  "Devam Eden Seslendirme İşlemi Var": {
+    "en": "There is Ongoing Dubbing Process",
+    "ar": "هناك عملية دبلجة مستمرة",
+    "es": "Hay un proceso de doblaje en curso",
+    "fa": "روند دوبله در حال انجام است"
+  },
+  "Son üretilen ses dosyasını istediğiniz bir klasöre farklı isimle kaydeder.": {
+    "en": "It saves the last produced audio file under a different name in a folder of your choice.",
+    "ar": "يقوم بحفظ آخر ملف صوتي تم إنتاجه تحت اسم مختلف في مجلد من اختيارك.",
+    "es": "Guarda el último archivo de audio producido con un nombre diferente en una carpeta de su elección.",
+    "fa": "آخرین فایل صوتی تولید شده را با نام دیگری در پوشه دلخواه شما ذخیره می کند."
+  },
+  "Sıfırlandı": {
+    "en": "Reset",
+    "ar": "إعادة ضبط",
+    "es": "Reiniciar",
+    "fa": "بازنشانی کنید"
+  },
+  "🗣️ <b>Stüdyo Referans Ses Havuzu (8 Fabrika Karakteri + Özel Eklenen Sesler):</b>": {
+    "en": "🗣️ <b>Studio Reference Voice Pool (8 Factory Characters + Custom Added Voices):</b>",
+    "ar": "🗣️ مجموعة الصوت المرجعية <b>Studio (8 أحرف مصنع + أصوات مخصصة مضافة): </b>",
+    "es": "🗣️ <b>Grupo de voces de referencia de Studio (8 personajes de fábrica + voces agregadas personalizadas):</b>",
+    "fa": "🗣️ <b>Studio مرجع صدای استخر (8 کاراکتر کارخانه + صداهای اضافه شده سفارشی):</b>"
+  },
+  "1. Sekmede ses üretimi tamamlandığında sesi otomatik olarak oynatır.": {
+    "en": "1. Automatically plays the audio when audio production is completed in the tab.",
+    "ar": "1. يقوم بتشغيل الصوت تلقائيًا عند اكتمال إنتاج الصوت في علامة التبويب.",
+    "es": "1. Reproduce automáticamente el audio cuando se completa la producción de audio en la pestaña.",
+    "fa": "1. هنگامی که تولید صدا در برگه کامل شد، به طور خودکار صدا را پخش می کند."
+  },
+  "Referans ses metinleri başarıyla güncellendi.": {
+    "en": "Reference audio texts have been updated successfully.",
+    "ar": "تم تحديث النصوص الصوتية المرجعية بنجاح.",
+    "es": "Los textos de audio de referencia se han actualizado correctamente.",
+    "fa": "متون صوتی مرجع با موفقیت به روز شد."
+  },
+  "Şu anda arka planda devam eden bir seslendirme işlemi var.\nİşlemi güvenli şekilde durdurup uygulamadan çıkmak istiyor musunuz?": {
+    "en": "There is currently a voiceover process going on in the background.\nDo you want to safely stop the process and exit the application?",
+    "ar": "توجد حاليًا عملية تعليق صوتي تجري في الخلفية.\nهل تريد إيقاف العملية بأمان والخروج من التطبيق؟",
+    "es": "Actualmente hay un proceso de voz en off en segundo plano.\n¿Quiere detener el proceso de forma segura y salir de la aplicación?",
+    "fa": "در حال حاضر یک فرآیند صداگذاری در پس‌زمینه در حال انجام است.\nآیا می خواهید با خیال راحت روند را متوقف کنید و از برنامه خارج شوید؟"
+  },
+  "8 Akustik Tonlama Profili:\nSeçtiğiniz profil okuma hızını, sıcaklığı (temp), örnekleme keskinliğini (top-p/top-k) ve DSP doygunluğunu otomatik ayarlar.": {
+    "en": "8 Acoustic Tone Profiles:\nThe profile you choose automatically adjusts the reading speed, temperature (temp), sampling sharpness (top-p/top-k) and DSP saturation.",
+    "ar": "8 ملفات تعريف للنغمة الصوتية:\nيقوم ملف التعريف الذي تختاره تلقائيًا بضبط سرعة القراءة ودرجة الحرارة (درجة الحرارة) ووضوح أخذ العينات (top-p/top-k) وتشبع DSP.",
+    "es": "8 perfiles de tono acústico:\nEl perfil que elija ajusta automáticamente la velocidad de lectura, la temperatura (temp), la nitidez del muestreo (top-p/top-k) y la saturación de DSP.",
+    "fa": "8 پروفایل تون آکوستیک:\nنمایه ای که انتخاب می کنید به طور خودکار سرعت خواندن، دما (دمای هوا)، وضوح نمونه برداری (بالا-p/بالا-k) و اشباع DSP را تنظیم می کند."
+  },
+  "Referans sesleri doğal nefes ve vurgularını koruyarak 24kHz önbelleğe alır.": {
+    "en": "24kHz caches reference sounds, preserving their natural breath and emphasis.",
+    "ar": "يقوم 24kHz بتخزين الأصوات المرجعية مؤقتًا، مع الحفاظ على أنفاسها الطبيعية وتركيزها.",
+    "es": "24kHz almacena en caché los sonidos de referencia, preservando su respiración y énfasis naturales.",
+    "fa": "24kHz صداهای مرجع را در حافظه پنهان نگه می دارد و نفس و تاکید طبیعی آنها را حفظ می کند."
+  },
+  "Üstteki Arapça metne göre vakıflı/sükûnlu okunuşu yeniden hesaplar.": {
+    "en": "Recalculates the vaqf/sukun pronunciation based on the Arabic text above.",
+    "ar": "إعادة حساب نطق الوقف/السكون بناءً على النص العربي أعلاه.",
+    "es": "Vuelve a calcular la pronunciación vaqf/sukun basándose en el texto árabe anterior.",
+    "fa": "تلفظ vaqf/sukun را بر اساس متن عربی بالا دوباره محاسبه می کند."
+  },
+  "Bir sonraki duygu/tonlama profiline geçerek metni yeniden seslendirir.": {
+    "en": "Revoices the text, moving to the next emotion/intonation profile.",
+    "ar": "يقوم بإعادة إحياء النص، والانتقال إلى ملف تعريف العاطفة/التنغيم التالي.",
+    "es": "Vuelve a expresar el texto, pasando al siguiente perfil de emoción/entonación.",
+    "fa": "متن را بازخوانی می‌کند و به نمایه احساس/مطمئن بعدی می‌رود."
+  },
+  "Yalnızca şu an seçili olan içerik modunun ayarlarını ilk kurulum değerlerine döndürür.": {
+    "en": "It only returns the settings of the currently selected content mode to their initial setup values.",
+    "ar": "فهو يقوم فقط بإرجاع إعدادات وضع المحتوى المحدد حاليًا إلى قيم الإعداد الأولية الخاصة بها.",
+    "es": "Solo devuelve la configuración del modo de contenido seleccionado actualmente a sus valores de configuración iniciales.",
+    "fa": "فقط تنظیمات حالت محتوای انتخابی فعلی را به مقادیر اولیه تنظیم برمی گرداند."
+  },
+  "Seçili Tonlama: {v0}\nAçıklama: {v1}\nHesaplanan Hız: {v2}x | Temp: {v3} | Top-P: {v4} | Top-K: {v5}": {
+    "en": "Selected Tone: {v0}\nDescription: {v1}\nCalculated Speed: {v2}x | Temp: {v3} | Top-P: {v4} | Top-K: {v5}",
+    "ar": "النغمة المختارة: {v0}\nالوصف: {v1}\nالسرعة المحسوبة: {v2}x | درجة الحرارة: {v3} | Top-P: {v4} | Top-K: {v5}",
+    "es": "Tono seleccionado: {v0}\nDescripción: {v1}\nVelocidad calculada: {v2}x | Temperatura: {v3} | Top-P: {v4} | Top-K: {v5}",
+    "fa": "آهنگ انتخاب شده: {v0}\nتوضیحات: {v1}\nسرعت محاسبه شده: {v2}x | دما: {v3} | Top-P: {v4} | Top-K: {v5}"
+  },
+  "Henüz üretilmiş bir ses dosyası bulunmuyor.": {
+    "en": "There is no audio file produced yet.",
+    "ar": "لا يوجد ملف صوتي تم إنتاجه بعد.",
+    "es": "Aún no se ha producido ningún archivo de audio.",
+    "fa": "هنوز فایل صوتی تولید نشده است."
+  },
+  "👨 Erkek Referans Sesi:": {
+    "en": "👨 Male Reference Voice:",
+    "ar": "👨 الصوت المرجعي للذكور:",
+    "es": "👨Voz masculina de referencia:",
+    "fa": "👨 صدای مرجع مرد:"
+  },
+  "Seçili içerik moduna uygun tam harekeli örnek Arapça metin getirir.": {
+    "en": "Returns full-motion sample Arabic text appropriate to the selected content mode.",
+    "ar": "يقوم بإرجاع نموذج النص العربي بالحركة الكاملة المناسب لوضع المحتوى المحدد.",
+    "es": "Devuelve un texto árabe de muestra en movimiento completo apropiado para el modo de contenido seleccionado.",
+    "fa": "نمونه متن عربی تمام حرکت را متناسب با حالت محتوای انتخابی برمی گرداند."
+  },
+  "🟢 Kolay Mod": {
+    "en": "🟢 Easy Mode",
+    "ar": "🟢 الوضع السهل",
+    "es": "🟢 Modo fácil",
+    "fa": "🢔 حالت آسان"
+  },
+  "Panodaki Arapça metni yapıştırır.": {
+    "en": "Pastes the Arabic text from the clipboard.",
+    "ar": "لصق النص العربي من الحافظة.",
+    "es": "Pega el texto árabe del portapapeles.",
+    "fa": "متن عربی را از کلیپ بورد جایگذاری می کند."
+  },
+  "Fasih Arapça Vakıf/Vasıl • 24kHz Neural Ses Klonlama & Direkt TTS": {
+    "en": "Fasih Arabic Foundation/Vasıl • 24kHz Neural Voice Cloning & Direct TTS",
+    "ar": "مؤسسة الفصيح العربية / Vasıl • 24kHz استنساخ الصوت العصبي وتحويل النص إلى كلام المباشر",
+    "es": "Fundación Árabe Fasih/Vasıl • 24kHz Clonación de voz neuronal y TTS directo",
+    "fa": "بنیاد فصیح عربی/واسیل • شبیه سازی صدای عصبی 24kHz و TTS مستقیم"
+  },
+  "Yaptığınız değişiklikleri kaydeder ve 1. Sekmedeki hız/sıcaklık/format ayarlarına anında yansıtır.": {
+    "en": "It saves the changes you make and instantly reflects them in the speed/temperature/format settings in Tab 1.",
+    "ar": "فهو يحفظ التغييرات التي تجريها ويعكسها على الفور في إعدادات السرعة/درجة الحرارة/التنسيق في علامة التبويب 1.",
+    "es": "Guarda los cambios que realiza y los refleja instantáneamente en la configuración de velocidad/temperatura/formato en la pestaña 1.",
+    "fa": "تغییراتی را که ایجاد می کنید ذخیره می کند و فوراً آنها را در تنظیمات سرعت / دما / قالب در برگه 1 منعکس می کند."
+  },
+  "Tek kelime, cümle veya atasözlerini anında sentezleyin ve dalga formunu inceleyin.": {
+    "en": "Instantly synthesize single words, sentences or proverbs and examine the waveform.",
+    "ar": "قم بتجميع الكلمات أو الجمل أو الأمثال المفردة على الفور وفحص الشكل الموجي.",
+    "es": "Sintetiza instantáneamente palabras, oraciones o proverbios individuales y examina la forma de onda.",
+    "fa": "فوراً کلمات، جملات یا ضرب المثل ها را ترکیب کنید و شکل موج را بررسی کنید."
+  },
+  "Seçili referans seste okunan Arapça metni (Prompt Text) gösterir.": {
+    "en": "Shows the Arabic text (Prompt Text) read in the selected reference voice.",
+    "ar": "يظهر النص العربي (نص موجه) مقروءا بالصوت المرجعي المحدد.",
+    "es": "Muestra el texto árabe (texto de aviso) leído en la voz de referencia seleccionada.",
+    "fa": "متن عربی (متن اعلان) خوانده شده را در صدای مرجع انتخاب شده نشان می دهد."
+  },
+  "Özel Ses Eklendi": {
+    "en": "Added Custom Sound",
+    "ar": "تمت إضافة صوت مخصص",
+    "es": "Voz personalizada agregada",
+    "fa": "صدای سفارشی اضافه شد"
+  },
+  "Toplu seslendirme tamamlandığında üretilen son sesi bilgi amaçlı otomatik çalar.": {
+    "en": "When the mass voiceover is completed, the last sound produced is automatically played for informational purposes.",
+    "ar": "عند اكتمال التعليق الصوتي الجماعي، يتم تشغيل آخر صوت تم إنتاجه تلقائيًا لأغراض إعلامية.",
+    "es": "Cuando se completa la locución masiva, el último sonido producido se reproduce automáticamente con fines informativos.",
+    "fa": "هنگامی که صدای انبوه کامل شد، آخرین صدای تولید شده به طور خودکار برای اهداف اطلاعاتی پخش می شود."
+  },
+  "18+ akustik, token ve 5-katmanlı DSP mastering ayarını 'ℹ️' rehberleriyle yönetin.": {
+    "en": "Manage 18+ acoustic, token and 5-layer DSP mastering settings with 'ℹ️' guides.",
+    "ar": "قم بإدارة أكثر من 18 إعدادًا صوتيًا ورمزيًا و5 طبقات DSP مع أدلة \"ℹ️\".",
+    "es": "Administre más de 18 configuraciones de masterización acústica, token y DSP de 5 capas con guías 'ℹ️'.",
+    "fa": "18+ تنظیمات آکوستیک، نشانه و 5 لایه مسترینگ DSP را با راهنماهای 'ℹ️' مدیریت کنید."
+  },
+  "İşaretli olduğunda her sentez sonrası dosya adını 001 -> 002 şeklinde artırır.": {
+    "en": "When checked, it increases the file name by 001 -> 002 after each synthesis.",
+    "ar": "عند تحديده، فإنه يزيد اسم الملف بمقدار 001 -> 002 بعد كل عملية تركيب.",
+    "es": "Cuando está marcado, aumenta el nombre del archivo en 001 -> 002 después de cada síntesis.",
+    "fa": "هنگامی که علامت زده می شود، نام فایل را پس از هر ترکیب 001 -> 002 افزایش می دهد."
+  },
+  "Vakıf:": {
+    "en": "Foundation:",
+    "ar": "مؤسسة:",
+    "es": "Base:",
+    "fa": "بنیاد:"
+  },
+  "Sonradan eklediğiniz özel referans sesini listeden kaldırır.": {
+    "en": "Removes the custom reference sound you added later from the list.",
+    "ar": "يزيل الصوت المرجعي المخصص الذي أضفته لاحقًا من القائمة.",
+    "es": "Elimina de la lista el sonido de referencia personalizado que agregó más tarde.",
+    "fa": "صدای مرجع سفارشی را که بعداً اضافه کردید از لیست حذف می کند."
+  },
+  "Toplam {v0} referans ses dosyası doğal nefes ve vurguları korunarak 24kHz önbelleğe alındı.": {
+    "en": "The total {v0} reference audio file was cached to 24kHz, preserving the natural breathing and accents.",
+    "ar": "تم تخزين إجمالي الملف الصوتي المرجعي {v0} مؤقتًا في 24kHz، مما يحافظ على التنفس الطبيعي واللهجات.",
+    "es": "El archivo de audio de referencia total del {v0} se almacenó en caché en 24kHz, preservando la respiración y los acentos naturales.",
+    "fa": "کل فایل صوتی مرجع {v0} در 24kHz ذخیره شد و تنفس طبیعی و لهجه ها را حفظ کرد."
+  },
+  "Seçili mod fabrika ayarlarına döndürüldü.": {
+    "en": "The selected mode has been reset to factory settings.",
+    "ar": "تمت إعادة ضبط الوضع المحدد على إعدادات المصنع.",
+    "es": "El modo seleccionado se ha restablecido a la configuración de fábrica.",
+    "fa": "حالت انتخاب شده به تنظیمات کارخانه بازنشانی شده است."
+  },
+  "🎚️ 3. Stüdyo DSP && Preset İnce Ayar": {
+    "en": "🎚️ 3. Studio DSP && Preset Fine Tuning",
+    "ar": "🎚️ 3. Studio DSP && الضبط الدقيق مسبقًا",
+    "es": "🎚️ 3. Studio DSP y ajuste fino preestablecido",
+    "fa": "🎚️ 3. استودیو DSP و تنظیم دقیق از پیش تعیین شده"
+  },
+  "8 hazır stüdyo karakterini dinleyin veya kendi özel referans sesinizi ekleyin.": {
+    "en": "Listen to 8 preset studio characters or add your own custom reference voice.",
+    "ar": "استمع إلى 8 شخصيات استوديو محددة مسبقًا أو أضف صوتك المرجعي المخصص.",
+    "es": "Escuche 8 personajes de estudio preestablecidos o agregue su propia voz de referencia personalizada.",
+    "fa": "به 8 شخصیت استودیویی از پیش تعیین شده گوش دهید یا صدای مرجع سفارشی خود را اضافه کنید."
+  },
+  "Ses Dosyası (*{v0})": {
+    "en": "Audio File (*{v0})",
+    "ar": "ملف صوتي (*{v0})",
+    "es": "Archivo de audio (*{v0})",
+    "fa": "فایل صوتی (*{v0})"
+  },
+  "Arapça metni panoya kopyalar.": {
+    "en": "Copies Arabic text to the clipboard.",
+    "ar": "نسخ النص العربي إلى الحافظة.",
+    "es": "Copia el texto árabe al portapapeles.",
+    "fa": "متن عربی را در کلیپ بورد کپی می کند."
+  },
+  "'{v0}' modu için tüm akustik, DSP ve klasör ayarları kaydedildi ve tüm sekmelere yansıtıldı.": {
+    "en": "All acoustic, DSP and folder settings for mode '{v0}' have been saved and reflected in all tabs.",
+    "ar": "تم حفظ جميع الإعدادات الصوتية وإعدادات DSP والمجلدات للوضع \"{v0}\" وإدراجها في جميع علامات التبويب.",
+    "es": "Todas las configuraciones acústicas, DSP y de carpeta para el modo '{v0}' se han guardado y reflejado en todas las pestañas.",
+    "fa": "تمام تنظیمات آکوستیک، DSP و پوشه برای حالت '{v0}' ذخیره شده و در همه برگه ها منعکس شده است."
+  },
+  "⏹️ İşlem durduruldu — Yeni üretime hazır.": {
+    "en": "⏹️ Process stopped — Ready for new production.",
+    "ar": "⏹️ توقفت العملية — جاهزة للإنتاج الجديد.",
+    "es": "⏹️ Proceso detenido: listo para nueva producción.",
+    "fa": "⏹️ فرآیند متوقف شد - آماده برای تولید جدید."
+  },
+  "Lütfen önce harekelenecek bir Arapça metin girin.": {
+    "en": "Please enter an Arabic text to be animated first.",
+    "ar": "الرجاء إدخال نص عربي ليتم تحريكه أولاً.",
+    "es": "Primero ingrese un texto árabe para animarlo.",
+    "fa": "لطفا ابتدا یک متن عربی وارد کنید تا متحرک شود."
+  },
+  "LumaVox Studio v{v0} — 24kHz Neural Arapça Seslendirme & DSP Mastering": {
+    "en": "LumaVox Studio v{v0} — 24kHz Neural Arabic Dubbing & DSP Mastering",
+    "ar": "LumaVox Studio v{v0} — 24kHz الدبلجة العربية العصبية وإتقان DSP",
+    "es": "LumaVox Studio v{v0} — 24kHz Doblaje árabe neuronal y masterización DSP",
+    "fa": "LumaVox Studio v{v0} — 24kHz دوبله عربی عصبی و مسترینگ DSP"
+  },
+  "Sentez Uyarısı": {
+    "en": "Synthesis Warning",
+    "ar": "تحذير التوليف",
+    "es": "Advertencia de síntesis",
+    "fa": "هشدار سنتز"
+  },
+  "Tek kelime modunda kelimenin isim (sükûnlu) veya fiil (harekeli) olarak duracağını belirler.": {
+    "en": "In single word mode, it determines whether the word will appear as a noun (with voice) or as a verb (with vowel).",
+    "ar": "في وضع الكلمة المفردة، يحدد ما إذا كانت الكلمة ستظهر كاسم (بالصوت) أو كفعل (بحرف متحرك).",
+    "es": "En el modo de palabra única, determina si la palabra aparecerá como sustantivo (con voz) o como verbo (con vocal).",
+    "fa": "در حالت تک کلمه، تعیین می کند که آیا کلمه به عنوان یک اسم (با صدا) ظاهر شود یا به عنوان یک فعل (با مصوت)."
+  },
+  "Aktif Arapça Font: {v0} ({v1} pt)\nOturum boyunca korunur. Değiştirmek için A- / A+ butonlarını veya Ctrl+- / Ctrl++ kısayolunu kullanın.": {
+    "en": "Active Arabic Font: {v0} ({v1} pt)\nIt is maintained throughout the session. To change, use the A- / A+ buttons or the shortcut Ctrl+- / Ctrl++.",
+    "ar": "الخط العربي النشط: {v0} ({v1} pt)\nويتم الحفاظ عليه طوال الجلسة. للتغيير، استخدم الأزرار A- / A+ أو الاختصار Ctrl+- / Ctrl++.",
+    "es": "Fuente árabe activa: {v0} ({v1} pt)\nSe mantiene durante toda la sesión. Para cambiar, utilice los botones A- / A+ o el atajo Ctrl+- / Ctrl++.",
+    "fa": "قلم عربی فعال: {v0} ({v1} pt)\nدر طول جلسه حفظ می شود. برای تغییر، از دکمه های A-/A+ یا میانبر Ctrl+-/Ctrl++ استفاده کنید."
+  },
+  "🔍 <b>Canlı Vakıflı Okunuş (Motorun Okuyacağı Hal — Düzenlenebilir):</b>": {
+    "en": "🔍 <b>Live Foundation Reading (The State the Engine Will Read - Editable):</b>",
+    "ar": "🔍 القراءة التأسيسية المباشرة <b> (الحالة التي سيقرأها المحرك - قابلة للتحرير):</b>",
+    "es": "🔍 <b>Lectura de Live Foundation (el estado que leerá el motor - Editable):</b>",
+    "fa": "🔍 <b>Live Foundation Reading (وضعیتی که موتور خواهد خواند - قابل ویرایش):</b>"
+  },
+  "Ses tonlama sıcaklığı / varyasyon (0.48 dengeli sözlük tonu – 0.62 canlı diyalog tonu).\nSol üstteki Tonlama seçimine göre otomatik güncellenir.": {
+    "en": "Voice intonation temperature/variation (0.48 balanced dictionary tone – 0.62 lively dialogue tone).\nIt updates automatically based on the Tone selection in the top left.",
+    "ar": "درجة حرارة/تباين نغمة الصوت (0.48 نغمة قاموس متوازنة - 0.62 نغمة حوار حية).\nيتم تحديثه تلقائيًا بناءً على تحديد النغمة في الجزء العلوي الأيسر.",
+    "es": "Temperatura/variación de la entonación de la voz (0,48 tono de diccionario equilibrado – 0,62 tono de diálogo animado).\nSe actualiza automáticamente según la selección de Tono en la parte superior izquierda.",
+    "fa": "دما/تغییر لحن صدا (0.48 لحن فرهنگ لغت متعادل - 0.62 تن گفتگوی پر جنب و جوش).\nبر اساس انتخاب Tone در بالا سمت چپ به‌طور خودکار به‌روزرسانی می‌شود."
+  },
+  "Arapça metni seçili motor, tonlama ve doğal sönümlenmeli DSP ile sentezler (Ctrl+Enter).": {
+    "en": "Synthesizes the Arabic text with the selected engine, intonation and DSP with natural damping (Ctrl+Enter).",
+    "ar": "يقوم بتركيب النص العربي باستخدام المحرك المحدد والتنغيم وDSP مع التخميد الطبيعي (Ctrl+Enter).",
+    "es": "Sintetiza el texto árabe con el motor seleccionado, entonación y DSP con amortiguación natural (Ctrl+Enter).",
+    "fa": "متن عربی را با موتور انتخاب شده، آهنگ و DSP با میرایی طبیعی (Ctrl+Enter) ترکیب می کند."
+  },
+  "Ses dosyası kaydedildi:\n{v0}": {
+    "en": "Audio file recorded:\n{v0}",
+    "ar": "تم تسجيل الملف الصوتي:\n{v0}",
+    "es": "Archivo de audio grabado:\n{v0}",
+    "fa": "فایل صوتی ضبط شده:\n{v0}"
+  },
+  "Seçili Karakter: {v0}\n\n{v1}": {
+    "en": "Selected Character: {v0}\n\n{v1}",
+    "ar": "الشخصية المختارة: {v0}\n\n{v1}",
+    "es": "Carácter seleccionado: {v0}\n\n{v1}",
+    "fa": "شخصیت انتخابی: {v0}\n\n{v1}"
+  },
+  "Seslendirilecek içeriğin türünü seçin.\nSeçtiğiniz mod, 3. Sekmedeki (Stüdyo DSP & Preset İnce Ayar) kayıtlı ayarlarla senkronize çalışır.": {
+    "en": "Select the type of content to be voiced.\nThe mode you select works in sync with the saved settings in Tab 3 (Studio DSP & Preset Fine Tuning).",
+    "ar": "حدد نوع المحتوى المراد التعبير عنه.\nيعمل الوضع الذي تحدده بالتزامن مع الإعدادات المحفوظة في علامة التبويب 3 (Studio DSP & Preset Fine Tuning).",
+    "es": "Seleccione el tipo de contenido que se va a expresar.\nEl modo que seleccione funciona en sincronización con la configuración guardada en la pestaña 3 (Studio DSP y ajuste fino preestablecido).",
+    "fa": "نوع محتوای مورد نظر را انتخاب کنید.\nحالتی که انتخاب می‌کنید با تنظیمات ذخیره‌شده در برگه 3 همگام است (Studio DSP & Preset Fine Tuning)."
+  },
+  "Üretilen Sesi Farklı Kaydet": {
+    "en": "Save Produced Audio As",
+    "ar": "حفظ الصوت المنتج باسم",
+    "es": "Guardar audio producido como",
+    "fa": "ذخیره صدای تولید شده به عنوان"
+  },
+  "İşlem Sonlanıyor": {
+    "en": "Process Ending",
+    "ar": "إنهاء العملية",
+    "es": "Finalización del proceso",
+    "fa": "پایان فرآیند"
+  },
+  "Ses Yok": {
+    "en": "No Sound",
+    "ar": "لا يوجد صوت",
+    "es": "Sin sonido",
+    "fa": "بدون صدا"
+  },
+  "VRAM belleğini temizler ve 4 donanım çalışma kademesinden birini seçmenizi sağlar.": {
+    "en": "Clears the VRAM memory and allows you to choose from 4 hardware operating stages.",
+    "ar": "يمسح ذاكرة VRAM ويسمح لك بالاختيار من بين 4 مراحل تشغيل للأجهزة.",
+    "es": "Borra la memoria del VRAM y le permite elegir entre 4 etapas operativas del hardware.",
+    "fa": "حافظه VRAM را پاک می کند و به شما امکان می دهد از بین 4 مرحله عملیات سخت افزاری انتخاب کنید."
+  },
+  "• ⭐ Spark-TTS (Önerilen): Tam harekeli Arapçada en yüksek mahreç ve ses klonlama kalitesi.\n• ⚡ Hızlı Direkt Neural TTS: Çevrimiçi hazır seslerle hızlı üretim (Harekesiz metinleri de okur).\n• 🗣️ Coqui XTTS v2: Alternatif çok dilli model.": {
+    "en": "• ⭐ Spark-TTS (Recommended): Highest transliteration and voice cloning quality in full-voice Arabic.\n• ⚡ Fast Direct Neural TTS: Fast production with online ready sounds (Reads still texts too).\n• 🗣️ Coqui XTTS v2: Alternative multilingual model.",
+    "ar": "• ⭐ Spark-TTS (موصى به): أعلى جودة للترجمة الصوتية واستنساخ الصوت باللغة العربية بصوت كامل.\n• ⚡ تحويل النص إلى كلام العصبي المباشر السريع: إنتاج سريع بأصوات جاهزة عبر الإنترنت (يقرأ النصوص الثابتة أيضًا).\n• 🗣️ Coqui XTTS v2: نموذج بديل متعدد اللغات.",
+    "es": "• ⭐ Spark-TTS (Recomendado): Máxima calidad de transliteración y clonación de voz en árabe en voz completa.\n• ⚡ Fast Direct Neural TTS: producción rápida con sonidos listos en línea (también lee textos fijos).\n• 🗣️ Coqui XTTS v2: Modelo multilingüe alternativo.",
+    "fa": "• ⭐ Spark-TTS (توصیه می‌شود): بالاترین کیفیت نویسه‌گردانی و شبیه‌سازی صدا در عربی تمام‌صدا.\n• ⚡ سریع مستقیم عصبی TTS: تولید سریع با صداهای آماده آنلاین (متون ثابت را نیز می خواند).\n• 🗣️ Coqui XTTS v2: مدل چند زبانه جایگزین."
+  },
+  "Kendi ses kaydınızı (.wav / .mp3) 24kHz stüdyo karakteri olarak havuza ekler.": {
+    "en": "Adds your own audio recording (.wav / .mp3) to the pool as a 24kHz studio character.",
+    "ar": "يضيف التسجيل الصوتي الخاص بك (.wav / .mp3) إلى المجموعة كشخصية استوديو 24kHz.",
+    "es": "Agrega su propia grabación de audio (.wav / .mp3) al grupo como personaje de estudio 24kHz.",
+    "fa": "صدای ضبط شده شما (.wav / .mp3) را به عنوان یک شخصیت استودیویی 24kHz به استخر اضافه می کند."
+  },
+  "Anlık okuma hızı çarpanı (0.75x yavaş – 1.25x hızlı).\nSol üstteki Mod veya Tonlama değiştiğinde otomatik güncellenir; dilerseniz elle de değiştirebilirsiniz.": {
+    "en": "Instantaneous reading speed multiplier (0.75x slow – 1.25x fast).\nThe top left automatically updates when the Mode or Tone changes; You can also change it manually if you wish.",
+    "ar": "مضاعف سرعة القراءة اللحظية (0.75x بطيء – 1.25x سريع).\nيتم تحديث الجزء العلوي الأيسر تلقائيًا عند تغيير الوضع أو النغمة؛ يمكنك أيضًا تغييره يدويًا إذا كنت ترغب في ذلك.",
+    "es": "Multiplicador instantáneo de velocidad de lectura (0,75x lento – 1,25x rápido).\nLa parte superior izquierda se actualiza automáticamente cuando cambia el modo o el tono; También puedes cambiarlo manualmente si lo deseas.",
+    "fa": "ضریب سرعت خواندن آنی (0.75x کند – 1.25x سریع).\nوقتی حالت یا آهنگ تغییر می کند، بالا سمت چپ به طور خودکار به روز می شود. در صورت تمایل می توانید آن را به صورت دستی نیز تغییر دهید."
+  },
+  "'{v0}' 24kHz PCM_16 WAV formatına dönüştürülerek tüm sekmelerdeki ses havuzuna eklendi.": {
+    "en": "'{v0}' 24kHz was converted to PCM_16 WAV format and added to the sound pool in all tabs.",
+    "ar": "تم تحويل '{v0}' 24kHz إلى تنسيق PCM_16 WAV وإضافته إلى مجموعة الصوت في جميع علامات التبويب.",
+    "es": "'{v0}' 24kHz se convirtió al formato PCM_16 WAV y se agregó al grupo de sonidos en todas las pestañas.",
+    "fa": "'{v0}' 24kHz به فرمت PCM_16 WAV تبدیل شد و در همه تب ها به مخزن صدا اضافه شد."
+  },
+  "Ses motoruna gönderilecek nihai vakıflı metin.\nDurak sonlarındaki tâ-i merbûta (ة -> هْ) ve son hareke sükûnu burada otomatik uygulanır.": {
+    "en": "The final foundation text to be sent to the audio engine.\nTâ-i merbûta (ة -> هْ) and final movement silence at the end of the stops are applied automatically here.",
+    "ar": "سيتم إرسال النص التأسيسي النهائي إلى المحرك الصوتي.\nTâ-i merbûta (ة -> هْ) ويتم تطبيق صمت الحركة النهائية في نهاية نقاط التوقف تلقائيًا هنا.",
+    "es": "El texto básico final que se enviará al motor de audio.\nAquí se aplican automáticamente Tâ-i merbûta (ة -> هْ) y el silencio del movimiento final al final de las paradas.",
+    "fa": "متن پایه نهایی برای ارسال به موتور صوتی.\nTâ-i merbûta (ة -> هْ) و سکوت حرکت نهایی در پایان توقف ها به طور خودکار در اینجا اعمال می شود."
+  },
+  "8 karakterli diyalogları ve uzun okuma parçalarını cümle cümle + birleşik üretin.": {
+    "en": "Produce 8-character dialogues and long reading passages sentence by sentence + compound.",
+    "ar": "إنتاج حوارات مكونة من 8 أحرف ومقاطع قراءة طويلة جملة بجملة + مركبة.",
+    "es": "Produce diálogos de 8 caracteres y pasajes de lectura largos frase por frase + compuesto.",
+    "fa": "دیالوگ های 8 شخصیتی و متن های خواندنی طولانی جمله به جمله + مرکب تولید کنید."
+  },
+  "👩 Kadın Referans Sesi:": {
+    "en": "👩 Female Reference Voice:",
+    "ar": "👩 صوت مرجعي نسائي:",
+    "es": "👩 Voz Femenina de Referencia:",
+    "fa": "👩 صدای مرجع زن:"
+  },
+  "Yalnızca Arapça metin alanındaki yazı boyutunu büyütür (Ctrl + +).": {
+    "en": "Increases (Ctrl++) the font size in the Arabic text area only.",
+    "ar": "زيادة (Ctrl++) حجم الخط في منطقة النص العربي فقط.",
+    "es": "Aumenta (Ctrl++) el tamaño de fuente solo en el área de texto árabe.",
+    "fa": "اندازه قلم را فقط در قسمت متن عربی افزایش می دهد (Ctrl++)."
+  },
+  "🗣️ 2. Referans Sesler (8+ Karakter)": {
+    "en": "🗣️ 2. Reference Voices (8+ Characters)",
+    "ar": "🗣️ 2. الأصوات المرجعية (+8 أحرف)",
+    "es": "🗣️ 2. Voces de referencia (más de 8 personajes)",
+    "fa": "🗣️ 2. صداهای مرجع (8+ کاراکتر)"
+  },
+  "Kaydedilecek ses dosyasının temel adı.": {
+    "en": "The base name of the audio file to save.",
+    "ar": "الاسم الأساسي للملف الصوتي المراد حفظه.",
+    "es": "El nombre base del archivo de audio que se guardará.",
+    "fa": "نام پایه فایل صوتی برای ذخیره."
+  },
+  "🎭 5. Diyalog && Uzun Metin": {
+    "en": "🎭 5. Dialogue && Long Text",
+    "ar": "🎭 5. الحوار والنص الطويل",
+    "es": "🎭 5. Diálogo y texto largo",
+    "fa": "🎭 5. گفتگو و متن طولانی"
+  },
+  "Tüm Modları Sıfırla": {
+    "en": "Reset All Modes",
+    "ar": "إعادة ضبط جميع الأوضاع",
+    "es": "Restablecer todos los modos",
+    "fa": "بازنشانی همه حالت ها"
+  },
+  "Devam eden ses sentezini güvenli şekilde durdurur (Esc).": {
+    "en": "Safely stops (Esc) ongoing voice synthesis.",
+    "ar": "يوقف بأمان (Esc) التوليف الصوتي المستمر.",
+    "es": "Detiene de forma segura (Esc) la síntesis de voz en curso.",
+    "fa": "به طور ایمن سنتز صدای جاری (Esc) را متوقف می کند."
+  },
+  "İşaretli olduğunda üretilen ses dosyasının sonuna tarih ve saat (_20261104_142030) ekler; eski kayıtların üzerine yazılmaz.": {
+    "en": "When checked, adds the date and time (_20261104_142030) to the end of the generated audio file; Old recordings are not overwritten.",
+    "ar": "عند تحديده، يضيف التاريخ والوقت (_20261104_142030) إلى نهاية الملف الصوتي الذي تم إنشاؤه؛ لا تتم الكتابة فوق التسجيلات القديمة.",
+    "es": "Cuando está marcado, agrega la fecha y la hora (_20261104_142030) al final del archivo de audio generado; Las grabaciones antiguas no se sobrescriben.",
+    "fa": "پس از علامت زدن، تاریخ و زمان (_20261104_142030) را به انتهای فایل صوتی تولید شده اضافه می کند. ضبط های قدیمی بازنویسی نمی شوند."
+  },
+  "Elle hareke eklemek için ekran üstü Arapça hareke tuşlarını açar/kapatır.": {
+    "en": "Turns on/off the on-screen Arabic character keys for adding characters manually.",
+    "ar": "يقوم بتشغيل/إيقاف تشغيل مفاتيح الأحرف العربية التي تظهر على الشاشة لإضافة الأحرف يدويًا.",
+    "es": "Activa/desactiva las teclas de caracteres árabes en pantalla para agregar caracteres manualmente.",
+    "fa": "کلیدهای نویسه عربی روی صفحه را برای افزودن دستی کاراکترها روشن/خاموش می کند."
+  },
+  "Arapça metin kutusunu temizler.": {
+    "en": "Clears the Arabic text box.",
+    "ar": "مسح مربع النص العربي.",
+    "es": "Borra el cuadro de texto árabe.",
+    "fa": "کادر متن عربی را پاک می کند."
+  },
+  "Seslendirmede kullanılacak referans ses karakterini seçin.": {
+    "en": "Select the reference voice character to be used in the voiceover.",
+    "ar": "حدد الحرف الصوتي المرجعي الذي سيتم استخدامه في التعليق الصوتي.",
+    "es": "Seleccione el personaje de voz de referencia que se utilizará en la voz en off.",
+    "fa": "نویسه صدای مرجع را برای استفاده در صداگذاری انتخاب کنید."
+  },
+  "WAV: Kayıpsız 24kHz PCM_16 | MP3: 192kbps True-Peak Limiter'lı kompakt ses.": {
+    "en": "WAV: Lossless 24kHz PCM_16 | MP3: Compact audio with 192kbps True-Peak Limiter.",
+    "ar": "WAV: 24kHz PCM_16 | MP3: صوت مدمج مع محدد الذروة الحقيقي بمعدل 192 كيلوبت في الثانية.",
+    "es": "WAV: 24kHz PCM_16 sin pérdidas | MP3: Audio compacto con limitador de pico verdadero de 192 kbps.",
+    "fa": "WAV: Lossless 24kHz PCM_16 | MP3: صدای فشرده با محدود کننده True-Peak 192 کیلوبیت در ثانیه."
+  },
+  "🎙️ Ses dalgaları hazırlanıyor...": {
+    "en": "🎙️ Sound waves are being prepared...",
+    "ar": "🎙️ جاري تحضير الموجات الصوتية...",
+    "es": "🎙️Se están preparando ondas sonoras...",
+    "fa": "🎙️ امواج صوتی در حال آماده سازی است..."
+  },
+  "Meşgul": {
+    "en": "Busy",
+    "ar": "مشغول",
+    "es": "Ocupado",
+    "fa": "مشغول"
+  },
+  "⚡ Hızlı Direkt Neural TTS (Çevrimiçi)": {
+    "en": "⚡ Fast Direct Neural TTS (Online)",
+    "ar": "⚡ تحويل النص إلى كلام العصبي المباشر السريع (عبر الإنترنت)",
+    "es": "⚡ TTS neuronal directo rápido (en línea)",
+    "fa": "⚡ TTS مستقیم عصبی سریع (آنلاین)"
+  },
+  "Kolay Mod ile tüm DSP/Token ince ayarlarını açan Uzman Mod arasında geçiş yapar.": {
+    "en": "Switches between Easy Mode and Expert Mode, which unlocks all DSP/Token tweaks.",
+    "ar": "يقوم بالتبديل بين الوضع السهل والوضع الخبير، مما يفتح جميع تعديلات DSP/Token.",
+    "es": "Cambia entre el modo fácil y el modo experto, que desbloquea todos los ajustes de DSP/Token.",
+    "fa": "بین حالت Easy و Expert Mode جابه‌جا می‌شود، که تمام ترفندهای DSP/Token را باز می‌کند."
+  },
+  "5 içerik modunun tamamını varsayılan fabrika ayarlarına döndürmek istiyor musunuz?": {
+    "en": "Do you want to reset all 5 content modes to factory default?",
+    "ar": "هل تريد إعادة ضبط جميع أوضاع المحتوى الخمسة على إعدادات المصنع الافتراضية؟",
+    "es": "¿Quieres restablecer los 5 modos de contenido a los valores predeterminados de fábrica?",
+    "fa": "آیا می خواهید همه 5 حالت محتوا را به حالت پیش فرض کارخانه بازنشانی کنید؟"
+  },
+  "Çalan sesi anında susturur.": {
+    "en": "It instantly silences the playing sound.",
+    "ar": "يعمل على إسكات صوت التشغيل على الفور.",
+    "es": "Silencia instantáneamente el sonido de reproducción.",
+    "fa": "فورا صدای پخش را خاموش می کند."
+  },
+  "Spark-TTS motoru için metindeki harf ve kelime sonu hareke yoğunluğu durumu.": {
+    "en": "Letter and end-of-word motion density status in the text for the Spark-TTS engine.",
+    "ar": "حالة كثافة حركة الحرف ونهاية الكلمة في النص لمحرك Spark-TTS.",
+    "es": "Estado de densidad de movimiento de letras y finales de palabra en el texto del motor Spark-TTS.",
+    "fa": "وضعیت تراکم حرکت حروف و پایان کلمه در متن برای موتور Spark-TTS."
+  },
+  "✨ Metin otomatik harekelendi ({v0})": {
+    "en": "✨ Text automatically animated ({v0})",
+    "ar": "✨ النص متحرك تلقائيًا ({v0})",
+    "es": "✨ Texto animado automáticamente ({v0})",
+    "fa": "✨ متن به طور خودکار متحرک ({v0})"
+  },
+  "Seçili referans ses karakterinin orijinal stüdyo kaydını dinler.": {
+    "en": "Listens to the original studio recording of the selected reference voice character.",
+    "ar": "يستمع إلى تسجيل الاستوديو الأصلي للشخصية الصوتية المرجعية المحددة.",
+    "es": "Escucha la grabación de estudio original del personaje de voz de referencia seleccionado.",
+    "fa": "به ضبط اصلی استودیویی شخصیت صدای مرجع انتخاب شده گوش می دهد."
+  },
+  "🎉 Yeni Sürüm Mevcut (v{v0}) — İndirmek için tıklayın!": {
+    "en": "🎉 New Version Available (v{v0}) — Click to download!",
+    "ar": "🎉 يتوفر إصدار جديد (v{v0}) - انقر للتنزيل!",
+    "es": "🎉 Nueva versión disponible (v{v0}): ¡haga clic para descargar!",
+    "fa": "🎉 نسخه جدید موجود (v{v0}) — برای دانلود کلیک کنید!"
+  },
+  "24kHz Ön-Temizlik Tamamlandı": {
+    "en": "24kHz Pre-Cleaning Completed",
+    "ar": "تم الانتهاء من التنظيف المسبق لـ 24kHz",
+    "es": "24kHz Limpieza previa completada",
+    "fa": "پیش تمیز کردن 24kHz تکمیل شد"
+  },
+  "Üretilen tekli seslerin kaydedildiği 'cikti_sesler/tekli_studyo' klasörünü açar.": {
+    "en": "It opens the 'cikti_sesler/tekli_studyo' folder where the produced single sounds are saved.",
+    "ar": "يفتح المجلد \"cikti_sesler/tekli_studio\" حيث يتم حفظ الأصوات المنفردة المنتجة.",
+    "es": "Abre la carpeta 'cikti_sesler/tekli_studyo' donde se guardan los sonidos individuales producidos.",
+    "fa": "پوشه 'cikti_sesler/tekli_studyo' را باز می کند که در آن صداهای تک تولید شده ذخیره می شوند."
+  },
+  "⏳ Sentez başlatılıyor...": {
+    "en": "⏳ Synthesis is starting...",
+    "ar": "⏳ بدأ التوليف...",
+    "es": "⏳ La síntesis está comenzando...",
+    "fa": "⏳ سنتز شروع می شود..."
+  },
+  "Tüm modlar fabrika ayarlarına döndürüldü.": {
+    "en": "All modes have been reset to factory settings.",
+    "ar": "تمت إعادة ضبط جميع الأوضاع على إعدادات المصنع.",
+    "es": "Todos los modos se han restablecido a la configuración de fábrica.",
+    "fa": "همه حالت ها به تنظیمات کارخانه بازنشانی شده اند."
+  },
+  "Yalnızca Arapça metin alanındaki yazı boyutunu küçültür (Ctrl + -).": {
+    "en": "Reduces the font size in the Arabic text area only (Ctrl + -).",
+    "ar": "تصغير حجم الخط في منطقة النص العربي فقط (Ctrl + -).",
+    "es": "Reduce el tamaño de fuente únicamente en el área de texto árabe (Ctrl + -).",
+    "fa": "اندازه فونت را فقط در قسمت متن عربی کاهش می دهد (Ctrl + -)."
+  },
+  "8 temel stüdyo referans sesi silinemez; yalnızca özel eklenen sesler silinebilir.": {
+    "en": "The 8 basic studio reference sounds cannot be deleted; Only custom added sounds can be deleted.",
+    "ar": "لا يمكن حذف أصوات الاستوديو الثمانية الأساسية؛ يمكن حذف الأصوات المضافة المخصصة فقط.",
+    "es": "Los 8 sonidos básicos de referencia del estudio no se pueden eliminar; Solo se pueden eliminar los sonidos agregados personalizados.",
+    "fa": "8 صدای مرجع اصلی استودیو را نمی توان حذف کرد. فقط صداهای اضافه شده سفارشی را می توان حذف کرد."
+  },
+  "Önceki sentez durduruluyor, lütfen 1 saniye sonra tekrar deneyin.": {
+    "en": "The previous synthesis is stopping, please try again in 1 second.",
+    "ar": "التجميع السابق متوقف، يرجى المحاولة مرة أخرى خلال ثانية واحدة.",
+    "es": "La síntesis anterior se está deteniendo. Vuelva a intentarlo en 1 segundo.",
+    "fa": "سنتز قبلی متوقف می شود، لطفاً 1 ثانیه دیگر دوباره امتحان کنید."
+  },
+  "BOS": {
+    "en": "EMPTY",
+    "ar": "فارغ",
+    "es": "VACÍO",
+    "fa": "خالی"
+  },
+  "(harekeli_metin, dil-bağımsız kaynak kodu: BOS/YEREL/CEVRIMICI) döndürür.": {
+    "en": "returns (harekeli_text, language-independent source code: BOS/LOCAL/ONLINE).",
+    "ar": "إرجاع (harekeli_text، كود مصدر مستقل عن اللغة: BOS/LOCAL/ONLINE).",
+    "es": "devuelve (harekeli_text, código fuente independiente del idioma: BOS/LOCAL/ONLINE).",
+    "fa": "برمی گرداند (harekeli_text، کد منبع مستقل از زبان: BOS/LOCAL/ONLINE)."
+  },
+  "durum": {
+    "en": "situation",
+    "ar": "الموقف",
+    "es": "situación",
+    "fa": "وضعیت"
+  },
+  "HAREKELE_VE_SPARK": {
+    "en": "HAREKELE_VE_SPARK",
+    "ar": "HAREKELE_VE_SPARK",
+    "es": "HAREKELE_VE_SPARK",
+    "fa": "HAREKELE_VE_SPARK"
+  },
+  "IPTAL": {
+    "en": "CANCEL",
+    "ar": "يلغي",
+    "es": "CANCELAR",
+    "fa": "لغو"
+  },
+  "Aktif uygulama oturumu boyunca hareke uyarı penceresini susturur veya açar.": {
+    "en": "Mutes or opens the motion alert window during the active application session.",
+    "ar": "يكتم صوت نافذة تنبيه الحركة أو يفتحها أثناء جلسة التطبيق النشطة.",
+    "es": "Silencia o abre la ventana de alerta de movimiento durante la sesión de aplicación activa.",
+    "fa": "در طول جلسه فعال برنامه، پنجره هشدار حرکت را بی صدا می کند یا باز می کند."
+  },
+  "eksik_kelime_sayisi": {
+    "en": "missing_word_count",
+    "ar": "Missing_word_count",
+    "es": "cuenta_palabra_faltante",
+    "fa": "missing_word_count"
+  },
+  "Kullanıcı 'Bu oturum boyunca bir daha gösterme' seçmediyse True döndürür.": {
+    "en": "Returns True if the user has not selected 'Do not show again during this session'.",
+    "ar": "يتم إرجاع True إذا لم يحدد المستخدم \"عدم العرض مرة أخرى أثناء هذه الجلسة\".",
+    "es": "Devuelve Verdadero si el usuario no ha seleccionado \"No volver a mostrar durante esta sesión\".",
+    "fa": "اگر کاربر «دوباره در این جلسه نمایش داده نشود» را انتخاب نکرده باشد، مقدار True را برمی‌گرداند."
+  },
+  "Kaynak kodunun (BOS/YEREL/CEVRIMICI) geçerli dildeki görünen etiketi.": {
+    "en": "The visible label of the source code (BOS/LOCAL/ONLINE) in the current language.",
+    "ar": "التسمية المرئية لكود المصدر (BOS/LOCAL/ONLINE) باللغة الحالية.",
+    "es": "La etiqueta visible del código fuente (BOS/LOCAL/ONLINE) en el idioma actual.",
+    "fa": "برچسب قابل مشاهده کد منبع (BOS/LOCAL/ONLINE) به زبان فعلی."
+  },
+  "bos": {
+    "en": "empty",
+    "ar": "فارغ",
+    "es": "vacío",
+    "fa": "خالی"
+  },
+  "(harekeli_metin, yerelleştirilmiş_kaynak_etiketi) döndürür.": {
+    "en": "return (characterized_text, localized_source_label).",
+    "ar": "إرجاع (نص مميز، تسمية_مصدر_مترجمة).",
+    "es": "retorno (texto_caracterizado, etiqueta_fuente_localizada).",
+    "fa": "بازگشت (متن_متن، برچسب_منبع_محلی)."
+  },
+  "Analiz etiketi ve harekeleme kaynağı gibi bileşik metinleri geçerli dilde yeniden yazar.": {
+    "en": "Rewrites compound text, such as analysis tag and motivation source, in the current language.",
+    "ar": "يعيد كتابة النص المركب، مثل علامة التحليل ومصدر التحفيز، باللغة الحالية.",
+    "es": "Reescribe texto compuesto, como etiqueta de análisis y fuente de motivación, en el idioma actual.",
+    "fa": "متن مرکب مانند برچسب تجزیه و تحلیل و منبع انگیزه را به زبان فعلی بازنویسی می کند."
+  },
+  "--- HATALI / CIZIRTI NEDENİYLE REDDEDİLEN SATIRLAR ---": {
+    "en": "--- LINES REJECTED DUE TO ERRORS / CRAZY ---",
+    "ar": "--- تم رفض الخطوط بسبب أخطاء / جنون ---",
+    "es": "--- LÍNEAS RECHAZADAS POR ERRORES / LOCOS ---",
+    "fa": "--- خطوط رد شده به دلیل خطا / دیوانه ---"
+  },
+  "• Kadın": {
+    "en": "• Woman",
+    "ar": "• امرأة",
+    "es": "• Mujer",
+    "fa": "• زن"
+  },
+  "REF_KADIN_2": {
+    "en": "REF_KADIN_2",
+    "ar": "REF_KADIN_2",
+    "es": "REF_KADIN_2",
+    "fa": "REF_KADIN_2"
+  },
+  "tek_kelime_sozluk": {
+    "en": "single_word_sozluk",
+    "ar": "Single_word_sozluk",
+    "es": "sola_palabra_sozluk",
+    "fa": "تک کلمه_سوزلوک"
+  },
+  "erkek_yol": {
+    "en": "male_path",
+    "ar": "Male_path",
+    "es": "ruta_masculina",
+    "fa": "مسیر_نر"
+  },
+  "kadin": {
+    "en": "Woman",
+    "ar": "امرأة",
+    "es": "Mujer",
+    "fa": "زن"
+  },
+  "⚠️ Eski checkpoint temizlik uyarısı:": {
+    "en": "⚠️ Old checkpoint cleaning notice:",
+    "ar": "⚠️ إشعار تنظيف نقطة التفتيش القديمة:",
+    "es": "⚠️ Aviso de limpieza del puesto de control antiguo:",
+    "fa": "⚠️ اطلاعیه نظافت ایست بازرسی قدیمی:"
+  },
+  "JSON dosyası geçerli bir kayıt listesi içermiyor.": {
+    "en": "File JSON does not contain a valid record list.",
+    "ar": "لا يحتوي الملف JSON على قائمة سجلات صالحة.",
+    "es": "El archivo JSON no contiene una lista de registros válida.",
+    "fa": "فایل JSON حاوی یک لیست رکورد معتبر نیست."
+  },
+  "Birleşen Grup     :": {
+    "en": "Merging Group:",
+    "ar": "دمج المجموعة:",
+    "es": "Grupo fusionado:",
+    "fa": "گروه ادغام:"
+  },
+  "İçerik Modu       :": {
+    "en": "Content Mode:",
+    "ar": "وضع المحتوى:",
+    "es": "Modo de contenido:",
+    "fa": "حالت محتوا:"
+  },
+  "Satır": {
+    "en": "Line",
+    "ar": "خط",
+    "es": "Línea",
+    "fa": "خط"
+  },
+  "OTOMATIK": {
+    "en": "AUTOMATIC",
+    "ar": "تلقائي",
+    "es": "AUTOMÁTICO",
+    "fa": "خودکار"
+  },
+  "2. Diyalog: Sınıfta ve Kütüphanede": {
+    "en": "Dialogue 2: In the Classroom and in the Library",
+    "ar": "الحوار الثاني: في الفصل الدراسي وفي المكتبة",
+    "es": "Diálogo 2: En el aula y en la biblioteca",
+    "fa": "گفتگوی 2: در کلاس درس و در کتابخانه"
+  },
+  "Öğrenci Ali": {
+    "en": "Student Ali",
+    "ar": "الطالب علي",
+    "es": "Estudiante Ali",
+    "fa": "دانشجو علی"
+  },
+  "⚠️ Satır": {
+    "en": "⚠️ Row",
+    "ar": "⚠️ صف",
+    "es": "⚠️ Fila",
+    "fa": "⚠️ ردیف"
+  },
+  "⚠️ Checkpoint yazma uyarısı:": {
+    "en": "⚠️ Checkpoint writing warning:",
+    "ar": "⚠️ تحذير الكتابة عند نقطة التفتيش:",
+    "es": "⚠️ Advertencia de escritura de puntos de control:",
+    "fa": "⚠️ هشدار نوشتن پست بازرسی:"
+  },
+  "Çalışan kazanır, eken biçer.": {
+    "en": "He who works earns, he who sows he reaps.",
+    "ar": "من يعمل يكسب ومن يزرع يحصد.",
+    "es": "El que trabaja gana, el que siembra cosecha.",
+    "fa": "هر که کار می کند به دست می آورد، هر که بکارد درو می کند."
+  },
+  "atasöz": {
+    "en": "proverb",
+    "ar": "مثل",
+    "es": "proverbio",
+    "fa": "ضرب المثل"
+  },
+  "KADIN2": {
+    "en": "WOMEN2",
+    "ar": "النساء2",
+    "es": "MUJERES2",
+    "fa": "زنان 2"
+  },
+  "akustik_metin": {
+    "en": "acoustic_text",
+    "ar": "audio_text",
+    "es": "texto_acústico",
+    "fa": "آکوستیک_متن"
+  },
+  "kaynak_metin_ozeti": {
+    "en": "source_text_summary",
+    "ar": "source_text_summary",
+    "es": "resumen_texto_fuente",
+    "fa": "منبع_متن_خلاصه"
+  },
+  "LUMAVOX STUDIO — TOPLU ÜRETİM RAPORU (": {
+    "en": "LUMAVOX STUDIO — MASS PRODUCTION REPORT (",
+    "ar": "استوديو LUMAVOX – تقرير الإنتاج الضخم (",
+    "es": "ESTUDIO LUMAVOX — INFORME DE PRODUCCIÓN EN MASIVA (",
+    "fa": "LUMAVOX STUDIO — گزارش تولید انبوه ("
+  },
+  "kelime": {
+    "en": "word",
+    "ar": "كلمة",
+    "es": "palabra",
+    "fa": "کلمه"
+  },
+  "⚠️ Checkpoint okuma uyarısı:": {
+    "en": "⚠️ Checkpoint reading alert:",
+    "ar": "⚠️ تنبيه قراءة نقطة التفتيش:",
+    "es": "⚠️ Alerta de lectura de puntos de control:",
+    "fa": "⚠️ هشدار خواندن ایست بازرسی:"
+  },
+  "kadin_yol": {
+    "en": "woman_road",
+    "ar": "Woman_road",
+    "es": "mujer_camino",
+    "fa": "زن_جاده"
+  },
+  "Allah seni mübarek kılsın kızım, öğretmenlik şerefli ve yüce bir meslektir.": {
+    "en": "May God bless you my daughter, teaching is an honorable and sublime profession.",
+    "ar": "بارك الله فيك يا ابنتي، التدريس مهنة شريفة وسميعة.",
+    "es": "Que Dios te bendiga hija mía, la docencia es una profesión honorable y sublime.",
+    "fa": "خدا رحمتت کنه دخترم معلمی شغلی شریف و والا است."
+  },
+  "E/K sentez hatası": {
+    "en": "E/F synthesis error",
+    "ar": "خطأ في تركيب E/F",
+    "es": "Error de síntesis E/F",
+    "fa": "خطای سنتز E/F"
+  },
+  "sözlük": {
+    "en": "dictionary",
+    "ar": "قاموس",
+    "es": "diccionario",
+    "fa": "فرهنگ لغت"
+  },
+  "okuma": {
+    "en": "reading",
+    "ar": "قراءة",
+    "es": "lectura",
+    "fa": "خواندن"
+  },
+  "Aferin Ali, onuncu sayfayı aç ve dersi oku.": {
+    "en": "Well done Ali, open the tenth page and read the lesson.",
+    "ar": "أحسنت يا علي، افتح الصفحة العاشرة واقرأ الدرس.",
+    "es": "Bien hecho Ali, abre la décima página y lee la lección.",
+    "fa": "آفرین علی، صفحه دهم را باز کن و درس را بخوان."
+  },
+  "Okuma parçaları ve uzun paragraflar için dinleyiciyi yormayan, dengeli anlatıcı temposu.": {
+    "en": "Balanced narrator tempo that does not tire the listener for reading passages and long paragraphs.",
+    "ar": "إيقاع الراوي المتوازن الذي لا يتعب المستمع في قراءة المقاطع والفقرات الطويلة.",
+    "es": "Tempo del narrador equilibrado que no cansa al oyente al leer pasajes y párrafos largos.",
+    "fa": "سرعت راوی متعادل که شنونده را برای خواندن قسمت ها و پاراگراف های طولانی خسته نمی کند."
+  },
+  "dosya": {
+    "en": "file",
+    "ar": "ملف",
+    "es": "archivo",
+    "fa": "فایل"
+  },
+  "Toplu üretim sonunda (özellikle gece PC kapatma senaryosu için) kalıcı özet rapor yazar.": {
+    "en": "Writes permanent summary report at the end of batch production (especially for night PC shutdown scenario).",
+    "ar": "يكتب تقريرًا موجزًا ​​دائمًا في نهاية الإنتاج المجمع (خاصة لسيناريو إيقاف تشغيل الكمبيوتر ليلاً).",
+    "es": "Escribe un informe resumido permanente al final de la producción por lotes (especialmente en escenarios de apagado nocturno de la PC).",
+    "fa": "گزارش خلاصه دائمی را در پایان تولید دسته ای می نویسد (مخصوصاً برای سناریوی خاموش شدن رایانه شخصی در شب)."
+  },
+  "4. Okuma Metni: Günlük Hayat ve Zamanın Değeri": {
+    "en": "4. Reading Text: Daily Life and the Value of Time",
+    "ar": "4. قراءة النص: الحياة اليومية وقيمة الوقت",
+    "es": "4. Texto de lectura: La vida cotidiana y el valor del tiempo",
+    "fa": "4. خواندن متن: زندگی روزمره و ارزش زمان"
+  },
+  "🔤 Tek Kelime / Sözlük Tonu": {
+    "en": "🔤 Single Word / Dictionary Tone",
+    "ar": "🔤 كلمة واحدة / نغمة القاموس",
+    "es": "🔤 Tono de una sola palabra / diccionario",
+    "fa": "🔤 تک کلمه / لحن دیکشنری"
+  },
+  "⚠️ Üretim raporu yazma uyarısı:": {
+    "en": "⚠️ Production report writing warning:",
+    "ar": "⚠️ تحذير بشأن كتابة تقرير الإنتاج:",
+    "es": "⚠️ Advertencia de redacción del informe de producción:",
+    "fa": "⚠️ هشدار نوشتن گزارش تولید:"
+  },
+  "kadin_dosya": {
+    "en": "woman_file",
+    "ar": "Woman_file",
+    "es": "archivo_mujer",
+    "fa": "زن_پرونده"
+  },
+  "2. Okuma Metni: Fasih Arapça ve Önemi": {
+    "en": "2. Reading Text: Fasih Arabic and Its Importance",
+    "ar": "2. قراءة النص: اللغة العربية الفصيحة وأهميتها",
+    "es": "2. Texto de lectura: árabe fasih y su importancia",
+    "fa": "2. خواندن متن: فصیح عربی و اهمیت آن"
+  },
+  "[Satır": {
+    "en": "[Line",
+    "ar": "[خط",
+    "es": "[Línea",
+    "fa": "[خط"
+  },
+  "satir_": {
+    "en": "line_",
+    "ar": "خط_",
+    "es": "línea_",
+    "fa": "خط_"
+  },
+  "hatası:": {
+    "en": "error:",
+    "ar": "خطأ:",
+    "es": "error:",
+    "fa": "خطا:"
+  },
+  "⚠️ Checkpoint satır silme uyarısı:": {
+    "en": "⚠️ Checkpoint row deletion warning:",
+    "ar": "⚠️ تحذير من حذف صف نقطة التفتيش:",
+    "es": "⚠️ Advertencia de eliminación de fila de punto de control:",
+    "fa": "⚠️ هشدار حذف ردیف ایست بازرسی:"
+  },
+  "diyalog": {
+    "en": "dialogue",
+    "ar": "حوار",
+    "es": "diálogo",
+    "fa": "گفتگو"
+  },
+  "Soru edatları (هَلْ، مَاذَا، كَيْفَ، أَيْنَ) içeren cümlelerde soru vurgusunu kararlı şekilde belirginleştirir.": {
+    "en": "It makes the question emphasis decisively clear in sentences containing interrogative prepositions (هَلْ، مَاذَا، كَيْفَ، أَيْنَ).",
+    "ar": "فهو يجعل تأكيد السؤال واضحًا بشكل حاسم في الجمل التي تحتوي على حروف الجر الاستفهام (هَلْ، مَاذَا، كَيْفَ، أَيْنَ).",
+    "es": "Hace que el énfasis de la pregunta sea decisivamente claro en oraciones que contienen preposiciones interrogativas (هَلْ، مَاذَا، كَيْفَ، أَيْنَ).",
+    "fa": "تأکید سؤال را در جملات حاوی حرف اضافه سؤالی (هَلْ، مَاذَا، کَیْفَ، أَیْنَ) به طور قاطع روشن می کند."
+  },
+  "• Erkek": {
+    "en": "• Male",
+    "ar": "• ذكر",
+    "es": "• Masculino",
+    "fa": "• نر"
+  },
+  "canli_diyalog": {
+    "en": "live_dialog",
+    "ar": "Live_dialog",
+    "es": "diálogo_en vivo",
+    "fa": "live_dialog"
+  },
+  "metin": {
+    "en": "text",
+    "ar": "نص",
+    "es": "texto",
+    "fa": "متن"
+  },
+  "Toplam Hedef      :": {
+    "en": "Total Target:",
+    "ar": "الهدف الإجمالي:",
+    "es": "Objetivo total:",
+    "fa": "کل هدف:"
+  },
+  "KADIN1": {
+    "en": "WOMEN1",
+    "ar": "النساء1",
+    "es": "MUJER1",
+    "fa": "زنان 1"
+  },
+  "ses_yolu": {
+    "en": "voice_path",
+    "ar": "voice_path",
+    "es": "ruta_voz",
+    "fa": "مسیر_صدایی"
+  },
+  "Satıcı": {
+    "en": "Sales person",
+    "ar": "مندوب مبيعات",
+    "es": "vendedor",
+    "fa": "فروشنده"
+  },
+  "REF_KADIN_1": {
+    "en": "REF_KADIN_1",
+    "ar": "REF_KADIN_1",
+    "es": "REF_KADIN_1",
+    "fa": "REF_KADIN_1"
+  },
+  "Sentez başarısız": {
+    "en": "Synthesis failed",
+    "ar": "فشل التوليف",
+    "es": "La síntesis falló",
+    "fa": "سنتز شکست خورد"
+  },
+  "3. Diyalog: Kitapçıda ve Çarşıda": {
+    "en": "Dialogue 3: In the Bookstore and the Bazaar",
+    "ar": "الحوار الثالث: في المكتبة والبازار",
+    "es": "Diálogo 3: En la librería y el bazar",
+    "fa": "دیالوگ 3: در کتابفروشی و بازار"
+  },
+  "ad": {
+    "en": "name",
+    "ar": "اسم",
+    "es": "nombre",
+    "fa": "نام"
+  },
+  "Ses Motoru        :": {
+    "en": "Sound Engine:",
+    "ar": "محرك الصوت:",
+    "es": "Motor de sonido:",
+    "fa": "موتور صدا:"
+  },
+  "Hatalı / Red      :": {
+    "en": "Faulty / Rejected:",
+    "ar": "معيبة / مرفوضة:",
+    "es": "Defectuoso/Rechazado:",
+    "fa": "معیوب / رد شده:"
+  },
+  "referans_ses": {
+    "en": "reference_sound",
+    "ar": "reference_sound",
+    "es": "sonido_referencia",
+    "fa": "مرجع_صدا"
+  },
+  "❓ Soru Edatı Vurgulu Ton (Wh-Question)": {
+    "en": "❓ Question Preposition Stressed Tone (Wh-Question)",
+    "ar": "❓ نغمة السؤال المشددة (Wh-Question)",
+    "es": "❓ Preposición de pregunta Tono acentuado (Pregunta Wh)",
+    "fa": "❓ لحن تاکیدی حرف اضافه سوال (Wh-Question)"
+  },
+  "ses": {
+    "en": "sound",
+    "ar": "صوت",
+    "es": "sonido",
+    "fa": "صدا"
+  },
+  "Selamün aleyküm, ben Ömer. Senin adın ne?": {
+    "en": "Assalamu alaikum, I am Ömer. What is your name?",
+    "ar": "السلام عليكم، أنا عمر. ما اسمك؟",
+    "es": "Assalamu alaikum, soy Ömer. ¿Cómo te llamas?",
+    "fa": "اسالم علیکم، من اومر هستم. نام شما چیست؟"
+  },
+  "REF_ERKEK_COCUK_2": {
+    "en": "REF_ERKEK_CHILD_2",
+    "ar": "REF_ERKEK_CHILD_2",
+    "es": "REF_ERKEK_CHILD_2",
+    "fa": "REF_ERKEK_CHILD_2"
+  },
+  "🎙️ Çift Ses Üretiliyor...": {
+    "en": "🎙️ Dual Sound is Produced...",
+    "ar": "🎙️يتم إنتاج صوت مزدوج...",
+    "es": "🎙️Se produce sonido dual...",
+    "fa": "🎙️ صدای دوگانه تولید می شود..."
+  },
+  "Kızım Zeynep": {
+    "en": "My daughter Zeynep",
+    "ar": "ابنتي زينب",
+    "es": "mi hija zeynep",
+    "fa": "دخترم زینب"
+  },
+  "basarili": {
+    "en": "successful",
+    "ar": "ناجح",
+    "es": "exitoso",
+    "fa": "موفق"
+  },
+  "Gelecekte ne olmak istiyorsun kızım Zeynep?": {
+    "en": "What do you want to be in the future, my daughter Zeynep?",
+    "ar": "ماذا تريدين أن تكوني في المستقبل يا ابنتي زينب؟",
+    "es": "¿Qué quieres ser en el futuro, hija mía Zeynep?",
+    "fa": "دخترم زینب می خواهی در آینده چه کاره شوی؟"
+  },
+  "Referans ses dosyasının sürümünü ve prompt metnini Checkpoint parmak izine dahil eder.": {
+    "en": "Includes the reference audio file version and prompt text in the Checkpoint fingerprint.",
+    "ar": "يتضمن إصدار الملف الصوتي المرجعي والنص الفوري في بصمة نقطة التفتيش.",
+    "es": "Incluye la versión del archivo de audio de referencia y el texto del mensaje en la huella digital de Checkpoint.",
+    "fa": "شامل نسخه فایل صوتی مرجع و متن درخواستی در اثر انگشت Checkpoint است."
+  },
+  "erkek": {
+    "en": "Male",
+    "ar": "ذكر",
+    "es": "Masculino",
+    "fa": "مرد"
+  },
+  "Ünlem, nida (يَا أَيُّهَا) ve hitabet cümleleri için dolgun gövdeli ve güçlü vurgu.": {
+    "en": "Full-bodied and strong emphasis for exclamations, exclamations (يَا ​​أَيُّهَا) and rhetorical sentences.",
+    "ar": "تركيز كامل وقوي على علامات التعجب والتعجب (يَا ​​أَيُّهَا) والجمل البلاغية.",
+    "es": "Énfasis fuerte y con mucho cuerpo para exclamaciones, exclamaciones (يَا ​​​​أَيُّهَا) y oraciones retóricas.",
+    "fa": "تاکید کامل و قوی برای تعجب، تعجب (یا أَیُّهَا) و جملات بلاغی."
+  },
+  "konuşma": {
+    "en": "speech",
+    "ar": "خطاب",
+    "es": "discurso",
+    "fa": "سخنرانی"
+  },
+  "hedef_dosya": {
+    "en": "target_file",
+    "ar": "target_file",
+    "es": "archivo_objetivo",
+    "fa": "target_file"
+  },
+  "1. Okuma Metni: İlim ve Hikmet": {
+    "en": "Reading Text 1: Science and Wisdom",
+    "ar": "قراءة النص 1: العلم والحكمة",
+    "es": "Texto de lectura 1: Ciencia y Sabiduría",
+    "fa": "خواندن متن 1: علم و حکمت"
+  },
+  "Tablodaki güncel ve harekelenmiş kayıt listesini .json veya .xlsx olarak kaydeder.": {
+    "en": "Saves the current and animated list of records in the table as .json or .xlsx.",
+    "ar": "يحفظ قائمة السجلات الحالية والمتحركة في الجدول بتنسيق .json أو .xlsx.",
+    "es": "Guarda la lista actual y animada de registros en la tabla como .json o .xlsx.",
+    "fa": "لیست فعلی و متحرک رکوردهای جدول را به صورت json. یا xlsx. ذخیره می کند."
+  },
+  "Yazıyor": {
+    "en": "writes",
+    "ar": "يكتب",
+    "es": "escribe",
+    "fa": "می نویسد"
+  },
+  "kayit_": {
+    "en": "record_",
+    "ar": "سِجِلّ_",
+    "es": "registro_",
+    "fa": "رکورد_"
+  },
+  "Sözlük maddeleri, tekil kelimeler ve kavramlar için sıfır sapmalı, mahreçleri keskin ve vakıf sonu belirgin okuma.": {
+    "en": "Reading of dictionary items, single words and concepts with zero deviation, sharp origins and clear foundation endings.",
+    "ar": "قراءة مفردات القاموس والكلمات المفردة والمفاهيم بدون انحراف، وأصول حادة ونهايات واضحة الأساس.",
+    "es": "Lectura de elementos del diccionario, palabras individuales y conceptos sin desviación, orígenes nítidos y terminaciones fundamentadas claras.",
+    "fa": "خواندن اقلام فرهنگ لغت، تک کلمات و مفاهیم با انحراف صفر، منشأ تیز و پایان های پایه روشن."
+  },
+  "Toplam Süre       :": {
+    "en": "Total Duration:",
+    "ar": "المدة الإجمالية:",
+    "es": "Duración total:",
+    "fa": "مدت زمان کل:"
+  },
+  "aktif": {
+    "en": "active",
+    "ar": "نشيط",
+    "es": "activo",
+    "fa": "فعال"
+  },
+  "tek_satir_mi": {
+    "en": "tek_satir_mi",
+    "ar": "tek_satir_mi",
+    "es": "tek_satir_mi",
+    "fa": "tek_satir_mi"
+  },
+  "ses_secimi": {
+    "en": "ses_selection",
+    "ar": "ses_select",
+    "es": "ses_selección",
+    "fa": "ses_selection"
+  },
+  "Başarılı Üretilen :": {
+    "en": "Successfully Produced:",
+    "ar": "تم الإنتاج بنجاح:",
+    "es": "Producido con éxito:",
+    "fa": "با موفقیت تولید شد:"
+  },
+  "✅ Tamamlandı": {
+    "en": "✅ Completed",
+    "ar": "✅ مكتمل",
+    "es": "✅ Completado",
+    "fa": "✅ تکمیل شد"
+  },
+  "Aleykümselam, benim adım Leyla. Nasılsın?": {
+    "en": "Aleykumselam, my name is Leyla. How are you?",
+    "ar": "عليكم السلام، اسمي ليلى. كيف حالك؟",
+    "es": "Aleykumselam, mi nombre es Leyla. ¿Cómo estás?",
+    "fa": "علیکم سلم اسم من لیلا است. چطوری؟"
+  },
+  "/satir_": {
+    "en": "/line_",
+    "ar": "/خط_",
+    "es": "/línea_",
+    "fa": "/line_"
+  },
+  "mod": {
+    "en": "mode",
+    "ar": "وضع",
+    "es": "modo",
+    "fa": "حالت"
+  },
+  "kayit": {
+    "en": "record",
+    "ar": "سِجِلّ",
+    "es": "registro",
+    "fa": "ثبت کنید"
+  },
+  "Durum             :": {
+    "en": "Situation             :",
+    "ar": "الموقف             :",
+    "es": "Situación             :",
+    "fa": "موقعیت:"
+  },
+  "Veritabanının sınırsız büyümesini önlemek için 30 günden eski kayıtları temizler.": {
+    "en": "Purges records older than 30 days to prevent unlimited growth of the database.",
+    "ar": "إزالة السجلات الأقدم من 30 يومًا لمنع النمو غير المحدود لقاعدة البيانات.",
+    "es": "Purga registros de más de 30 días para evitar el crecimiento ilimitado de la base de datos.",
+    "fa": "برای جلوگیری از رشد نامحدود پایگاه داده، رکوردهای قدیمی تر از 30 روز را پاک می کند."
+  },
+  "°C soğutuluyor (": {
+    "en": "°C cooling (",
+    "ar": "تبريد درجة مئوية (",
+    "es": "°C de refrigeración (",
+    "fa": "خنک کننده درجه سانتی گراد ("
+  },
+  "Söz gümüşse sükût altındır.": {
+    "en": "If speech is silver, silence is gold.",
+    "ar": "إذا كان الكلام من فضة فالسكوت من ذهب.",
+    "es": "Si la palabra es plata, el silencio es oro.",
+    "fa": "اگر گفتار نقره است، سکوت طلاست."
+  },
+  "✅ Tamamlandı (E+K)": {
+    "en": "✅ Completed (M+F)",
+    "ar": "✅ مكتمل (M+F)",
+    "es": "✅ Completado (M+F)",
+    "fa": "✅ تکمیل شده (M+F)"
+  },
+  "3. Okuma Metni: İslam Medeniyetinde Kütüphaneler": {
+    "en": "3. Reading Text: Libraries in Islamic Civilization",
+    "ar": "3. قراءة النص: المكتبات في الحضارة الإسلامية",
+    "es": "3. Texto de lectura: Las bibliotecas en la civilización islámica",
+    "fa": "3. خواندن متن: کتابخانه ها در تمدن اسلامی"
+  },
+  "hiz_carpani": {
+    "en": "hiz_carpani",
+    "ar": "hiz_carpani",
+    "es": "hiz_carpani",
+    "fa": "hiz_carpani"
+  },
+  "_satir_": {
+    "en": "_line_",
+    "ar": "_خط_",
+    "es": "_línea_",
+    "fa": "_خط_"
+  },
+  "Küçükken öğrenilen ilim taşa kazınan yazı gibidir.": {
+    "en": "The knowledge learned at a young age is like writing engraved on stone.",
+    "ar": "المعرفة التي نتعلمها في الصغر كالكتابة المنقوشة على الحجر.",
+    "es": "El conocimiento aprendido a una edad temprana es como una escritura grabada en piedra.",
+    "fa": "دانش آموخته شده در سنین پایین مانند نوشتن بر روی سنگ است."
+  },
+  "🎙️ Üretiliyor...": {
+    "en": "🎙️ Being produced...",
+    "ar": "🎙️جاري الإنتاج...",
+    "es": "🎙️ Siendo producido...",
+    "fa": "🎙️در حال تولید..."
+  },
+  "ÇİFT": {
+    "en": "COUPLE",
+    "ar": "زوج",
+    "es": "PAREJA",
+    "fa": "زوج"
+  },
+  "Kitabım sıranın üzerinde öğretmenim.": {
+    "en": "My book is on the desk, teacher.",
+    "ar": "كتابي على المكتب يا أستاذ.",
+    "es": "Mi libro está sobre el escritorio, maestra.",
+    "fa": "کتاب من روی میز است، معلم."
+  },
+  "Kütüphane": {
+    "en": "Library",
+    "ar": "مكتبة",
+    "es": "Biblioteca",
+    "fa": "کتابخانه"
+  },
+  "Karşılıklı konuşma ve diyalog replikleri için kelime uydurmayan, doğal, akıcı ve canlı konuşma tonu.": {
+    "en": "A natural, fluent and lively speaking tone that does not make up words for conversation and dialogue lines.",
+    "ar": "لهجة طبيعية وطلاقة وحيوية لا تشكل كلمات لخطوط المحادثة والحوار.",
+    "es": "Un tono de habla natural, fluido y vivaz que no constituye palabras para la conversación y las líneas de diálogo.",
+    "fa": "لحن گفتاری طبیعی، روان و پر جنب و جوش که کلماتی را برای خطوط گفتگو و گفتگو تشکیل نمی دهد."
+  },
+  "Veri dosyası bulunamadı:": {
+    "en": "Data file not found:",
+    "ar": "لم يتم العثور على ملف البيانات:",
+    "es": "Archivo de datos no encontrado:",
+    "fa": "فایل داده پیدا نشد:"
+  },
+  "İKİSİ": {
+    "en": "THE TWO",
+    "ar": "الاثنان",
+    "es": "LOS DOS",
+    "fa": "دو"
+  },
+  "⚠️ Checkpoint temizleme uyarısı:": {
+    "en": "⚠️ Checkpoint clearing alert:",
+    "ar": "⚠️ تنبيه عند إخلاء نقطة التفتيش:",
+    "es": "⚠️ Alerta de eliminación de puntos de control:",
+    "fa": "⚠️ هشدار پاکسازی ایست بازرسی:"
+  },
+  "hikmetli_durak_ekle": {
+    "en": "wise_durak_ekle",
+    "ar": "Wise_durak_ekle",
+    "es": "sabio_durak_ekle",
+    "fa": "حکیم_دورک_اکله"
+  },
+  "REF_ERKEK_2": {
+    "en": "REF_ERKEK_2",
+    "ar": "REF_ERKEK_2",
+    "es": "REF_ERKEK_2",
+    "fa": "REF_ERKEK_2"
+  },
+  "Günaydın öğrencilerim, kitabın nerede Ali?": {
+    "en": "Good morning my students, where is your book Ali?",
+    "ar": "صباح الخير طلابي أين كتابكم يا علي؟",
+    "es": "Buenos días mis alumnos, ¿dónde está su libro Ali?",
+    "fa": "صبح بخیر شاگردان من کتاب شما علی کجاست؟"
+  },
+  "Gramer örnekleri ve ders kitabı cümleleri için tane tane, sakin ve sıfır halüsinasyonlu öğretmen tonu.": {
+    "en": "Granular, calm, and zero-hallucinatory teacher tone for grammar examples and textbook sentences.",
+    "ar": "نغمة المعلم محببة وهادئة وخالية من الهلوسة لأمثلة القواعد وجمل الكتب المدرسية.",
+    "es": "Tono de profesor granular, tranquilo y sin alucinaciones para ejemplos de gramática y oraciones de libros de texto.",
+    "fa": "لحن گرانول، آرام و توهم‌آمیز معلم برای مثال‌های دستور زبان و جملات کتاب درسی."
+  },
+  "Bu yeni kitabı okudun mu Ahmet?": {
+    "en": "Have you read this new book, Ahmet?",
+    "ar": "هل قرأت هذا الكتاب الجديد يا أحمد؟",
+    "es": "¿Has leído este nuevo libro, Ahmet?",
+    "fa": "آیا این کتاب جدید را خوانده ای احمد؟"
+  },
+  "📖 Uzun Cümle (Dengeli Soluk)": {
+    "en": "📖 Long Sentence (Balanced Breath)",
+    "ar": "📖 جملة طويلة (نفس متوازن)",
+    "es": "📖 Oración larga (respiración equilibrada)",
+    "fa": "📖 جمله طولانی (نفس متعادل)"
+  },
+  "Vakit kılıç gibidir, sen onu kesmezsen o seni keser.": {
+    "en": "Time is like a sword, if you don't cut it, it will cut you.",
+    "ar": "الوقت كالسيف، إن لم تقطعه قطعك.",
+    "es": "El tiempo es como una espada, si no la cortas, te cortará a ti.",
+    "fa": "زمان مانند شمشیر است، اگر آن را نبرید، شما را خواهد برید."
+  },
+  "cümle": {
+    "en": "sentence",
+    "ar": "جملة",
+    "es": "oración",
+    "fa": "جمله"
+  },
+  "%5 — ⏳ Ses motoru belleğe yükleniyor...": {
+    "en": "5% — ⏳ Loading the sound engine into memory...",
+    "ar": "5% — ⏳ جارٍ تحميل محرك الصوت إلى الذاكرة...",
+    "es": "5% — ⏳ Cargando motor de sonido en la memoria...",
+    "fa": "5% — ⏳ بارگیری موتور صدا در حافظه..."
+  },
+  "REF_ERKEK_COCUK_1": {
+    "en": "REF_ERKEK_COCUK_1",
+    "ar": "REF_ERKEK_COCUK_1",
+    "es": "REF_ERKEK_COCUK_1",
+    "fa": "REF_ERKEK_COCUK_1"
+  },
+  "mola_satir_araligi": {
+    "en": "break_line_range",
+    "ar": "Break_line_range",
+    "es": "break_line_range",
+    "fa": "گستره_خط_شکست"
+  },
+  ". satır)": {
+    "en": ". line)",
+    "ar": ". خط)",
+    "es": ". línea)",
+    "fa": ". خط)"
+  },
+  "kelime_turu": {
+    "en": "word_tour",
+    "ar": "word_tour",
+    "es": "recorrido_palabra",
+    "fa": "word_tour"
+  },
+  "Bozuk/cızırtılı tespit edilen tek bir satırın veya grubun Checkpoint kaydını siler.": {
+    "en": "Deletes the Checkpoint record of a single row or group that is detected as broken/crazy.",
+    "ar": "يحذف سجل نقطة التفتيش لصف واحد أو مجموعة تم اكتشافها على أنها معطلة/مجنونة.",
+    "es": "Elimina el registro de punto de control de una sola fila o grupo que se detecta como roto/loco.",
+    "fa": "رکورد ایست بازرسی یک ردیف یا گروهی که شکسته/دیوانه تشخیص داده می شود را حذف می کند."
+  },
+  "❓ Evet/Hayır Sorusu (Yükselen Ton)": {
+    "en": "❓ Yes/No Question (Rising Tone)",
+    "ar": "❓ سؤال نعم/لا (النغمة الصاعدة)",
+    "es": "❓ Pregunta Sí/No (tono ascendente)",
+    "fa": "❓ بله/خیر سوال (آهنگ افزایشی)"
+  },
+  "ses_kadin": {
+    "en": "ses_kadin",
+    "ar": "ses_kadin",
+    "es": "ses_kadin",
+    "fa": "ses_kadin"
+  },
+  "hiz": {
+    "en": "speed",
+    "ar": "سرعة",
+    "es": "velocidad",
+    "fa": "سرعت"
+  },
+  "❌ Toplu işlem genel hatası:": {
+    "en": "❌ Batch processing general error:",
+    "ar": "❌ خطأ عام في المعالجة المجمعة:",
+    "es": "❌ Error general de procesamiento por lotes:",
+    "fa": "❌ خطای کلی پردازش دسته ای:"
+  },
+  "/kadin": {
+    "en": "/Woman",
+    "ar": "/امرأة",
+    "es": "/Mujer",
+    "fa": "/ زن"
+  },
+  "dosya_adi": {
+    "en": "file name",
+    "ar": "اسم الملف",
+    "es": "Nombre del archivo",
+    "fa": "نام فایل"
+  },
+  "toplam": {
+    "en": "total",
+    "ar": "المجموع",
+    "es": "total",
+    "fa": "کل"
+  },
+  "Toplu işlem hatası:": {
+    "en": "Batch error:",
+    "ar": "خطأ دفعة:",
+    "es": "Error de lote:",
+    "fa": "خطای دسته ای:"
+  },
+  "erkek_ses": {
+    "en": "male_voice",
+    "ar": "Male_voice",
+    "es": "voz_masculina",
+    "fa": "صدای مرد"
+  },
+  "4. Diyalog: Aile Bireyleri ve Meslekler": {
+    "en": "Dialogue 4: Family Members and Professions",
+    "ar": "الحوار 4: أفراد الأسرة والمهن",
+    "es": "Diálogo 4: Familiares y Profesiones",
+    "fa": "گفتگوی 4: اعضای خانواده و حرفه ها"
+  },
+  "Aktif termal veya periyodik soğutma molasını anında sonlandırıp üretime devam eder.": {
+    "en": "It immediately ends the active thermal or periodic cooling break and continues production.",
+    "ar": "وينهي على الفور انقطاع التبريد الحراري أو الدوري النشط ويستمر في الإنتاج.",
+    "es": "Finaliza inmediatamente la pausa térmica activa o de enfriamiento periódico y continúa la producción.",
+    "fa": "فوراً به استراحت فعال حرارتی یا دوره ای خنک کننده پایان می دهد و به تولید ادامه می دهد."
+  },
+  "❗ Ünlem / Vurgulu Tonlama": {
+    "en": "❗ Exclamation / Accented Intonation",
+    "ar": "❗ التعجب / التجويد المحرك",
+    "es": "❗ Exclamación / Entonación acentuada",
+    "fa": "❗ تعجب / لحن لهجه"
+  },
+  "Evet/Hayır sorusu (هَلْ), soru edatı (أَيْنَ/كَيْفَ), ünlem (!) ve cümle uzunluğuna göre en kararlı doğal MSA tonlamasını uygular.": {
+    "en": "Applies the most stable natural MSA intonation based on Yes/No question (هَلْ), interrogative particle (أَيْنَ/كَيْفَ), interjection (!) and sentence length.",
+    "ar": "يطبق نغمة MSA الطبيعية الأكثر استقرارًا استنادًا إلى سؤال نعم/لا (هَلْ)، وأداة الاستفهام (أَيْنَ/كَيْفَ)، والمداخلة (!) وطول الجملة.",
+    "es": "Aplica la entonación natural MSA más estable basada en preguntas Sí/No (هَلْ), partícula interrogativa (أَيْنَ/كَيْفَ), interjección (!) y longitud de la oración.",
+    "fa": "پایدارترین لحن طبیعی MSA را بر اساس سوال بله/خیر (هَلْ)، ذره پرسشی (أَیْنَ/کَیْفَ)، استقاد (!) و طول جمله اعمال می‌کند."
+  },
+  "1. Diyalog: Tanışma ve Selamlaşma": {
+    "en": "Dialogue 1: Meet and Greet",
+    "ar": "الحوار 1: لقاء وتحية",
+    "es": "Diálogo 1: Conocer y saludar",
+    "fa": "دیالوگ 1: ملاقات و احوالپرسی"
+  },
+  "⏭️ Atlandı (Mevcut)": {
+    "en": "⏭️ Skipped (Available)",
+    "ar": "⏭️ تم تخطيه (متاح)",
+    "es": "⏭️ Omitido (Disponible)",
+    "fa": "⏭️ رد شد (موجود)"
+  },
+  "Başlangıç olarak bilmelisin ki Arapların resmi bir dili vardır, o da Fasih Arapçadır ve resmi belgelerde kullanılır.": {
+    "en": "To begin with, you should know that Arabs have an official language, Fasih Arabic, and it is used in official documents.",
+    "ar": "في البداية عليك أن تعلم أن العرب لديهم لغة رسمية وهي اللغة العربية الفصيحة، وتستخدم في الوثائق الرسمية.",
+    "es": "Para empezar, debes saber que los árabes tienen un idioma oficial, el árabe fasih, y se utiliza en documentos oficiales.",
+    "fa": "برای شروع باید بدانید که اعراب یک زبان رسمی به نام فصیح عربی دارند و در اسناد رسمی از آن استفاده می شود."
+  },
+  "İyi akşamlar, buyurun bu sözlük öğrenciler için kapsamlı ve çok faydalıdır.": {
+    "en": "Good evening, here you go, this dictionary is comprehensive and very useful for students.",
+    "ar": "مساء الخير، تفضل، هذا القاموس شامل ومفيد جدًا للطلاب.",
+    "es": "Buenas noches, aquí tienes, este diccionario es completo y muy útil para los estudiantes.",
+    "fa": "عصر بخیر، این فرهنگ لغت جامع و برای دانش آموزان بسیار مفید است."
+  },
+  "İyiyim elhamdülillah, tanıştığımıza memnun oldum Leyla!": {
+    "en": "I'm fine alhamdulillah, nice to meet you Leyla!",
+    "ar": "أنا بخير الحمد لله، تشرفت بلقائك ليلى!",
+    "es": "Estoy bien alhamdulillah, ¡encantado de conocerte Leyla!",
+    "fa": "من خوبم الحمدلله از آشنایی با شما خوشحالم لیلا!"
+  },
+  "cumle": {
+    "en": "sentence",
+    "ar": "جملة",
+    "es": "oración",
+    "fa": "جمله"
+  },
+  "Öğrenciler sabah erkenden büyük kütüphaneye gittiler.": {
+    "en": "Students went to the big library early in the morning.",
+    "ar": "ذهب الطلاب إلى المكتبة الكبيرة في الصباح الباكر.",
+    "es": "Los estudiantes fueron a la gran biblioteca temprano en la mañana.",
+    "fa": "دانش آموزان صبح زود به کتابخانه بزرگ رفتند."
+  },
+  "REF_ERKEK_1": {
+    "en": "REF_ERKEK_1",
+    "ar": "REF_ERKEK_1",
+    "es": "REF_ERKEK_1",
+    "fa": "REF_ERKEK_1"
+  },
+  "ERKEK1": {
+    "en": "MALE1",
+    "ar": "ذكر1",
+    "es": "MASCULINO1",
+    "fa": "نر1"
+  },
+  "otomatik": {
+    "en": "automatic",
+    "ar": "تلقائي",
+    "es": "automático",
+    "fa": "خودکار"
+  },
+  "ERKEK2": {
+    "en": "MALE2",
+    "ar": "ذكر2",
+    "es": "MASCULINO2",
+    "fa": "MALE2"
+  },
+  "kadin_ses": {
+    "en": "kadin_ses",
+    "ar": "kadin_ses",
+    "es": "kadin_ses",
+    "fa": "kadin_ses"
+  },
+  "_varsayilan_sentetik_ref": {
+    "en": "_default_synthetic_ref",
+    "ar": "_default_synthetic_ref",
+    "es": "_default_synthetic_ref",
+    "fa": "_refault_synthetic_ref"
+  },
+  "Atasözleri, vecizeler ve hikmetli sözler için ağırbaşlı, sıcak tınılı ve tefekkür duraklı okuma.": {
+    "en": "Solemn, warm-toned and contemplative reading of proverbs, maxims and words of wisdom.",
+    "ar": "قراءة مهيبة ودافئة وتأملية للأمثال والحكم وكلمات الحكمة.",
+    "es": "Lectura solemne, cálida y contemplativa de refranes, máximas y palabras de sabiduría.",
+    "fa": "قرائت موقر، خونگرم و متفکرانه ضرب المثل ها، کلام ها و کلمات حکمت آمیز."
+  },
+  "Öğretmen": {
+    "en": "Teacher",
+    "ar": "مدرس",
+    "es": "Maestro",
+    "fa": "معلم"
+  },
+  "tek_kelime": {
+    "en": "one_word",
+    "ar": "كلمة واحدة",
+    "es": "una_palabra",
+    "fa": "یک_کلمه"
+  },
+  "erkek_dosya": {
+    "en": "male_file",
+    "ar": "Male_file",
+    "es": "archivo_masculino",
+    "fa": "فایل_مرد"
+  },
+  "paragraf": {
+    "en": "paragraph",
+    "ar": "فقرة",
+    "es": "párrafo",
+    "fa": "پاراگراف"
+  },
+  "İyi akşamlar, yeni bir Arapça sözlük istiyorum lütfen.": {
+    "en": "Good evening, I would like a new Arabic dictionary please.",
+    "ar": "مساء الخير، أريد قاموسًا عربيًا جديدًا من فضلك.",
+    "es": "Buenas noches, quisiera un nuevo diccionario de árabe, por favor.",
+    "fa": "عصر بخیر، لطفا یک فرهنگ لغت عربی جدید می خواهم."
+  },
+  "Annem işini çok seven çalışkan bir öğretmendir.": {
+    "en": "My mother is a hardworking teacher who loves her job very much.",
+    "ar": "والدتي معلمة مجتهدة وتحب وظيفتها كثيرًا.",
+    "es": "Mi madre es una profesora trabajadora que ama mucho su trabajo.",
+    "fa": "مادرم معلم سخت کوشی است که کارش را بسیار دوست دارد."
+  },
+  "— ❄️ GPU Dinlendirme Molası (": {
+    "en": "— ❄️ GPU Rest Break (",
+    "ar": "— ❄️ استراحة راحة GPU (",
+    "es": "— ❄️ Descanso de GPU (",
+    "fa": "— ❄️ استراحت GPU ("
+  },
+  "ses_erkek": {
+    "en": "voice_male",
+    "ar": "voice_male",
+    "es": "voz_masculina",
+    "fa": "voice_male"
+  },
+  "İlim faydalıdır, cehalet zararlıdır.": {
+    "en": "Knowledge is useful, ignorance is harmful.",
+    "ar": "العلم مفيد، والجهل ضار.",
+    "es": "El conocimiento es útil, la ignorancia es perjudicial.",
+    "fa": "علم مفید است، نادانی مضر است."
+  },
+  "Desteklenmeyen dosya uzantısı:": {
+    "en": "Unsupported file extension:",
+    "ar": "امتداد الملف غير مدعوم:",
+    "es": "Extensión de archivo no compatible:",
+    "fa": "پسوند فایل پشتیبانی نشده:"
+  },
+  "❌ Hata:": {
+    "en": "❌ Error:",
+    "ar": "❌ خطأ:",
+    "es": "❌Error:",
+    "fa": "❌ خطا:"
+  },
+  "uzun_metin": {
+    "en": "long_text",
+    "ar": "long_text",
+    "es": "texto_largo",
+    "fa": "طولانی_متن"
+  },
+  "Eski '.xls' formatı yerine lütfen dosyayı modern Excel '.xlsx' veya '.csv' olarak kaydedip yükleyin.": {
+    "en": "Please save and load the file as modern Excel '.xlsx' or '.csv' instead of the legacy '.xls' format.",
+    "ar": "يرجى حفظ الملف وتحميله بتنسيق Excel الحديث '.xlsx' أو '.csv' بدلاً من التنسيق القديم '.xls'.",
+    "es": "Guarde y cargue el archivo como Excel moderno '.xlsx' o '.csv' en lugar del formato heredado '.xls'.",
+    "fa": "لطفاً فایل را به‌جای قالب قدیمی «.xls» به‌عنوان «.xlsx» یا «.csv» مدرن ذخیره و بارگذاری کنید."
+  },
+  "tamamlandi": {
+    "en": "completed",
+    "ar": "مكتمل",
+    "es": "terminado",
+    "fa": "تکمیل شد"
+  },
+  "JSON dosyasında seslendirilecek nesne (sözlük) kaydı bulunamadı.": {
+    "en": "JSON file object (dictionary) record to be voiced could not be found.",
+    "ar": "تعذر العثور على سجل كائن الملف (القاموس) JSON المراد التعبير عنه.",
+    "es": "No se pudo encontrar el registro del objeto de archivo JSON (diccionario) que se va a expresar.",
+    "fa": "رکورد فایل JSON (فرهنگ لغت) برای صداگذاری یافت نشد."
+  },
+  "Müşteri Fatma": {
+    "en": "Customer Fatma",
+    "ar": "العميلة فاطمة",
+    "es": "Cliente Fátima",
+    "fa": "مشتری فاطمه"
+  },
+  "dinamik_tonlama": {
+    "en": "dynamic_toning",
+    "ar": "Dynamic_toning",
+    "es": "tonificación_dinámica",
+    "fa": "پویا_تونینگ"
+  },
+  "\"otomatik,IKISI,E1,E2,K1,K2,EC1,EC2,KC1,KC2,DIREKT\"": {
+    "en": "\"auto,BOTH,E1,E2,K1,K2,EC1,EC2,KC1,KC2,DIRECT\"",
+    "ar": "\"تلقائي، كلاهما، E1، E2، K1، K2، EC1، EC2، KC1، KC2، مباشر\"",
+    "es": "\"automático, AMBOS, E1, E2, K1, K2, EC1, EC2, KC1, KC2, DIRECTO\"",
+    "fa": "\"auto,BOTH,E1,E2,K1,K2,EC1,EC2,KC1,KC2,DIRECT\""
+  },
+  "varsayilan_format": {
+    "en": "default_format",
+    "ar": "default_format",
+    "es": "formato_predeterminado",
+    "fa": "default_format"
+  },
+  "tek_kelime_mi": {
+    "en": "single_word_mi",
+    "ar": "Single_word_mi",
+    "es": "sola_palabra_mi",
+    "fa": "single_word_mi"
+  },
+  "Çok teşekkür ederim, bu sözlüğü ve gramer kitabını da satın alacağım.": {
+    "en": "Thank you very much, I will buy this dictionary and grammar book as well.",
+    "ar": "شكرًا جزيلاً لك، سأشتري هذا القاموس وكتاب القواعد أيضًا.",
+    "es": "Muchas gracias, compraré este diccionario y libro de gramática también.",
+    "fa": "خیلی ممنون، این کتاب لغت نامه و دستور زبان را هم خواهم خرید."
+  },
+  "Senin gibi başarılı bir öğretmen olmak istiyorum sevgili annem.": {
+    "en": "I want to be a successful teacher like you, my dear mother.",
+    "ar": "أريد أن أكون معلمة ناجحة مثلك يا أمي العزيزة.",
+    "es": "Quiero ser una maestra exitosa como tú, mi querida madre.",
+    "fa": "من می خواهم مثل شما معلم موفقی باشم مادر عزیزم."
+  },
+  "Güvenlik ihlali: Hedef yol çıktı klasörü dışına çıkamaz (": {
+    "en": "Security violation: Target path cannot go outside output folder (",
+    "ar": "انتهاك الأمان: لا يمكن أن يخرج المسار الهدف خارج مجلد الإخراج (",
+    "es": "Violación de seguridad: la ruta de destino no puede salir de la carpeta de salida (",
+    "fa": "نقض امنیت: مسیر هدف نمی تواند به خارج از پوشه خروجی برود ("
+  },
+  "/erkek": {
+    "en": "/Male",
+    "ar": "/ذكر",
+    "es": "/Masculino",
+    "fa": "/مرد"
+  },
+  "ses_dosyasi": {
+    "en": "ses_filesi",
+    "ar": "ses_filesi",
+    "es": "ses_filesi",
+    "fa": "ses_filesi"
+  },
+  "aşçı": {
+    "en": "chef",
+    "ar": "الشيف",
+    "es": "cocinero",
+    "fa": "سرآشپز"
+  },
+  "profil_detay": {
+    "en": "profile_detail",
+    "ar": "Profile_detail",
+    "es": "detalle_perfil",
+    "fa": "مشخصات_جزئیات"
+  },
+  "satıcı": {
+    "en": "sales person",
+    "ar": "مندوب مبيعات",
+    "es": "vendedor",
+    "fa": "فروشنده"
+  },
+  "🔄 Bozuk model önbelleği algılandı (": {
+    "en": "🔄 Corrupt model cache detected (",
+    "ar": "🔄 تم اكتشاف ذاكرة تخزين مؤقت لنموذج تالف (",
+    "es": "🔄 Se detectó caché de modelo corrupto (",
+    "fa": "🔄 حافظه پنهان مدل خراب شناسایی شد ("
+  },
+  "aktif_esik_katsayi": {
+    "en": "active_threshold_coefficient",
+    "ar": "active_threshold_coefficiency",
+    "es": "coeficiente_umbral_activo",
+    "fa": "ضریب_آستانه_فعال"
+  },
+  "profesör": {
+    "en": "professor",
+    "ar": "أستاذ",
+    "es": "profesor",
+    "fa": "استاد"
+  },
+  "Cızırtı/gürültü reddi (3 denemede temiz konuşma üretilemedi)": {
+    "en": "Crackle/noise rejection (could not produce clear speech after 3 attempts)",
+    "ar": "رفض الطقطقة/الضوضاء (لا يمكن إنتاج كلام واضح بعد 3 محاولات)",
+    "es": "Rechazo de crujidos/ruidos (no pude producir un habla clara después de 3 intentos)",
+    "fa": "رد صدای ترق/صدا (بعد از 3 بار تلاش نمی تواند گفتار واضحی تولید کند)"
+  },
+  "toplam_gb": {
+    "en": "total_gb",
+    "ar": "Total_gb",
+    "es": "total_gb",
+    "fa": "total_gb"
+  },
+  "' bulunamadı, yerleşik yedek ses kullanılıyor: '": {
+    "en": "' not found, using built-in backup audio: '",
+    "ar": "'لم يتم العثور عليه، باستخدام الصوت الاحتياطي المدمج:'",
+    "es": "' no encontrado, usando audio de respaldo incorporado: '",
+    "fa": "\" یافت نشد، با استفاده از صدای پشتیبان داخلی: \""
+  },
+  "Anti-aliasing filtreli yüksek kaliteli yeniden örnekleme (soxr / resample_poly).": {
+    "en": "High quality resampling (soxr / resample_poly) with anti-aliasing filter.",
+    "ar": "إعادة أخذ العينات بجودة عالية (soxr / resample_poly) مع مرشح مضاد للتعرجات.",
+    "es": "Remuestreo de alta calidad (soxr/resample_poly) con filtro anti-aliasing.",
+    "fa": "نمونه برداری مجدد با کیفیت بالا (soxr / resample_poly) با فیلتر ضد آلیاسینگ."
+  },
+  "görevli": {
+    "en": "officer",
+    "ar": "ضابط",
+    "es": "oficial",
+    "fa": "افسر"
+  },
+  "Hızlı Direkt TTS için 'edge-tts' paketi kurulu değil. Lütfen 'Modeller & Kurulum' ekranından 'Edge-TTS' modülünü kurun.": {
+    "en": "Package 'edge-tts' for Fast Direct TTS is not installed. Please install module 'Edge-TTS' from the 'Models & Installation' screen.",
+    "ar": "لم يتم تثبيت الحزمة 'edge-tts' لـ Fast Direct TTS. الرجاء تثبيت الوحدة \"Edge-TTS\" من شاشة \"النماذج والتثبيت\".",
+    "es": "El paquete 'edge-tts' para Fast Direct TTS no está instalado. Instale el módulo 'Edge-TTS' desde la pantalla 'Modelos e instalación'.",
+    "fa": "بسته 'edge-tts' برای Fast Direct TTS نصب نشده است. لطفا ماژول \"Edge-TTS\" را از صفحه \"مدل ها و نصب\" نصب کنید."
+  },
+  "✅ Coqui XTTS v2 Hazır!": {
+    "en": "✅ Coqui XTTS v2 Ready!",
+    "ar": "✅ كوكي XTTS v2 جاهز!",
+    "es": "✅Coqui XTTS v2 ¡Listo!",
+    "fa": "✅ Coqui XTTS v2 آماده است!"
+  },
+  "15 kelimeye kadar tek nefeste okur, uzun cümleleri bağlaç sınırlarından kesintisiz nefes gruplarına böler.": {
+    "en": "Reads up to 15 words in one breath, divides long sentences into uninterrupted breath groups at the boundaries of conjunctions.",
+    "ar": "يقرأ ما يصل إلى 15 كلمة في نفس واحد، ويقسم الجمل الطويلة إلى مجموعات تنفس متواصلة عند حدود أدوات العطف.",
+    "es": "Lee hasta 15 palabras de una vez, divide oraciones largas en grupos de respiraciones ininterrumpidas en los límites de las conjunciones.",
+    "fa": "حداکثر 15 کلمه را در یک نفس می خواند، جملات طولانی را به گروه های تنفسی بدون وقفه در مرزهای حروف ربط تقسیم می کند."
+  },
+  "Referans ses okunamadı ve FFmpeg kurulu değil:": {
+    "en": "Reference audio could not be read and FFmpeg is not installed:",
+    "ar": "تعذرت قراءة الصوت المرجعي ولم يتم تثبيت FFmpeg:",
+    "es": "No se pudo leer el audio de referencia y FFmpeg no está instalado:",
+    "fa": "صدای مرجع خوانده نشد و FFmpeg نصب نشد:"
+  },
+  "⚖️ Kademe 2: Dengeli Stüdyo Performansı (7 GB – 10 GB VRAM)": {
+    "en": "⚖️ Tier 2: Balanced Studio Performance (7 GB – 10 GB VRAM)",
+    "ar": "⚖️ المستوى 2: أداء الاستوديو المتوازن (7 جيجابايت – 10 جيجابايت VRAM)",
+    "es": "⚖️ Nivel 2: Rendimiento de estudio equilibrado (7 GB – 10 GB VRAM)",
+    "fa": "⚖️ سطح 2: عملکرد متعادل استودیو (7 گیگابایت تا 10 گیگابایت VRAM)"
+  },
+  "🎛️  MUALLİMUN STÜDYO SES MOTORU BAŞLATILIYOR (": {
+    "en": "🎛️ MUALLİMUN STUDIO SOUND ENGINE IS STARTING (",
+    "ar": "🎛️ بدأ تشغيل محرك الصوت في استوديو MUALLIMUN (",
+    "es": "🎛️ EL MOTOR DE SONIDO MUALLİMUN STUDIO ESTÁ ARRANCANDO (",
+    "fa": "🎛️موتور صدای MUALLİMUN STUDIO در حال راه اندازی است ("
+  },
+  "Spark-TTS modeli yüklenemedi:": {
+    "en": "Failed to load model Spark-TTS:",
+    "ar": "فشل تحميل النموذج Spark-TTS:",
+    "es": "No se pudo cargar el modelo Spark-TTS:",
+    "fa": "مدل Spark-TTS بارگیری نشد:"
+  },
+  "GB (Boş:": {
+    "en": "GB (Empty:",
+    "ar": "جيجابايت (فارغ:",
+    "es": "GB (vacío:",
+    "fa": "گیگابایت (خالی:"
+  },
+  "Okuma hatası:": {
+    "en": "Reading error:",
+    "ar": "خطأ في القراءة:",
+    "es": "Error de lectura:",
+    "fa": "خطای خواندن:"
+  },
+  "komşu": {
+    "en": "neighbour",
+    "ar": "جار",
+    "es": "vecino",
+    "fa": "همسایه"
+  },
+  "Dosya eksik veya çok küçük": {
+    "en": "The file is missing or too small",
+    "ar": "الملف مفقود أو صغير جدًا",
+    "es": "El archivo falta o es demasiado pequeño.",
+    "fa": "فایل موجود نیست یا خیلی کوچک است"
+  },
+  "müdür": {
+    "en": "manager",
+    "ar": "مدير",
+    "es": "gerente",
+    "fa": "مدیر"
+  },
+  "Diskteki mevcut bir ses dosyasının cızırtılı veya bozuk olup olmadığını denetler.": {
+    "en": "Checks if an existing audio file on the disk is crackling or distorted.",
+    "ar": "يتحقق مما إذا كان الملف الصوتي الموجود على القرص متشققًا أو مشوهًا.",
+    "es": "Comprueba si un archivo de audio existente en el disco cruje o está distorsionado.",
+    "fa": "بررسی می‌کند که آیا فایل صوتی موجود روی دیسک در حال ترک خوردن یا تحریف است."
+  },
+  "Seçilen referans ses dosyası bulunamadı: '": {
+    "en": "The selected reference audio file was not found: '",
+    "ar": "لم يتم العثور على الملف الصوتي المرجعي المحدد: '",
+    "es": "No se encontró el archivo de audio de referencia seleccionado: '",
+    "fa": "فایل صوتی مرجع انتخابی یافت نشد:"
+  },
+  "küçük": {
+    "en": "Small",
+    "ar": "صغير",
+    "es": "Pequeño",
+    "fa": "کوچک"
+  },
+  "🛡️ 3. deneme: Saf Akustik Kimlik Klonlama modunda yeniden üretiliyor...": {
+    "en": "🛡️ 3rd attempt: Pure Acoustic Identity is reproduced in Clone mode...",
+    "ar": "🛡️ المحاولة الثالثة: يتم إعادة إنتاج الهوية الصوتية الخالصة في وضع الاستنساخ...",
+    "es": "🛡️ 3er intento: Se reproduce Pura Identidad Acústica en modo Clon...",
+    "fa": "🛡️ سومین تلاش: Pure Acoustic Identity در حالت Clone بازتولید می شود..."
+  },
+  "kuaför": {
+    "en": "Hairdresser",
+    "ar": "مصفف شعر",
+    "es": "Peluquero",
+    "fa": "آرایشگاه"
+  },
+  "sn) ile referans metin (": {
+    "en": "sec) with reference text (",
+    "ar": "ثانية) مع النص المرجعي (",
+    "es": "seg) con texto de referencia (",
+    "fa": "sec) با متن مرجع ("
+  },
+  "⚡ Kademe 3: Hafif ve Hızlı Laptop Modu (4 GB – 6 GB VRAM)": {
+    "en": "⚡ Tier 3: Light and Fast Laptop Mode (4 GB – 6 GB VRAM)",
+    "ar": "⚡ المستوى 3: وضع الكمبيوتر المحمول الخفيف والسريع (4 جيجابايت – 6 جيجابايت VRAM)",
+    "es": "⚡ Nivel 3: Modo portátil ligero y rápido (4 GB – 6 GB VRAM)",
+    "fa": "⚡ ردیف 3: حالت لپ تاپ سبک و سریع (4 گیگابایت - 6 گیگابایت VRAM)"
+  },
+  "Hızlı Direkt TTS ses verisi üretemedi.": {
+    "en": "Fast Direct TTS could not produce voice data.",
+    "ar": "تعذر على Fast Direct TTS إنتاج بيانات صوتية.",
+    "es": "Fast Direct TTS no pudo producir datos de voz.",
+    "fa": "Fast Direct TTS نمی تواند داده صوتی تولید کند."
+  },
+  "Coqui XTTS v2 yüklenemedi:": {
+    "en": "Failed to load Coqui XTTS v2:",
+    "ar": "فشل تحميل Coqui XTTS v2:",
+    "es": "No se pudo cargar Coqui XTTS v2:",
+    "fa": "Coqui XTTS v2 بارگیری نشد:"
+  },
+  "şoför": {
+    "en": "chauffeur",
+    "ar": "سائق",
+    "es": "chofer",
+    "fa": "راننده"
+  },
+  "dayı": {
+    "en": "uncle",
+    "ar": "عم",
+    "es": "tío",
+    "fa": "عمو"
+  },
+  "Özel eklenen referans seslerin cinsiyet ve rol kategorisini Direkt TTS eşleştirmesi için kaydeder.": {
+    "en": "Saves the gender and role category of custom added reference voices for Direct TTS matching.",
+    "ar": "يحفظ فئة الجنس والدور للأصوات المرجعية المخصصة المضافة لمطابقة TTS المباشرة.",
+    "es": "Guarda la categoría de género y rol de las voces de referencia agregadas personalizadas para la coincidencia directa de TTS.",
+    "fa": "دسته بندی جنسیت و نقش صداهای مرجع اضافه شده سفارشی را برای تطبیق مستقیم TTS ذخیره می کند."
+  },
+  "eczacı": {
+    "en": "pharmacist",
+    "ar": "صيدلي",
+    "es": "farmacéutico",
+    "fa": "داروساز"
+  },
+  "'. Lütfen '2. Referans Sesler' sekmesinden ses dosyasını kontrol edin.": {
+    "en": "'. Please '2. Check the sound file in the 'Reference Sounds' tab.",
+    "ar": "'. من فضلك '2. تحقق من ملف الصوت في علامة التبويب \"الأصوات المرجعية\".",
+    "es": "'. Por favor '2. Verifique el archivo de sonido en la pestaña 'Sonidos de referencia'.",
+    "fa": "'. لطفا '2. فایل صوتی را در تب 'Reference Sounds' بررسی کنید."
+  },
+  "⚠️ Stüdyo ses birleştirme hatası:": {
+    "en": "⚠️ Studio audio compositing error:",
+    "ar": "⚠️ خطأ في تركيب الصوت في الاستوديو:",
+    "es": "⚠️ Error de composición de audio de estudio:",
+    "fa": "⚠️ خطای ترکیب صدای استودیو:"
+  },
+  "FFmpeg ses dönüştürme hatası:": {
+    "en": "FFmpeg audio conversion error:",
+    "ar": "خطأ في تحويل الصوت FFmpeg:",
+    "es": "Error de conversión de audio FFmpeg:",
+    "fa": "خطای تبدیل صوتی FFmpeg:"
+  },
+  "] Uzun cümle/paragraf": {
+    "en": "] Long sentence/paragraph",
+    "ar": "] جملة / فقرة طويلة",
+    "es": "] Oración/párrafo largo",
+    "fa": "] جمله / پاراگراف طولانی"
+  },
+  "📥 Coqui XTTS v2 Stüdyo Modeli yükleniyor...": {
+    "en": "📥 Coqui XTTS v2 Studio Model is loading...",
+    "ar": "📥 جاري تحميل نموذج استوديو Coqui XTTS v2...",
+    "es": "📥 Coqui XTTS v2 Studio Model se está cargando...",
+    "fa": "📥 مدل استودیو Coqui XTTS v2 در حال بارگیری است..."
+  },
+  "kelime) uyumsuz; saf akustik klonlama kullanılıyor.": {
+    "en": "word) incompatible; pure acoustic cloning is used.",
+    "ar": "كلمة) غير متوافقة؛ يتم استخدام الاستنساخ الصوتي النقي.",
+    "es": "palabra) incompatible; Se utiliza clonación acústica pura.",
+    "fa": "کلمه) ناسازگار؛ شبیه سازی آکوستیک خالص استفاده می شود."
+  },
+  "çocuk": {
+    "en": "child",
+    "ar": "طفل",
+    "es": "niño",
+    "fa": "کودک"
+  },
+  "referans_sesler_ozel": {
+    "en": "reference_sesler_ozel",
+    "ar": "reference_sesler_ozel",
+    "es": "referencia_sesler_ozel",
+    "fa": "reference_sesler_ozel"
+  },
+  "kelime_token_carpani": {
+    "en": "word_token_carpani",
+    "ar": "word_token_carpani",
+    "es": "word_token_carpani",
+    "fa": "word_token_carpani"
+  },
+  "Akustik cızırtı / gürültü tespit edildi": {
+    "en": "Acoustic crackle/noise detected",
+    "ar": "تم اكتشاف طقطقة/ضوضاء صوتية",
+    "es": "Crujido/ruido acústico detectado",
+    "fa": "صدای تروق/صدای صوتی شناسایی شد"
+  },
+  "CPU Modu (CUDA Bulunamadı)": {
+    "en": "CPU Mode (CUDA Not Found)",
+    "ar": "وضع وحدة المعالجة المركزية (لم يتم العثور على CUDA)",
+    "es": "Modo CPU (CUDA no encontrado)",
+    "fa": "حالت CPU (CUDA یافت نشد)"
+  },
+  "sn -> 12 sn) kısaltıldığı için metin hizası koruması adına saf akustik klonlama kullanılıyor.": {
+    "en": "sec -> 12 sec) is shortened, pure acoustic cloning is used for text alignment preservation.",
+    "ar": "ثانية -> 12 ثانية) يتم اختصارها، ويتم استخدام النسخ الصوتي النقي للحفاظ على محاذاة النص.",
+    "es": "sec -> 12 seg) se acorta, se utiliza clonación acústica pura para preservar la alineación del texto.",
+    "fa": "sec -> 12 sec) کوتاه شده است، شبیه سازی صوتی خالص برای حفظ تراز متن استفاده می شود."
+  },
+  "Verilen ses dosyasının yerleşik 8 hazır stüdyo sesinden biri olup olmadığını döndürür.": {
+    "en": "Returns whether the given sound file is one of the 8 built-in preset studio sounds.",
+    "ar": "إرجاع ما إذا كان ملف الصوت المحدد هو أحد أصوات الاستوديو الثمانية المضمنة المعدة مسبقًا.",
+    "es": "Devuelve si el archivo de sonido dado es uno de los 8 sonidos de estudio preestablecidos integrados.",
+    "fa": "نشان می دهد که آیا فایل صوتی داده شده یکی از 8 صدای از پیش تنظیم شده داخلی استودیویی است یا خیر."
+  },
+  "doğal nefes grubuna bölündü...": {
+    "en": "Divided into natural breathing group...",
+    "ar": "مقسمة إلى مجموعة التنفس الطبيعي...",
+    "es": "Divididos en grupo de respiración natural...",
+    "fa": "تقسیم به گروه تنفس طبیعی..."
+  },
+  "Spark-TTS modeli belleğe yüklenemedi.": {
+    "en": "Model Spark-TTS could not be loaded into memory.",
+    "ar": "تعذر تحميل الطراز Spark-TTS في الذاكرة.",
+    "es": "El modelo Spark-TTS no se pudo cargar en la memoria.",
+    "fa": "مدل Spark-TTS نمی تواند در حافظه بارگیری شود."
+  },
+  "oğlum": {
+    "en": "my son",
+    "ar": "ابني",
+    "es": "mi hijo",
+    "fa": "پسر من"
+  },
+  "ℹ️ Özel referans ses süresi (": {
+    "en": "ℹ️ Special reference sound duration (",
+    "ar": "ℹ️ مدة الصوت المرجعية الخاصة (",
+    "es": "ℹ️ Duración del sonido de referencia especial (",
+    "fa": "ℹ️ مدت زمان صدای مرجع ویژه ("
+  },
+  "çiftçi": {
+    "en": "farmer",
+    "ar": "مزارع",
+    "es": "agricultor",
+    "fa": "کشاورز"
+  },
+  "kardeş": {
+    "en": "brother",
+    "ar": "أخ",
+    "es": "hermano",
+    "fa": "برادر"
+  },
+  "belleğine yükleniyor...": {
+    "en": "loading into memory...",
+    "ar": "التحميل في الذاكرة...",
+    "es": "cargando en la memoria...",
+    "fa": "در حال بارگیری در حافظه ..."
+  },
+  "Türkçe büyük İ/I harflerini bozmadan küçük harfe çevirir.": {
+    "en": "It converts Turkish uppercase I/I letters to lowercase letters without distorting them.",
+    "ar": "يقوم بتحويل أحرف I/I التركية الكبيرة إلى أحرف صغيرة دون تشويهها.",
+    "es": "Convierte letras I/I mayúsculas turcas en letras minúsculas sin distorsionarlas.",
+    "fa": "حروف بزرگ I/I ترکی را بدون تحریف آنها به حروف کوچک تبدیل می کند."
+  },
+  "💻 Kademe 4: CPU (İşlemci) Modu (GPU Kullanmadan Üretim)": {
+    "en": "💻 Stage 4: CPU Mode (Production Without Using GPU)",
+    "ar": "💻 المرحلة 4: وضع وحدة المعالجة المركزية (الإنتاج بدون استخدام وحدة معالجة الرسومات)",
+    "es": "💻 Etapa 4: Modo CPU (Producción sin usar GPU)",
+    "fa": "💻 مرحله 4: حالت CPU (تولید بدون استفاده از GPU)"
+  },
+  "öğretmen": {
+    "en": "teacher",
+    "ar": "مدرس",
+    "es": "maestro",
+    "fa": "معلم"
+  },
+  "mühendis": {
+    "en": "engineer",
+    "ar": "مهندس",
+    "es": "ingeniero",
+    "fa": "مهندس"
+  },
+  "kız": {
+    "en": "girl",
+    "ar": "بنت",
+    "es": "chica",
+    "fa": "دختر"
+  },
+  "DSP sonrası ses kalite kontrolünden geçemedi (Cızırtı/Gürültü)": {
+    "en": "Failed to pass sound quality control after DSP (Crackling/Noise)",
+    "ar": "فشل في تمرير التحكم في جودة الصوت بعد DSP (طقطقة/ضوضاء)",
+    "es": "No se pudo pasar el control de calidad del sonido después de DSP (crujidos/ruido)",
+    "fa": "کنترل کیفیت صدا پس از DSP (ترق / نویز) انجام نشد"
+  },
+  "⚙️ Seçilen Donanım Kademesi:": {
+    "en": "⚙️ Selected Hardware Tier:",
+    "ar": "⚙️ طبقة الأجهزة المحددة:",
+    "es": "⚙️ Nivel de hardware seleccionado:",
+    "fa": "⚙️ ردیف سخت افزار منتخب:"
+  },
+  "🔄 1. denemede erken durma / gürültü algılandı; 2. deneme (kararlı örnekleme) çalıştırılıyor...": {
+    "en": "🔄 Early stop / noise detected on 1st try; Running the 2nd trial (stable sampling)...",
+    "ar": "🔄 التوقف المبكر / اكتشاف الضوضاء في المحاولة الأولى؛ تشغيل التجربة الثانية (عينة مستقرة)...",
+    "es": "🔄 Parada anticipada/ruido detectado en el primer intento; Ejecutando la segunda prueba (muestreo estable)...",
+    "fa": "🔄 توقف زودهنگام / نویز شناسایی شده در اولین تلاش؛ اجرای آزمایشی دوم (نمونه گیری پایدار)..."
+  },
+  "MP3 formatında dışa aktarım için sistemde 'FFmpeg' kurulu olmalıdır. Lütfen çıktı formatını 'WAV' seçin veya 'Modeller & Kurulum' ekranından FFmpeg kurun.": {
+    "en": "To export in MP3 format, 'FFmpeg' must be installed in the system. Please select the output format 'WAV' or install FFmpeg from the 'Models & Setup' screen.",
+    "ar": "للتصدير بتنسيق MP3، يجب تثبيت \"FFmpeg\" في النظام. الرجاء تحديد تنسيق الإخراج \"WAV\" أو تثبيت FFmpeg من شاشة \"النماذج والإعدادات\".",
+    "es": "Para exportar en formato MP3, se debe instalar 'FFmpeg' en el sistema. Seleccione el formato de salida 'WAV' o instale FFmpeg desde la pantalla 'Modelos y configuración'.",
+    "fa": "برای صادرات در قالب MP3، 'FFmpeg' باید در سیستم نصب شود. لطفاً فرمت خروجی \"WAV\" را انتخاب کنید یا FFmpeg را از صفحه \"Models & Setup\" نصب کنید."
+  },
+  "⚠️ GPU Hatası:": {
+    "en": "⚠️ GPU Error:",
+    "ar": "⚠️ خطأ في وحدة معالجة الرسومات:",
+    "es": "⚠️ Error de GPU:",
+    "fa": "⚠️ خطای GPU:"
+  },
+  "🚀 Kademe 1: Pro Stüdyo Tam Kapasite (10 GB / 12 GB+ VRAM)": {
+    "en": "🚀 Tier 1: Pro Studio Full Capacity (10 GB / 12 GB+ VRAM)",
+    "ar": "🚀 المستوى 1: Pro Studio بسعة كاملة (10 جيجابايت / 12 جيجابايت + VRAM)",
+    "es": "🚀 Nivel 1: Pro Studio de capacidad total (10 GB / 12 GB+ VRAM)",
+    "fa": "🚀 ردیف 1: Pro Studio با ظرفیت کامل (10 گیگابایت / 12 گیگابایت + VRAM)"
+  },
+  "ℹ️ Özel seste fabrika metni algılandı; saf ses klonlama moduna geçildi.": {
+    "en": "ℹ️ Factory text detected in custom sound; Switched to pure voice cloning mode.",
+    "ar": "ℹ️ تم اكتشاف نص المصنع بصوت مخصص؛ تم التبديل إلى وضع استنساخ الصوت النقي.",
+    "es": "ℹ️ Texto de fábrica detectado en sonido personalizado; Se cambió al modo de clonación de voz pura.",
+    "fa": "ℹ️ متن کارخانه در صدای سفارشی شناسایی شد. به حالت شبیه سازی صدای خالص تغییر کرد."
+  },
+  "kızım": {
+    "en": "my daughter",
+    "ar": "ابنتي",
+    "es": "mi hija",
+    "fa": "دخترم"
+  },
+  "14 kelimeye kadar tek nefeste okur; daha uzun cümleleri doğal nefes gruplarıyla sıfır kesilmeyle üretir.": {
+    "en": "Reads up to 14 words in one breath; produces longer phrases with natural breath groups with zero interruption.",
+    "ar": "يقرأ ما يصل إلى 14 كلمة في نفس واحد؛ ينتج عبارات أطول مع مجموعات التنفس الطبيعية دون أي انقطاع.",
+    "es": "Lee hasta 14 palabras de una vez; produce frases más largas con grupos de respiración naturales sin interrupción.",
+    "fa": "حداکثر 14 کلمه را در یک نفس می خواند. عبارات طولانی تر را با گروه های تنفس طبیعی با وقفه صفر تولید می کند."
+  },
+  "Sağlam": {
+    "en": "Durable",
+    "ar": "متين",
+    "es": "Durable",
+    "fa": "بادوام"
+  },
+  "), otomatik temizlenip onarılıyor...": {
+    "en": "), is automatically cleaned and repaired...",
+    "ar": ")، يتم تنظيفها وإصلاحها تلقائيًا...",
+    "es": "), se limpia y repara automáticamente...",
+    "fa": "، به طور خودکار تمیز و تعمیر می شود ..."
+  },
+  "kütüphaneci": {
+    "en": "librarian",
+    "ar": "أمين المكتبة",
+    "es": "bibliotecario",
+    "fa": "کتابدار"
+  },
+  "Cızırtı/gürültü reddedildi veya yeterli ses üretilemedi.": {
+    "en": "Hiss/noise was rejected or sufficient sound could not be produced.",
+    "ar": "تم رفض الهسهسة/الضوضاء أو تعذر إنتاج صوت كافٍ.",
+    "es": "El silbido/ruido fue rechazado o no se pudo producir suficiente sonido.",
+    "fa": "هیس/صدا رد شد یا صدای کافی تولید نشد."
+  },
+  "rehber": {
+    "en": "directory",
+    "ar": "دليل",
+    "es": "directorio",
+    "fa": "دایرکتوری"
+  },
+  "emlakçı": {
+    "en": "estate agent",
+    "ar": "وكيل عقاري",
+    "es": "agente inmobiliario",
+    "fa": "نماینده املاک"
+  },
+  "Coqui XTTS v2 modeli yüklenemedi.": {
+    "en": "Failed to load model Coqui XTTS v2.",
+    "ar": "فشل تحميل الموديل Coqui XTTS v2.",
+    "es": "No se pudo cargar el modelo Coqui XTTS v2.",
+    "fa": "مدل Coqui XTTS v2 بارگیری نشد."
+  },
+  "hanım": {
+    "en": "woman",
+    "ar": "امرأة",
+    "es": "mujer",
+    "fa": "زن"
+  },
+  "🎙️ Akustik ses dalgaları örülüyor...": {
+    "en": "🎙️ Acoustic sound waves are woven...",
+    "ar": "🎙️موجات صوتية منسوجة...",
+    "es": "🎙️Las ondas sonoras acústicas se tejen...",
+    "fa": "🎙️ امواج صوتی آکوستیک بافته می شوند..."
+  },
+  "Cızırtılı seslere sıfır puan verir; sağlam seslerde harmonik netlik ve dinamizmi puanlar.": {
+    "en": "Gives zero points to squeaky sounds; scores harmonic clarity and dynamism in solid sounds.",
+    "ar": "يعطي صفر نقطة للأصوات الحادة؛ يسجل الوضوح التوافقي والديناميكية في الأصوات الصلبة.",
+    "es": "Da cero puntos a los sonidos chirriantes; logra claridad armónica y dinamismo en sonidos sólidos.",
+    "fa": "به صداهای جیرجیر امتیاز صفر می دهد. وضوح هارمونیک و پویایی را در صداهای جامد به دست می آورد."
+  },
+  "Hızlı Direkt TTS çevrimiçi servisine ulaşılamadı. Lütfen internet bağlantınızı kontrol edin veya çevrimdışı çalışan '⭐ Spark-TTS' motorunu seçin.": {
+    "en": "Fast Direct TTS online service could not be reached. Please check your internet connection or select engine '⭐ Spark-TTS' which works offline.",
+    "ar": "لا يمكن الوصول إلى خدمة Fast Direct TTS عبر الإنترنت. يرجى التحقق من اتصالك بالإنترنت أو تحديد المحرك \"⭐ Spark-TTS\" الذي يعمل دون اتصال بالإنترنت.",
+    "es": "No se pudo comunicar con el servicio en línea Fast Direct TTS. Verifique su conexión a Internet o seleccione el motor '⭐ Spark-TTS' que funciona sin conexión.",
+    "fa": "دسترسی به سرویس آنلاین Fast Direct TTS امکان پذیر نیست. لطفاً اتصال اینترنت خود را بررسی کنید یا موتور '⭐ Spark-TTS' را انتخاب کنید که به صورت آفلاین کار می کند."
+  },
+  "⚡ 'Hızlı Direkt Neural TTS (Çevrimiçi 24kHz + Stüdyo DSP)' hazır! (VRAM: 0 MB)": {
+    "en": "⚡ 'Fast Direct Neural TTS (Online 24kHz + Studio DSP)' is ready! (VRAM: 0 MB)",
+    "ar": "⚡ \"تحويل النص إلى كلام العصبي المباشر السريع (عبر الإنترنت 24kHz + Studio DSP)\" جاهز! (VRAM: 0 ميجابايت)",
+    "es": "⚡ ¡'Fast Direct Neural TTS (Online 24kHz + Studio DSP)' está listo! (VRAM: 0 MB)",
+    "fa": "⚡ \"Fast Direct Neural TTS (Online 24kHz + Studio DSP)\" آماده است! (VRAM: 0 مگابایت)"
+  },
+  "kadın": {
+    "en": "Woman",
+    "ar": "امرأة",
+    "es": "Mujer",
+    "fa": "زن"
+  },
+  ". bölüm üretilemedi veya durduruldu.": {
+    "en": ". The episode could not be produced or was discontinued.",
+    "ar": ". تعذر إنتاج الحلقة أو تم إيقافها.",
+    "es": ". El episodio no se pudo producir o se suspendió.",
+    "fa": ". این قسمت تولید نشد یا متوقف شد."
+  },
+  "CUDA Hatası": {
+    "en": "CUDA Error",
+    "ar": "خطأ CUDA",
+    "es": "Error CUDA",
+    "fa": "خطای CUDA"
+  },
+  "Ekran kartı belleğini kullanmadan işlemci (CPU) üzerinde güvenli üretim yapar.": {
+    "en": "It performs safe production on the processor (CPU) without using the graphics card memory.",
+    "ar": "يقوم بإجراء إنتاج آمن على المعالج (CPU) دون استخدام ذاكرة بطاقة الرسومات.",
+    "es": "Realiza una producción segura en el procesador (CPU) sin utilizar la memoria de la tarjeta gráfica.",
+    "fa": "بدون استفاده از حافظه کارت گرافیک، تولید ایمن را روی پردازنده (CPU) انجام می دهد."
+  },
+  "her_uretimde_cache_temizle": {
+    "en": "clear_cache_every_production",
+    "ar": "Clear_cache_every_production",
+    "es": "clear_cache_every_production",
+    "fa": "clear_cache_every_production"
+  },
+  "müşteri": {
+    "en": "customer",
+    "ar": "عميل",
+    "es": "cliente",
+    "fa": "مشتری"
+  },
+  "bolme_esigi_kelime": {
+    "en": "bolme_esigi_kelime",
+    "ar": "bolme_esigi_kelime",
+    "es": "bolme_esigi_kelime",
+    "fa": "bolme_esigi_kelime"
+  },
+  "hemşire": {
+    "en": "nurse",
+    "ar": "ممرضة",
+    "es": "enfermero",
+    "fa": "پرستار"
+  },
+  "💻 CPU Modu aktif: İşlemci çekirdekleri optimize edildi.": {
+    "en": "💻 CPU Mode active: Processor cores optimized.",
+    "ar": "💻 وضع ​​وحدة المعالجة المركزية نشط: تم تحسين نوى المعالج.",
+    "es": "💻 Modo CPU activo: Núcleos de procesador optimizados.",
+    "fa": "💻 حالت CPU فعال: هسته های پردازنده بهینه شده اند."
+  },
+  "oğul": {
+    "en": "son",
+    "ar": "ابن",
+    "es": "hijo",
+    "fa": "پسر"
+  },
+  "varsayilan": {
+    "en": "default",
+    "ar": "تقصير",
+    "es": "por defecto",
+    "fa": "پیش فرض"
+  },
+  "Ses dosyası okunamadı:": {
+    "en": "Unable to read audio file:",
+    "ar": "غير قادر على قراءة الملف الصوتي:",
+    "es": "No se puede leer el archivo de audio:",
+    "fa": "قادر به خواندن فایل صوتی نیست:"
+  },
+  "Üretilen semantik tokenlarda aynı 1-4 tokenlık kalıbın arka arkaya 16+ kez tekrarlanıp tekrarlanmadığını denetler.": {
+    "en": "It checks whether the same pattern of 1-4 tokens is repeated 16+ times in a row in the generated semantic tokens.",
+    "ar": "يتحقق مما إذا كان نفس النمط المكون من 1-4 رموز مميزة يتكرر أكثر من 16 مرة على التوالي في الرموز الدلالية التي تم إنشاؤها.",
+    "es": "Comprueba si el mismo patrón de 1 a 4 tokens se repite más de 16 veces seguidas en los tokens semánticos generados.",
+    "fa": "بررسی می کند که آیا همان الگوی 1-4 توکن 16+ بار پشت سر هم در نشانه های معنایی تولید شده تکرار شده است یا خیر."
+  },
+  "REF_CACHE_DIR içinde kalan geçici (_play_, _decode_, _direkt_tts_, _tmp_) dosyaları temizler.": {
+    "en": "Clears temporary (_play_, _decode_, _direkt_tts_, _tmp_) files remaining in REF_CACHE_DIR.",
+    "ar": "مسح الملفات المؤقتة (_play_، _decode_، _direkt_tts_، _tmp_) المتبقية في REF_CACHE_DIR.",
+    "es": "Borra los archivos temporales (_play_, _decode_, _direkt_tts_, _tmp_) que quedan en REF_CACHE_DIR.",
+    "fa": "فایل های موقت (_play_، _decode_، _direkt_tts_، _tmp_) باقی مانده در REF_CACHE_DIR را پاک می کند."
+  },
+  "parca_maks_kelime": {
+    "en": "part_maks_word",
+    "ar": "Part_maks_word",
+    "es": "part_maks_word",
+    "fa": "part_maks_word"
+  },
+  "bos_gb": {
+    "en": "bos_gb",
+    "ar": "bos_gb",
+    "es": "bos_gb",
+    "fa": "bos_gb"
+  },
+  "⚠️ Stüdyo ses üretim hatası (": {
+    "en": "⚠️ Studio audio production error (",
+    "ar": "⚠️ خطأ في إنتاج الصوت في الاستوديو (",
+    "es": "⚠️ Error de producción de audio de estudio (",
+    "fa": "⚠️ خطای تولید صدای استودیو ("
+  },
+  "[Bölüm": {
+    "en": "[Section",
+    "ar": "[قسم",
+    "es": "[Sección",
+    "fa": "[بخش"
+  },
+  "dişçi": {
+    "en": "dentist",
+    "ar": "طبيب أسنان",
+    "es": "dentista",
+    "fa": "دندانپزشک"
+  },
+  "✅ 'IbrahimSalah/Arabic-TTS-Spark' Hazır! (EOS Kilitleri:": {
+    "en": "✅ 'IbrahimSalah/Arabic-TTS-Spark' Ready! (EOS Locks:",
+    "ar": "✅ \"إبراهيم صلاح/عربي-TTS-سبارك\" جاهز! (أقفال EOS:",
+    "es": "✅ 'IbrahimSalah/Arabic-TTS-Spark' ¡Listo! (Bloqueos EOS:",
+    "fa": "✅ 'ابراهیم صلاح/عربی-TTS-Spark' آماده است! (قفل های EOS:"
+  },
+  "⚠️ Coqui XTTS v2 yüklenemedi (": {
+    "en": "⚠️ Failed to load Coqui XTTS v2 (",
+    "ar": "⚠️ فشل تحميل Coqui XTTS v2 (",
+    "es": "⚠️ No se pudo cargar Coqui XTTS v2 (",
+    "fa": "⚠️ Coqui XTTS v2 بارگیری نشد ("
+  },
+  "balıkçı": {
+    "en": "fisherman",
+    "ar": "صياد",
+    "es": "pescador",
+    "fa": "ماهیگیر"
+  },
+  "⚠️ XTTS uyumluluk yaması uyarısı:": {
+    "en": "⚠️ XTTS compatibility patch alert:",
+    "ar": "⚠️ تنبيه تصحيح توافق XTTS:",
+    "es": "⚠️ Alerta de parche de compatibilidad XTTS:",
+    "fa": "⚠️ هشدار وصله سازگاری XTTS:"
+  },
+  "16 kelimeye kadar tek nefeste, daha uzun cümleleri ise bağlaç sınırlarından doğal nefes gruplarıyla üretir.": {
+    "en": "It produces up to 16 words in a single breath, and longer sentences with natural breath groups from conjunction boundaries.",
+    "ar": "وينتج ما يصل إلى 16 كلمة في نفس واحد، وجمل أطول مع مجموعات التنفس الطبيعي من حدود الاقتران.",
+    "es": "Produce hasta 16 palabras en una sola respiración y oraciones más largas con grupos de respiración naturales a partir de límites de conjunción.",
+    "fa": "تا 16 کلمه را در یک نفس تولید می کند و جملات طولانی تر را با گروه های نفس طبیعی از مرزهای ربط تولید می کند."
+  },
+  "oneri_metni": {
+    "en": "oneri_metni",
+    "ar": "oneri_metni",
+    "es": "oneri_metni",
+    "fa": "oneri_metni"
+  },
+  "ℹ️ Özel referans ses (": {
+    "en": "ℹ️ Special reference sound (",
+    "ar": "ℹ️ صوت مرجعي خاص (",
+    "es": "ℹ️ Sonido de referencia especial (",
+    "fa": "ℹ️ صدای مرجع ویژه ("
+  },
+  "Dil değişiminde bağlama ile kapsanmayan dinamik metinleri yeniler.": {
+    "en": "Refreshes dynamic texts not covered by binding when language changes.",
+    "ar": "يقوم بتحديث النصوص الديناميكية التي لا يغطيها الربط عندما تتغير اللغة.",
+    "es": "Actualiza los textos dinámicos no cubiertos por el enlace cuando cambia el idioma.",
+    "fa": "وقتی زبان تغییر می کند، متون پویا را که با صحافی پوشش داده نمی شوند، تازه می کند."
+  },
+  "⚠️ Mevcut dosya durumu yansıtma uyarısı:": {
+    "en": "⚠️ Current file state mirror warning:",
+    "ar": "⚠️ تحذير مرآة حالة الملف الحالية:",
+    "es": "⚠️ Advertencia de espejo del estado actual del archivo:",
+    "fa": "⚠️ هشدار آینه وضعیت فعلی فایل:"
+  },
+  "_aktif_uretim_kilidini_guncelle": {
+    "en": "_active_production_lock_update",
+    "ar": "_active_production_lock_update",
+    "es": "_actualización_bloqueo_producción_activa",
+    "fa": "_active_production_lock_update"
+  },
+  "hata": {
+    "en": "mistake",
+    "ar": "خطأ",
+    "es": "error",
+    "fa": "اشتباه"
+  },
+  "OTOMATIK_HAREKELE": {
+    "en": "AUTO_MOTION",
+    "ar": "AUTO_MOTION",
+    "es": "MOVIMIENTO_AUTO",
+    "fa": "AUTO_MOTION"
+  },
+  "kadin_ref": {
+    "en": "kadin_ref",
+    "ar": "kadin_ref",
+    "es": "kadin_ref",
+    "fa": "kadin_ref"
+  },
+  "StudyoBatchWorker.ilerleme_sinyali açıklamasını (\"%N — ...\" sonrası) yerelleştirir.": {
+    "en": "Localizes the StudyoBatchWorker.progress_signal description (\"%N — after ...\").",
+    "ar": "ترجمة وصف StudyoBatchWorker.progress_signal (\"%N - بعد ...\").",
+    "es": "Localiza la descripción de StudyoBatchWorker.progress_signal (\"%N — después de ...\").",
+    "fa": "شرح StudyoBatchWorker.progress_signal را بومی سازی می کند (\"%N — بعد از ...\")."
+  },
+  "SECILI": {
+    "en": "SELECTED",
+    "ar": "تم التحديد",
+    "es": "SELECCIONADO",
+    "fa": "انتخاب شد"
+  },
+  "tamam": {
+    "en": "Ok",
+    "ar": "نعم",
+    "es": "De acuerdo",
+    "fa": "باشه"
+  },
+  "bos_liste": {
+    "en": "bos_liste",
+    "ar": "bos_liste",
+    "es": "bos_liste",
+    "fa": "bos_liste"
+  },
+  "\"🎯 Seçili (Sırada)\" görünümü: kod STATUS_READY kalır, işaret ayrı rolde tutulur.": {
+    "en": "\"🎯 Selected (Next)\" view: code remains STATUS_READY, flag is kept in separate role.",
+    "ar": "العرض \"🎯 المحدد (التالي)\": يظل الكود STATUS_READY، ويتم الاحتفاظ بالعلامة في دور منفصل.",
+    "es": "Vista \"🎯 Seleccionado (Siguiente)\": el código permanece STATUS_READY, la bandera se mantiene en una función separada.",
+    "fa": "نمای \"🎯 انتخاب شده (بعدی)\": کد STATUS_READY باقی می ماند، پرچم در نقش جداگانه نگهداری می شود."
+  },
+  "Motorun serbest ilerleme metnini mümkünse yerelleştirir; eşlenemezse olduğu gibi döndürür.": {
+    "en": "Localizes the engine's free progression text if possible; If it doesn't match, it returns it as is.",
+    "ar": "توطين نص التقدم المجاني للمحرك إن أمكن؛ إذا لم يتطابق، فإنه يعيده كما هو.",
+    "es": "Localiza el texto de progresión libre del motor si es posible; Si no coincide, lo devuelve tal cual.",
+    "fa": "در صورت امکان متن پیشروی آزاد موتور را بومی سازی می کند. اگر مطابقت نداشت، آن را همانطور که هست برمی گرداند."
+  },
+  "secili": {
+    "en": "selective",
+    "ar": "انتقائي",
+    "es": "selectivo",
+    "fa": "انتخابی"
+  },
+  "otomatik_oynat_toplu_bitis": {
+    "en": "auto_play_collective_end",
+    "ar": "auto_play_collective_end",
+    "es": "auto_play_collective_end",
+    "fa": "auto_play_collective_end"
+  },
+  "⚠️ 4. sekme oturum kayıt uyarısı:": {
+    "en": "⚠️ 4th tab session recording warning:",
+    "ar": "⚠️ تحذير تسجيل جلسة علامة التبويب الرابعة:",
+    "es": "⚠️ Advertencia de grabación de sesión de la cuarta pestaña:",
+    "fa": "⚠️ هشدار ضبط جلسه 4 برگه:"
+  },
+  "İlim faydalıdır.": {
+    "en": "Science is useful.",
+    "ar": "العلم مفيد.",
+    "es": "La ciencia es útil.",
+    "fa": "علم مفید است."
+  },
+  "4. sekmedeki aktif kaynak dosyayı, tablo verilerini ve seçimleri kalıcı oturum dosyasına yazar.": {
+    "en": "Writes the active source file, table data, and selections in tab 4 to the persistent session file.",
+    "ar": "يكتب الملف المصدر النشط وبيانات الجدول والتحديدات في علامة التبويب 4 إلى ملف الجلسة المستمرة.",
+    "es": "Escribe el archivo fuente activo, los datos de la tabla y las selecciones en la pestaña 4 en el archivo de sesión persistente.",
+    "fa": "فایل منبع فعال، داده‌های جدول و انتخاب‌های موجود در برگه 4 را در فایل جلسه دائمی می‌نویسد."
+  },
+  "aktif_motor_tercihi": {
+    "en": "active_motor_preference",
+    "ar": "active_motor_preference",
+    "es": "preferencia_motor_activa",
+    "fa": "فعال_موتور_ترجیح"
+  },
+  "Tablo yüklendiğinde diskte önceden üretilmiş sağlam sesleri bularak Dinle butonlarını aktif eder.": {
+    "en": "When the table is loaded, it finds previously produced sound sounds on the disk and activates the Listen buttons.",
+    "ar": "عند تحميل الجدول، فإنه يجد الأصوات الصوتية التي تم إنتاجها مسبقًا على القرص ويقوم بتنشيط أزرار الاستماع.",
+    "es": "Cuando se carga la tabla, encuentra sonidos producidos previamente en el disco y activa los botones Escuchar.",
+    "fa": "هنگامی که جدول بارگذاری می شود، صداهای قبلی تولید شده را روی دیسک پیدا می کند و دکمه های Listen را فعال می کند."
+  },
+  "cift_uretim_erkek_kadin": {
+    "en": "couple_production_men_women",
+    "ar": "إنتاج_زوجين_رجالي_نسائي",
+    "es": "pareja_produccion_hombres_mujeres",
+    "fa": "زوج_تولید_مردان_زنان"
+  },
+  "Açılışta önceki oturumdan kalan kayıtlı listeyi yükler; yoksa örnek demoyu açar.": {
+    "en": "Loads the saved list from the previous session at startup; Otherwise it opens the example demo.",
+    "ar": "تحميل القائمة المحفوظة من الجلسة السابقة عند بدء التشغيل؛ وإلا فإنه يفتح المثال التجريبي.",
+    "es": "Carga la lista guardada de la sesión anterior al inicio; De lo contrario, abre la demostración de ejemplo.",
+    "fa": "لیست ذخیره شده را از جلسه قبلی در هنگام راه اندازی بارگیری می کند. در غیر این صورت نمونه نمایشی را باز می کند."
+  },
+  "_motor_secimini_tum_sekmelere_senkronize_et": {
+    "en": "_motor_secimini_all_sekmelere_syncronize_et",
+    "ar": "_motor_secimini_all_sekmelre_syncronize_et",
+    "es": "_motor_secimini_all_sekmelere_syncronize_et",
+    "fa": "_motor_secimini_all_sekmelere_syncronize_et"
+  },
+  "erkek_ref": {
+    "en": "male_ref",
+    "ar": "Male_ref",
+    "es": "macho_ref",
+    "fa": "مذکر_رف"
+  },
+  "mod_kodu": {
+    "en": "mod_code",
+    "ar": "mod_code",
+    "es": "código_mod",
+    "fa": "mod_code"
+  },
+  "aktif_kaynak_dosya": {
+    "en": "active_source_file",
+    "ar": "active_source_file",
+    "es": "archivo_fuente_activo",
+    "fa": "active_source_file"
+  },
+  "Diskteki üretilmiş sesleri 4 boyutlu analizörle tarar; cızırtılı/bozuk olanları ❌ Hata yapar.": {
+    "en": "Scans the produced sounds on the disc with a 4D analyzer; scratchy/broken ones ❌ Makes mistakes.",
+    "ar": "يقوم بمسح الأصوات المنتجة على القرص باستخدام محلل رباعي الأبعاد؛ مخدشة/مكسورة ❌ يرتكب أخطاء.",
+    "es": "Escanea los sonidos producidos en el disco con un analizador 4D; los que raspan/rotos ❌ Comete errores.",
+    "fa": "صداهای تولید شده روی دیسک را با یک تحلیلگر 4 بعدی اسکن می کند. خراشیده/شکسته ❌ اشتباه می کند."
+  },
+  "cmb_diyalog_guc": {
+    "en": "cmb_diyalog_guc",
+    "ar": "cmb_diyalog_guc",
+    "es": "cmb_diyalog_guc",
+    "fa": "cmb_diyalog_guc"
+  },
+  "diyalog_birlestir_aktif": {
+    "en": "dialogue_combine_active",
+    "ar": "Dialogue_combine_active",
+    "es": "dialog_combine_active",
+    "fa": "dialogue_combine_active"
+  },
+  "Çoklu diyalog üretimi sırasında aktif diyaloğu ekranda canlı olarak açar.": {
+    "en": "Opens the active dialogue live on the screen during multi-dialogue generation.",
+    "ar": "يفتح الحوار النشط مباشرة على الشاشة أثناء إنشاء حوارات متعددة.",
+    "es": "Abre el diálogo activo en vivo en la pantalla durante la generación de diálogos múltiples.",
+    "fa": "گفتگوی فعال را در طول تولید چند گفتگوی زنده روی صفحه باز می کند."
+  },
+  "aktif_sorunlu_indisler": {
+    "en": "active_problem_indices",
+    "ar": "active_problem_indices",
+    "es": "índices_problemas_activos",
+    "fa": "شاخص_مشکل_فعال"
+  },
+  "_son_diyalog_tek_satir_mi": {
+    "en": "_last_dialogue_single_line_mi",
+    "ar": "_last_dialogue_single_line_mi",
+    "es": "_last_dialogue_single_line_mi",
+    "fa": "_آخرین_دیالوگ_سینگل_خط_می"
+  },
+  "metin_birlestir_aktif": {
+    "en": "text_merge_active",
+    "ar": "text_merge_active",
+    "es": "texto_merge_activo",
+    "fa": "text_merge_active"
+  },
+  "metin_ozel": {
+    "en": "Metin_Ozel",
+    "ar": "Metin_Ozel",
+    "es": "metin_ozel",
+    "fa": "متین_ازل"
+  },
+  "Dil-bağımsız durum koduyla yerelleştirilmiş tablo hücresi üretir.": {
+    "en": "Generates a localized table cell with a language-independent status code.",
+    "ar": "ينشئ خلية جدول مترجمة برمز حالة مستقل عن اللغة.",
+    "es": "Genera una celda de tabla traducida con un código de estado independiente del idioma.",
+    "fa": "یک سلول جدول بومی سازی شده با کد وضعیت مستقل از زبان ایجاد می کند."
+  },
+  "Çoklu metin üretimi sırasında aktif okuma metnini ekranda canlı olarak açar.": {
+    "en": "Opens the active reading text live on the screen during multi-text generation.",
+    "ar": "يفتح نص القراءة النشط مباشرة على الشاشة أثناء إنشاء نصوص متعددة.",
+    "es": "Abre el texto de lectura activo en vivo en la pantalla durante la generación de texto múltiple.",
+    "fa": "متن خواندن فعال را در طول تولید چند متنی به صورت زنده روی صفحه باز می کند."
+  },
+  "_son_metin_tek_satir_mi": {
+    "en": "_last_text_single_satir_mi",
+    "ar": "_last_text_single_satir_mi",
+    "es": "_last_text_single_satir_mi",
+    "fa": "_آخرین_متن_سینگل_ساتیر_می"
+  },
+  "cmb_metin_guc": {
+    "en": "cmb_metin_guc",
+    "ar": "cmb_metin_guc",
+    "es": "cmb_metin_guc",
+    "fa": "cmb_metin_guc"
+  },
+  "GPU sıcaklığı bu dereceye ulaştığında üretim geçici olarak soğutma molasına girer (Önerilen: 75 °C).": {
+    "en": "When the GPU temperature reaches this degree, production enters a temporary cooling break (Recommended: 75 °C).",
+    "ar": "عندما تصل درجة حرارة وحدة معالجة الرسومات إلى هذه الدرجة، يدخل الإنتاج في فترة توقف مؤقت للتبريد (موصى به: 75 درجة مئوية).",
+    "es": "Cuando la temperatura de la GPU alcanza este grado, la producción entra en una pausa de enfriamiento temporal (recomendado: 75 °C).",
+    "fa": "هنگامی که دمای GPU به این درجه می رسد، تولید وارد یک استراحت موقت خنک کننده می شود (توصیه می شود: 75 درجه سانتی گراد)."
+  },
+  "💡 <b>1. Donanım Çalışma Kademesi:</b> 'Otomatik' seçeneği ekran kartınızın boş VRAM kapasitesine göre en uygun kademeyi seçer. Dilerseniz aşağıdaki 4 kademeden birini zorunlu olarak sabitleyebilirsiniz:": {
+    "en": "💡 <b>1. Hardware Operating Range: </b> 'Automatic' option selects the most appropriate level according to the free VRAM capacity of your graphics card. If you wish, you can necessarily fix one of the following 4 levels:",
+    "ar": "💡<b>1. نطاق تشغيل الأجهزة: يحدد الخيار \"التلقائي\" </b> المستوى الأكثر ملاءمة وفقًا لسعة VRAM المجانية لبطاقة الرسومات الخاصة بك. إذا كنت ترغب في ذلك، يمكنك بالضرورة إصلاح أحد المستويات الأربعة التالية:",
+    "es": "💡<b>1. Rango de funcionamiento del hardware: </b> La opción 'Automático' selecciona el nivel más apropiado según la capacidad VRAM libre de su tarjeta gráfica. Si lo desea, necesariamente puede arreglar uno de los siguientes 4 niveles:",
+    "fa": "💡 <b>1. محدوده عملیاتی سخت افزار: گزینه «Automatic» </b> مناسب ترین سطح را با توجه به ظرفیت رایگان VRAM کارت گرافیک شما انتخاب می کند. در صورت تمایل، الزاماً می توانید یکی از 4 سطح زیر را اصلاح کنید:"
+  },
+  "💡 <b>Referans Ses Ekleme Rehberi:</b> 4–10 saniye uzunluğunda, arka plan müziği ve yankısı olmayan net bir konuşma kaydı seçin. Dosya içindeki uzun sessizlikler otomatik sıkıştırılacak ve <b>24kHz Mono PCM_16 WAV</b> standardına dönüştürülecektir.": {
+    "en": "💡 <b>Reference Voice Adding Guide:</b> Choose a clear speech recording that is 4–10 seconds long, without background music and echo. Long silences within the file will be automatically compressed and converted to the <b>24kHz Mono PCM_16 WAV</b> standard.",
+    "ar": "💡 <b> دليل إضافة الصوت المرجعي: </b> اختر تسجيلًا واضحًا للكلام مدته من 4 إلى 10 ثوانٍ، بدون موسيقى خلفية وصدى. سيتم ضغط فترات الصمت الطويلة داخل الملف تلقائيًا وتحويلها إلى معيار <b>24kHz Mono PCM_16 WAV</b>.",
+    "es": "💡 <b>Guía de referencia para agregar voz:</b> Elija una grabación de voz clara que dure entre 4 y 10 segundos, sin música de fondo ni eco. Los silencios largos dentro del archivo se comprimirán y convertirán automáticamente al estándar <b>24kHz Mono PCM_16 WAV</b>.",
+    "fa": "💡 راهنمای افزودن صدای مرجع <b>:</b> صدای ضبط شده واضحی را انتخاب کنید که 4 تا 10 ثانیه طول بکشد، بدون موسیقی پس‌زمینه و اکو. سکوت های طولانی در فایل به طور خودکار فشرده شده و به استاندارد <b>24kHz Mono PCM_16 WAV</b> تبدیل می شود."
+  },
+  "Ses Ekleme Hatası": {
+    "en": "Adding Audio Error",
+    "ar": "خطأ في إضافة الصوت",
+    "es": "Agregar error de audio",
+    "fa": "اضافه کردن خطای صوتی"
+  },
+  "Yetişkin Kadın (yetiskin_K)": {
+    "en": "Adult Female (adult_F)",
+    "ar": "أنثى بالغة (adult_F)",
+    "es": "Hembra adulta (adult_F)",
+    "fa": "زن بالغ (adult_F)"
+  },
+  "24kHz Stüdyo Dalga Formu ve Otomatik Teknik Kalite Kontrolü (QA):\n• Süre (sn), ortalama ses enerjisi (RMS dBFS) ve tepe seviyesini (Peak dBFS) ölçer.\n• Sessiz, aşırı kısık veya kırpılmış (clipped) kayıtları otomatik uyarır.": {
+    "en": "24kHz Studio Waveform and Automatic Technical Quality Control (QA):\n• Measures duration (sec), average sound energy (RMS dBFS) and peak level (Peak dBFS).\n• Automatically warns of silent, excessively quiet or clipped recordings.",
+    "ar": "24kHz Studio Waveform ومراقبة الجودة الفنية التلقائية (QA):\n• مدة التدابير (ثانية)، ومتوسط الطاقة الصوتية (RMS dBFS) ومستوى الذروة (الذروة dBFS).\n• يحذر تلقائيا من التسجيلات الصامتة أو الهادئة بشكل مفرط أو المقطوعة.",
+    "es": "Forma de onda de estudio 24kHz y control de calidad técnico automático (QA):\n• Mide la duración (seg.), la energía sonora promedio (RMS dBFS) y el nivel máximo (Peak dBFS).\n• Advierte automáticamente sobre grabaciones silenciosas, excesivamente silenciosas o entrecortadas.",
+    "fa": "24kHz استودیو شکل موج و کنترل کیفیت فنی خودکار (QA):\n• مدت زمان (ثانیه)، میانگین انرژی صدا (RMS dBFS) و سطح پیک (Peak dBFS) را اندازه گیری می کند.\n• به طور خودکار در مورد ضبط های بی صدا، بیش از حد بی صدا یا بریده شده هشدار می دهد."
+  },
+  "➕ 24kHz WAV'a Dönüştür ve Havuza Ekle": {
+    "en": "➕ Convert 24kHz to WAV and Add to Pool",
+    "ar": "➕ تحويل 24kHz إلى WAV وإضافته إلى المجموعة",
+    "es": "➕ Convierta 24kHz a WAV y agréguelo al grupo",
+    "fa": "➕ تبدیل 24kHz به WAV و افزودن به Pool"
+  },
+  "⚡ GPU Bellek Optimizasyonu, Donanım Kademesi ve Termal Koruma": {
+    "en": "⚡ GPU Memory Optimization, Hardware Ticking and Thermal Protection",
+    "ar": "⚡ تحسين ذاكرة وحدة معالجة الرسومات، وضبط الأجهزة والحماية الحرارية",
+    "es": "⚡ Optimización de la memoria de la GPU, tictac de hardware y protección térmica",
+    "fa": "⚡ بهینه سازی حافظه GPU، تیک زدن سخت افزار و محافظت حرارتی"
+  },
+  "➕ Yeni Özel Referans Ses Karakteri Ekle (24kHz Stüdyo Klonlama)": {
+    "en": "➕ Add New Custom Reference Voice Character (24kHz Studio Clone)",
+    "ar": "➕ إضافة حرف صوتي مرجعي مخصص جديد (24kHz Studio Clone)",
+    "es": "➕ Agregar nuevo personaje de voz de referencia personalizado (clon de estudio 24kHz)",
+    "fa": "➕ اضافه کردن کاراکتر صدای مرجع سفارشی جدید (24kHz Studio Clone)"
+  },
+  "Dosya Yok": {
+    "en": "No File",
+    "ar": "لا يوجد ملف",
+    "es": "Sin archivo",
+    "fa": "بدون فایل"
+  },
+  "🛡️ GPU Sıcaklık Kalkanı ve Periyodik Dinlendirme Molasını Aktif Et (Uzun Kuyruklar İçin Önerilir)": {
+    "en": "🛡️ Enable GPU Temperature Shield and Periodic Rest (Recommended for Long Queues)",
+    "ar": "🛡️ تمكين حماية درجة حرارة وحدة معالجة الرسومات والراحة الدورية (يوصى بها لقوائم الانتظار الطويلة)",
+    "es": "🛡️ Habilite el escudo de temperatura de la GPU y el descanso periódico (recomendado para colas largas)",
+    "fa": "🛡️ محافظ دمای GPU و استراحت دوره ای را فعال کنید (توصیه می شود برای صف های طولانی)"
+  },
+  "Dosya Seçilmedi": {
+    "en": "No File Selected",
+    "ar": "لم يتم تحديد ملف",
+    "es": "Ningún archivo seleccionado",
+    "fa": "Dosya Seçilmedi"
+  },
+  "Örn: Özel Ses (İrem Kız Çocuk)": {
+    "en": "Örn: Özel Ses (İrem Kız Çocuk)",
+    "ar": "على سبيل المثال: صوت خاص (Irem Girl Child)",
+    "es": "Ej: Voz especial (İrem Girl Child)",
+    "fa": "مثال: صدای ویژه (İrem Girl Child)"
+  },
+  "Bellek Temizlendi": {
+    "en": "Bellek Temizlendi",
+    "ar": "تم مسح الذاكرة",
+    "es": "Memoria borrada",
+    "fa": "Bellek Temizlendi"
+  },
+  "İsteğe bağlı: Yüklediğiniz ses dosyasında okunan Arapça metni buraya yazabilirsiniz. Emin değilseniz BOŞ BIRAKIN; boş bırakıldığında motor yalnızca ses rengini klonlar.": {
+    "en": "İsteğe bağlı: Yüklediğiniz ses dosyasında okunan Arapça metni buraya yazabilirsiniz. Emin değilseniz BOŞ BIRAKIN; boş bırakıldığında motor yalnızca ses rengini klonlar.",
+    "ar": "İsteğe bağlı: Yüklediğiniz ses dosyasında okunan Arapça metni buraya yazabilirsiniz. Emin değilseniz BOŞ BIRAKIN; boş bırakıldığında motor yalnızca ses rengini klonlar.",
+    "es": "İsteğe bağlı: Yüklediğiniz ses dosyasında okunan Arapça metni buraya yazabilirsiniz. Emin değilseniz BOŞ BIRAKIN; boş bırakıldığında motor yalnızca ses rengini klonlar.",
+    "fa": "İsteğe bağlı: Yüklediğiniz ses dosyasında okunan Arapça metni buraya yazabilirsiniz. Emin değilseniz BOŞ BIRAKIN; boş bırakıldığında motor yalnızca ses rengini klonlar."
+  },
+  "Kız Çocuk / Genç (cocuk_K)": {
+    "en": "Kız Çocuk / Genç (cocuk_K)",
+    "ar": "Kız Çocuk / Genç (cocuk_K)",
+    "es": "Kız Çocuk / Genç (cocuk_K)",
+    "fa": "Kız Çocuk / Genç (cocuk_K)"
+  },
+  "📂 Gözat...": {
+    "en": "📂 Gözat...",
+    "ar": "📂 Gözat...",
+    "es": "📂 Navegar...",
+    "fa": "📂 Gözat..."
+  },
+  "🔥 Duraklatma Sıcaklığı:": {
+    "en": "🔥 Duraklatma Sıcaklığı:",
+    "ar": "🔥 Duraklatma Sıcaklığı:",
+    "es": "🔥 Duraklatma Sıcaklığı:",
+    "fa": "🔥 Duraklatma Sıcaklığı:"
+  },
+  "✅ Seçimi Uygula ve Optimize Et": {
+    "en": "✅ Seçimi Uygula ve Optimize Et",
+    "ar": "✅ Seçimi Uygula ve Optimize Et",
+    "es": "✅ Seçimi Uygula ve Optimize Et",
+    "fa": "✅ Seçimi Uygula ve Optimize Et"
+  },
+  "Lütfen eklenecek referans ses dosyasını seçin.": {
+    "en": "Lütfen eklenecek referans ses dosyasını seçin.",
+    "ar": "Lütfen eklenecek referans ses dosyasını seçin.",
+    "es": "Lütfen eklenecek referans ses dosyasını seçin.",
+    "fa": "Lütfen eklenecek referans ses dosyasını seçin."
+  },
+  "Bilgisayarınızdan .wav, .mp3, .flac veya .ogg dosyası seçin...": {
+    "en": "Bilgisayarınızdan .wav, .mp3, .flac veya .ogg dosyası seçin...",
+    "ar": "Bilgisayarınızdan .wav, .mp3, .flac veya .ogg dosyası seçin...",
+    "es": "Bilgisayarınızdan .wav, .mp3, .flac veya .ogg dosyası seçin...",
+    "fa": "Bilgisayarınızdan .wav, .mp3, .flac veya .ogg dosyası seçin..."
+  },
+  "❄️ Devam Etme Sıcaklığı:": {
+    "en": "❄️ Devam Etme Sıcaklığı:",
+    "ar": "❄️ Devam Etme Sıcaklığı:",
+    "es": "❄️ Devam Etme Sıcaklığı:",
+    "fa": "❄️ Devam Etme Sıcaklığı:"
+  },
+  "👨 Erkek (E)": {
+    "en": "👨 Erkek (E)",
+    "ar": "👨 Erkek (E)",
+    "es": "👨 Erkek (E)",
+    "fa": "👨 Erkek (E)"
+  },
+  "Ses Dosyası:": {
+    "en": "Ses Dosyası:",
+    "ar": "Ses Dosyası:",
+    "es": "Ses Dosyası:",
+    "fa": "Ses Dosyası:"
+  },
+  "🌡️ 2. Uzun Süreli Toplu Üretimlerde GPU Termal Koruma ve Periyodik Dinlendirme": {
+    "en": "🌡️ 2. Uzun Süreli Toplu Üretimlerde GPU Termal Koruma ve Periyodik Dinlendirme",
+    "ar": "🌡️ 2. Uzun Süreli Toplu Üretimlerde GPU Termal Koruma ve Periyodik Dinlendirme",
+    "es": "🌡️ 2. Uzun Süreli Toplu Üretimlerde GPU Termal Koruma ve Periyodik Dinlendirme",
+    "fa": "🌡️ 2. Uzun Süreli Toplu Üretimlerde GPU Termal Koruma ve Periyodik Dinlendirme"
+  },
+  "📏 Periyodik Mola Aralığı:": {
+    "en": "📏 Periyodik Mola Aralığı:",
+    "ar": "📏 Periyodik Mola Aralığı:",
+    "es": "📏 Periyodik Mola Aralığı:",
+    "fa": "📏 Periyodik Mola Aralığı:"
+  },
+  "🔄 Termal Varsayılan (75°C / 62°C)": {
+    "en": "🔄 Termal Varsayılan (75°C / 62°C)",
+    "ar": "🔄 Termal Varsayılan (75°C / 62°C)",
+    "es": "🔄 Termal Varsayılan (75°C / 62°C)",
+    "fa": "🔄 Termal Varsayılan (75°C / 62°C)"
+  },
+  "Yetişkin Erkek (yetiskin_E)": {
+    "en": "Yetişkin Erkek (yetiskin_E)",
+    "ar": "Yetişkin Erkek (yetiskin_E)",
+    "es": "Yetişkin Erkek (yetiskin_E)",
+    "fa": "Yetişkin Erkek (yetiskin_E)"
+  },
+  "Karakter Görünür Adı:": {
+    "en": "Karakter Görünür Adı:",
+    "ar": "Karakter Görünür Adı:",
+    "es": "Karakter Görünür Adı:",
+    "fa": "Karakter Görünür Adı:"
+  },
+  "Özel Ses ({v0})": {
+    "en": "Özel Ses ({v0})",
+    "ar": "Özel Ses ({v0})",
+    "es": "Özel Ses ({v0})",
+    "fa": "Özel Ses ({v0})"
+  },
+  "Ses Dosyaları (*.wav *.mp3 *.flac *.ogg)": {
+    "en": "Ses Dosyaları (*.wav *.mp3 *.flac *.ogg)",
+    "ar": "Ses Dosyaları (*.wav *.mp3 *.flac *.ogg)",
+    "es": "Ses Dosyaları (*.wav *.mp3 *.flac *.ogg)",
+    "fa": "Ses Dosyaları (*.wav *.mp3 *.flac *.ogg)"
+  },
+  "GPU bu sıcaklığa düştüğünde (veya maks. 180 sn sonunda) üretim kaldığı yerden devam eder (Önerilen: 62 °C).": {
+    "en": "GPU bu sıcaklığa düştüğünde (veya maks. 180 sn sonunda) üretim kaldığı yerden devam eder (Önerilen: 62 °C).",
+    "ar": "GPU bu sıcaklığa düştüğünde (veya maks. 180 sn sonunda) üretim kaldığı yerden devam eder (Önerilen: 62 °C).",
+    "es": "GPU bu sıcaklığa düştüğünde (veya maks. 180 sn sonunda) üretim kaldığı yerden devam eder (Önerilen: 62 °C).",
+    "fa": "GPU bu sıcaklığa düştüğünde (veya maks. 180 sn sonunda) üretim kaldığı yerden devam eder (Önerilen: 62 °C)."
+  },
+  "Lütfen önce geçerli bir ses dosyası seçin.": {
+    "en": "Lütfen önce geçerli bir ses dosyası seçin.",
+    "ar": "Lütfen önce geçerli bir ses dosyası seçin.",
+    "es": "Lütfen önce geçerli bir ses dosyası seçin.",
+    "fa": "Lütfen önce geçerli bir ses dosyası seçin."
+  },
+  "<b>Aktif Donanım:</b> {v0}{v1}<br><b>Bellek Durumu:</b> Model Kullanımı: {v2} GB  |  Gerçek Boş VRAM: <b>{v3} GB</b> / Toplam: {v4} GB": {
+    "en": "<b>Aktif Donanım:</b> {v0}{v1}<br><b>Bellek Durumu:</b> Model Kullanımı: {v2} GB  |  Gerçek Boş VRAM: <b>{v3} GB</b> / Toplam: {v4} GB",
+    "ar": "<b>Aktif Donanım:</b> {v0}{v1}<br><b>Bellek Durumu:</b> Model Kullanımı: {v2} GB  |  Gerçek Boş VRAM: <b>{v3} GB</b> / Toplam: {v4} GB",
+    "es": "<b>Aktif Donanım:</b> {v0}{v1}<br><b>Bellek Durumu:</b> Model Kullanımı: {v2} GB  |  Gerçek Boş VRAM: <b>{v3} GB</b> / Toplam: {v4} GB",
+    "fa": "<b>Aktif Donanım:</b> {v0}{v1}<br><b>Bellek Durumu:</b> Model Kullanımı: {v2} GB  |  Gerçek Boş VRAM: <b>{v3} GB</b> / Toplam: {v4} GB"
+  },
+  "Erkek Çocuk / Genç (cocuk_E)": {
+    "en": "Erkek Çocuk / Genç (cocuk_E)",
+    "ar": "Erkek Çocuk / Genç (cocuk_E)",
+    "es": "Erkek Çocuk / Genç (cocuk_E)",
+    "fa": "Erkek Çocuk / Genç (cocuk_E)"
+  },
+  "Termal koruma değerlerini önerilen 75°C duraklatma, 62°C devam etme ve 40 satırda 60 sn mola ayarlarına döndürür.": {
+    "en": "Termal koruma değerlerini önerilen 75°C duraklatma, 62°C devam etme ve 40 satırda 60 sn mola ayarlarına döndürür.",
+    "ar": "Termal koruma değerlerini önerilen 75°C duraklatma, 62°C devam etme ve 40 satırda 60 sn mola ayarlarına döndürür.",
+    "es": "Termal koruma değerlerini önerilen 75°C duraklatma, 62°C devam etme ve 40 satırda 60 sn mola ayarlarına döndürür.",
+    "fa": "Termal koruma değerlerini önerilen 75°C duraklatma, 62°C devam etme ve 40 satırda 60 sn mola ayarlarına döndürür."
+  },
+  "👩 Kadın (K)": {
+    "en": "👩 Kadın (K)",
+    "ar": "👩 Kadın (K)",
+    "es": "👩 Kadın (K)",
+    "fa": "👩 Kadın (K)"
+  },
+  "Referans Ses Dosyası Seç": {
+    "en": "Referans Ses Dosyası Seç",
+    "ar": "Referans Ses Dosyası Seç",
+    "es": "Referans Ses Dosyası Seç",
+    "fa": "Referans Ses Dosyası Seç"
+  },
+  "GPU CUDA önbelleği ve pasif modeller başarıyla temizlendi.": {
+    "en": "GPU CUDA önbelleği ve pasif modeller başarıyla temizlendi.",
+    "ar": "GPU CUDA önbelleği ve pasif modeller başarıyla temizlendi.",
+    "es": "GPU CUDA önbelleği ve pasif modeller başarıyla temizlendi.",
+    "fa": "GPU CUDA önbelleği ve pasif modeller başarıyla temizlendi."
+  },
+  "🧹 VRAM Önbelleğini Temizle": {
+    "en": "🧹 VRAM Önbelleğini Temizle",
+    "ar": "🧹 VRAM Önbelleğini Temizle",
+    "es": "🧹 VRAM Önbelleğini Temizle",
+    "fa": "🧹 VRAM Önbelleğini Temizle"
+  },
+  "📜 <b>Referans Seste Okunan Arapça Metin (İsteğe Bağlı — Boş Bırakılırsa Saf Akustik Klonlama Yapılır):</b>": {
+    "en": "📜 <b>Referans Seste Okunan Arapça Metin (İsteğe Bağlı — Boş Bırakılırsa Saf Akustik Klonlama Yapılır):</b>",
+    "ar": "📜 <b>Referans Seste Okunan Arapça Metin (İsteğe Bağlı — Boş Bırakılırsa Saf Akustik Klonlama Yapılır):</b>",
+    "es": "📜 <b>Referans Seste Okunan Arapça Metin (İsteğe Bağlı — Boş Bırakılırsa Saf Akustik Klonlama Yapılır):</b>",
+    "fa": "📜 <b>Referans Seste Okunan Arapça Metin (İsteğe Bağlı — Boş Bırakılırsa Saf Akustik Klonlama Yapılır):</b>"
+  },
+  "Periyodik molada ekran kartının kaç saniye dinlendirileceği (Önerilen: 60 saniye).": {
+    "en": "Periyodik molada ekran kartının kaç saniye dinlendirileceği (Önerilen: 60 saniye).",
+    "ar": "Periyodik molada ekran kartının kaç saniye dinlendirileceği (Önerilen: 60 saniye).",
+    "es": "Periyodik molada ekran kartının kaç saniye dinlendirileceği (Önerilen: 60 saniye).",
+    "fa": "Periyodik molada ekran kartının kaç saniye dinlendirileceği (Önerilen: 60 saniye)."
+  },
+  "⏱️ Dinlendirme Süresi:": {
+    "en": "⏱️ Dinlendirme Süresi:",
+    "ar": "⏱️ Dinlendirme Süresi:",
+    "es": "⏱️ Dinlendirme Süresi:",
+    "fa": "⏱️ Dinlendirme Süresi:"
+  },
+  "Kaç aktif üretim satırında bir GPU dinlendirme molası verileceği (0 = Periyodik mola kapalı, Önerilen: 40 satır).": {
+    "en": "Kaç aktif üretim satırında bir GPU dinlendirme molası verileceği (0 = Periyodik mola kapalı, Önerilen: 40 satır).",
+    "ar": "Kaç aktif üretim satırında bir GPU dinlendirme molası verileceği (0 = Periyodik mola kapalı, Önerilen: 40 satır).",
+    "es": "Kaç aktif üretim satırında bir GPU dinlendirme molası verileceği (0 = Periyodik mola kapalı, Önerilen: 40 satır).",
+    "fa": "Kaç aktif üretim satırında bir GPU dinlendirme molası verileceği (0 = Periyodik mola kapalı, Önerilen: 40 satır)."
+  },
+  "⚠️ GPU okunamadı": {
+    "en": "⚠️ GPU okunamadı",
+    "ar": "⚠️ GPU okunamadı",
+    "es": "⚠️ GPU okunamadı",
+    "fa": "⚠️ GPU okunamadı"
+  },
+  "Ömer": {
+    "en": "Ömer",
+    "ar": "Ömer",
+    "es": "Ömer",
+    "fa": "Ömer"
+  },
+  "📄 CSV (.csv)": {
+    "en": "📄 CSV (.csv)",
+    "es": "📄 CSV (.csv)"
+  },
+  "📊 Excel (.xlsx)": {
+    "en": "📊 Excel (.xlsx)",
+    "es": "📊 Excel (.xlsx)"
+  },
+  "🧩 JSON (.json)": {
+    "en": "🧩 JSON (.json)",
+    "es": "🧩 JSON (.json)"
+  },
+  "%p% — [{tamamlanan}/{toplam}] {aciklama}": {
+    "en": "%p% — [{tamamlanan}/{toplam}] {aciklama}",
+    "ar": "%p% — [{tamamlanan}/{toplam}] {aciklama}",
+    "es": "%p% — [{tamamlanan}/{toplam}] {aciklama}",
+    "fa": "%p% — [{tamamlanan}/{toplam}] {aciklama}"
+  },
+  "🎧 Ref": {
+    "en": "🎧 Ref"
+  },
+  "{isaret}{v1} — {v2}": {
+    "en": "{isaret}{v1} — {v2}",
+    "ar": "{isaret}{v1} — {v2}",
+    "es": "{isaret}{v1} — {v2}",
+    "fa": "{isaret}{v1} — {v2}"
+  },
+  "🏛️ Muallimun EdTech — 🌐 muallimun.com": {
+    "en": "🏛️ Muallimun EdTech — 🌐 muallimun.com",
+    "es": "🏛️ Muallimun EdTech — 🌐 muallimun.com"
+  },
+  "{baslik}  —  [{kategori}]": {
+    "en": "{baslik}  —  [{kategori}]",
+    "ar": "{baslik}  —  [{kategori}]",
+    "es": "{baslik}  —  [{kategori}]",
+    "fa": "{baslik}  —  [{kategori}]"
+  },
+  "Vecize ve atasözleri için ağırbaşlı, tefekkür duraklı ve vurgulu okuma.": {
+    "en": "Vecize ve atasözleri için ağırbaşlı, tefekkür duraklı ve vurgulu okuma.",
+    "ar": "Vecize ve atasözleri için ağırbaşlı, tefekkür duraklı ve vurgulu okuma.",
+    "es": "Vecize ve atasözleri için ağırbaşlı, tefekkür duraklı ve vurgulu okuma.",
+    "fa": "Vecize ve atasözleri için ağırbaşlı, tefekkür duraklı ve vurgulu okuma."
+  },
+  "Soru, ünlem ve haber cümleleri için doğal tonlamalı ve vakıflı stüdyo okuması.": {
+    "en": "Soru, ünlem ve haber cümleleri için doğal tonlamalı ve vakıflı stüdyo okuması.",
+    "ar": "Soru, ünlem ve haber cümleleri için doğal tonlamalı ve vakıflı stüdyo okuması.",
+    "es": "Soru, ünlem ve haber cümleleri için doğal tonlamalı ve vakıflı stüdyo okuması.",
+    "fa": "Soru, ünlem ve haber cümleleri için doğal tonlamalı ve vakıflı stüdyo okuması."
+  },
+  "8 referans sesten otomatik rol atamalı, konuşmacı bazlı ve birleştirilmiş diyalog üretimi.": {
+    "en": "8 referans sesten otomatik rol atamalı, konuşmacı bazlı ve birleştirilmiş diyalog üretimi.",
+    "ar": "8 referans sesten otomatik rol atamalı, konuşmacı bazlı ve birleştirilmiş diyalog üretimi.",
+    "es": "8 referans sesten otomatik rol atamalı, konuşmacı bazlı ve birleştirilmiş diyalog üretimi.",
+    "fa": "8 referans sesten otomatik rol atamalı, konuşmacı bazlı ve birleştirilmiş diyalog üretimi."
+  },
+  "Sözlük kelimeleri için net vakıf, sıfır dip gürültüsü ve hızlı sönümlenme.": {
+    "en": "Sözlük kelimeleri için net vakıf, sıfır dip gürültüsü ve hızlı sönümlenme.",
+    "ar": "Sözlük kelimeleri için net vakıf, sıfır dip gürültüsü ve hızlı sönümlenme.",
+    "es": "Sözlük kelimeleri için net vakıf, sıfır dip gürültüsü ve hızlı sönümlenme.",
+    "fa": "Sözlük kelimeleri için net vakıf, sıfır dip gürültüsü ve hızlı sönümlenme."
+  },
+  "Paragrafları harf-i cer ve edatları bölmeden cümlelere ayırır, seslendirir ve birleştirir.": {
+    "en": "Paragrafları harf-i cer ve edatları bölmeden cümlelere ayırır, seslendirir ve birleştirir.",
+    "ar": "Paragrafları harf-i cer ve edatları bölmeden cümlelere ayırır, seslendirir ve birleştirir.",
+    "es": "Paragrafları harf-i cer ve edatları bölmeden cümlelere ayırır, seslendirir ve birleştirir.",
+    "fa": "Paragrafları harf-i cer ve edatları bölmeden cümlelere ayırır, seslendirir ve birleştirir."
+  },
+  " [{okunan_c}°C]": {
+    "en": " [{okunan_c}°C]",
+    "ar": " [{okunan_c}°C]",
+    "es": " [{okunan_c}°C]",
+    "fa": " [{okunan_c}°C]"
+  },
+  "<b style='font-size:12pt; color:#f59e0b;'>{eylem_baslik}</b>": {
+    "en": "<b style='font-size:12pt; color:#f59e0b;'>{eylem_baslik}</b>",
+    "ar": "<b style='font-size:12pt; color:#f59e0b;'>{eylem_baslik}</b>",
+    "es": "<b style='font-size:12pt; color:#f59e0b;'>{eylem_baslik}</b>",
+    "fa": "<b style='font-size:12pt; color:#f59e0b;'>{eylem_baslik}</b>"
+  },
+  "☑️ {baslik}": {
+    "en": "☑️ {baslik}",
+    "ar": "☑️ {baslik}",
+    "es": "☑️ {baslik}",
+    "fa": "☑️ {baslik}"
+  },
+  "✅ {ver}": {
+    "en": "✅ {ver}",
+    "ar": "✅ {ver}",
+    "es": "✅ {ver}",
+    "fa": "✅ {ver}"
+  },
+  "⚙️ {gereksinim}": {
+    "en": "⚙️ {gereksinim}",
+    "ar": "⚙️ {gereksinim}",
+    "es": "⚙️ {gereksinim}",
+    "fa": "⚙️ {gereksinim}"
+  },
+  "ℹ️ {aciklama}": {
+    "en": "ℹ️ {aciklama}",
+    "ar": "ℹ️ {aciklama}",
+    "es": "ℹ️ {aciklama}",
+    "fa": "ℹ️ {aciklama}"
+  },
+  "Torchaudio (BiCodec MelSpectrogram)": {
+    "en": "Torchaudio (BiCodec MelSpectrogram)",
+    "es": "Torchaudio (BiCodec MelSpectrogram)"
+  }
+}

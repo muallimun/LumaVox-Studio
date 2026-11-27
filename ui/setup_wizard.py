@@ -46,6 +46,44 @@ from core.studyo_motoru import (
     referans_sesi_on_temizle,
 )
 from ui.rehber_ve_guncelleyici import profesyonel_arapca_font_olustur
+from ui.i18n_bridge import (
+    tr,
+    fix_direction,
+    on_language_changed,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_window_title,
+    bind_format,
+    bind_html,
+    bind_tab_text,
+    bind_header_labels,
+    STATUS_EXISTING,
+    STATUS_MISSING,
+    set_status_item,
+    bind_status_column,
+)
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+    LazyText,
+)
 
 
 def _python_yorumlayici_bul() -> str:
@@ -70,9 +108,7 @@ def _python_yorumlayici_bul() -> str:
     sistem_py = shutil.which("python") or shutil.which("py")
     if sistem_py:
         return sistem_py
-    raise RuntimeError(
-        "Paket kurulumu için gömülü Python (runtime/python.exe) veya sistem Python yorumlayıcısı bulunamadı."
-    )
+    raise RuntimeError(tr("wizard.err_no_python"))
 
 
 # ==============================================================================
@@ -81,58 +117,49 @@ def _python_yorumlayici_bul() -> str:
 SES_MODELLERI_REHBERI: List[Dict[str, Any]] = [
     {
         "kod": "SPARK_ARABIC",
-        "ad": "1. ⭐ IbrahimSalah/Arabic-TTS-Spark (24kHz BiCodec — Önerilen Ana Ses Klonlama Motoru)",
-        "rozet": "⭐ EN YÜKSEK KALİTE — ÖNERİLEN (Yerel GPU / Çevrimdışı)",
+        "ad": lazy_tr("wizard.1_ibrahimsalah_arabic_tts_spark"),
+        "rozet": lazy_tr("wizard.en_yuksek_kalite_onerilen_yerel"),
         "rozet_renk": "#10b981",
         "hf_repo": "IbrahimSalah/Arabic-TTS-Spark",
-        "gereksinim": "NVIDIA GPU (4GB+ VRAM) veya CPU • Çevrimdışı Çalışır",
-        "amac": "8 Stüdyo Karakterini veya Özel Sesinizi Klonlayarak Harekeli Arapça Eğitim Materyali Üretimi",
+        "gereksinim": lazy_tr("wizard.nvidia_gpu_4gb_vram_veya"),
+        "amac": lazy_tr("wizard.8_studyo_karakterini_veya_ozel"),
         "aciklama": (
-            "Referans ses ile referans Arapça metni (Prompt Text) birlikte işleyerek konuşmacının ses rengini klonlar. "
-            "Tam harekeli Arapça kelimeler, gramer cümleleri, atasözleri ve diyaloglar için en doğal mahreç ve ses kalitesini sunar."
+            lazy_tr("wizard.referans_ses_ile_referans_arapca")
         ),
         "tooltip": (
-            "⭐ ÖNERİLEN ANA STÜDYO MOTORU:\n"
-            "• Harekeli Arapça metinlerde en yüksek telaffuz ve ses klonlama kalitesini sağlar.\n"
-            "• Model bir kez indirildikten sonra internet gerektirmeden yerel ekran kartınızda çalışır."
+            lazy_tr("wizard.onerilen_ana_studyo_motoru_harekeli")
         ),
         "pip_paketler": ["transformers==4.48.3", "accelerate==1.2.1", "huggingface_hub", "einops", "einx", "omegaconf", "soxr"],
     },
     {
         "kod": "FAST_DIRECT_TTS",
-        "ad": "2. ⚡ Hızlı Direkt Neural TTS (Çevrimiçi Hazır Ses Servisi + 24kHz Stüdyo DSP)",
-        "rozet": "🌐 ÇEVRİMİÇİ HIZLI SERVİS (İnternet Gerekir • 0 MB VRAM)",
+        "ad": lazy_tr("wizard.2_hizli_direkt_neural_tts"),
+        "rozet": lazy_tr("wizard.cevrimici_hizli_servis_internet_gerekir"),
         "rozet_renk": "#0284c7",
         "hf_repo": "edge-tts",
-        "gereksinim": "İnternet Bağlantısı • Ekran Kartı (VRAM) Gerekmez",
-        "amac": "Hızlı Ön-İzleme, Harekesiz/Harekeli Metinler ve Ekran Kartsız Bilgisayarlarda Seri Üretim",
+        "gereksinim": lazy_tr("wizard.internet_baglantisi_ekran_karti_vram"),
+        "amac": lazy_tr("wizard.hizli_on_izleme_harekesiz_harekeli"),
         "aciklama": (
-            "Yerel GPU modeli yüklemeden Microsoft Edge çevrimiçi neural ses servisini (Hamed, Shakir, Zariyah, Salma) kullanır "
-            "ve çıktıyı 24kHz Stüdyo DSP'den geçirir. Referans WAV dosyasını klonlamaz; seçilen role uygun hazır Arapça ses kullanır."
+            lazy_tr("wizard.yerel_gpu_modeli_yuklemeden_microsoft")
         ),
         "tooltip": (
-            "⚡ HIZLI DİREKT NEURAL TTS:\n"
-            "• İnternet bağlantısı gerektirir; ekran kartı belleği (VRAM) kullanmaz.\n"
-            "• Referans ses klonlaması yapmaz, hazır standart Arapça neural sesleri kullanır."
+            lazy_tr("wizard.hizli_direkt_neural_tts_internet")
         ),
         "pip_paketler": ["edge-tts"],
     },
     {
         "kod": "XTTS_STUDIO",
-        "ad": "3. 🗣️ Coqui XTTS v2 Studio (Opsiyonel / Alternatif Çok Dilli Klonlama Motoru)",
-        "rozet": "⚠️ ALTERNATİF / DENEYSEL (Arapça Kalitesi Spark-TTS Kadar Yüksek Değildir)",
+        "ad": lazy_tr("wizard.3_coqui_xtts_v2_studio"),
+        "rozet": lazy_tr("wizard.alternatif_deneysel_arapca_kalitesi_spar"),
         "rozet_renk": "#f59e0b",
         "hf_repo": "tts_models/multilingual/multi-dataset/xtts_v2",
-        "gereksinim": "NVIDIA GPU (4GB+ VRAM) + coqui-tts Paketi",
-        "amac": "Metin Dökümü Olmayan Kısa Seslerden Deneysel Ses Rengi Kopyalama",
+        "gereksinim": lazy_tr("wizard.nvidia_gpu_4gb_vram_coqui"),
+        "amac": lazy_tr("wizard.metin_dokumu_olmayan_kisa_seslerden"),
         "aciklama": (
-            "17 dili destekleyen genel amaçlı bir modeldir. Ancak Arapça hareke hassasiyeti, mahreç netliği ve tonlama doğallığı "
-            "1. sıradaki Spark-TTS kadar yüksek değildir. Arapça ders materyalleri için 1. model (Spark-TTS) önerilir."
+            lazy_tr("wizard.17_dili_destekleyen_genel_amacli")
         ),
         "tooltip": (
-            "⚠️ GERÇEKÇİ KALİTE NOTU:\n"
-            "Coqui XTTS v2 genel amaçlı çok dilli bir model olduğu için Arapça hareke ve mahreç kalitesi\n"
-            "Spark-TTS kadar doğal değildir. Yalnızca alternatif/deneysel amaçla sunulmuştur."
+            lazy_tr("wizard.gercekci_kalite_notu_coqui_xtts")
         ),
         "pip_paketler": ["coqui-tts", "transformers==4.48.3", "accelerate==1.2.1", "six"],
     },
@@ -144,78 +171,78 @@ SES_MODELLERI_REHBERI: List[Dict[str, Any]] = [
 MODUL_KONTROL_LISTESI: List[Dict[str, Any]] = [
     {
         "id": "torch_cuda",
-        "ad": "PyTorch + CUDA (GPU Hızlandırıcı)",
+        "ad": lazy_tr("wizard.pytorch_cuda_gpu_hizlandirici"),
         "import_adi": "torch",
         "dist_adi": "torch",
-        "aciklama": "NVIDIA ekran kartı üzerinde yapay zeka ses sentezini çalıştıran ana motor.",
+        "aciklama": lazy_tr("wizard.nvidia_ekran_karti_uzerinde_yapay"),
         "kurulum_tipi": "torch_cu121",
         "zorunlu": True,
     },
     {
         "id": "torchaudio",
-        "ad": "Torchaudio (BiCodec MelSpectrogram)",
+        "ad": lazy_tr("wizard.torchaudio_bicodec_melspectrogram"),
         "import_adi": "torchaudio",
         "dist_adi": "torchaudio",
-        "aciklama": "Spark-TTS BiCodec ses çözücüsü için MelSpectrogram ve Resample modülü.",
+        "aciklama": lazy_tr("wizard.spark_tts_bicodec_ses_cozucusu"),
         "kurulum_tipi": "torchaudio_cu121",
         "zorunlu": True,
     },
     {
         "id": "transformers",
-        "ad": "Transformers 4.48.3 ve HuggingFace Hub",
+        "ad": lazy_tr("wizard.transformers_4_48_3_ve"),
         "import_adi": "transformers",
         "dist_adi": "transformers",
-        "aciklama": "IbrahimSalah/Arabic-TTS-Spark modelini indiren ve çalıştıran uyumlu model çatısı.",
+        "aciklama": lazy_tr("wizard.ibrahimsalah_arabic_tts_spark_modelini"),
         "kurulum_tipi": "pip",
         "pip_paketler": ["transformers==4.48.3", "accelerate==1.2.1", "huggingface_hub"],
         "zorunlu": True,
     },
     {
         "id": "studyo_dsp",
-        "ad": "5-Katmanlı Stüdyo DSP Paketleri",
+        "ad": lazy_tr("wizard.5_katmanli_studyo_dsp_paketleri"),
         "import_adi": "scipy",
         "dist_adi": "scipy",
-        "aciklama": "SoundFile, SciPy, Librosa ve Soxr (24kHz filtreleme, gürültü kapısı ve yüksek kaliteli resample).",
+        "aciklama": lazy_tr("wizard.soundfile_scipy_librosa_ve_soxr"),
         "kurulum_tipi": "pip",
         "pip_paketler": ["soundfile", "scipy", "librosa", "soxr", "einops", "einx", "omegaconf"],
         "zorunlu": True,
     },
     {
         "id": "edge_tts",
-        "ad": "Edge-TTS (⚡ Çevrimiçi Hızlı Direkt TTS)",
+        "ad": lazy_tr("wizard.edge_tts_cevrimici_hizli_direkt"),
         "import_adi": "edge_tts",
         "dist_adi": "edge-tts",
-        "aciklama": "İnternet üzerinden hızlı Arapça ses üretimi sağlayan çevrimiçi neural motor.",
+        "aciklama": lazy_tr("wizard.internet_uzerinden_hizli_arapca_ses"),
         "kurulum_tipi": "pip",
         "pip_paketler": ["edge-tts"],
         "zorunlu": True,
     },
     {
         "id": "openpyxl",
-        "ad": "OpenPyXL (Excel .xlsx Şablon Motoru)",
+        "ad": lazy_tr("wizard.openpyxl_excel_xlsx_sablon_motoru"),
         "import_adi": "openpyxl",
         "dist_adi": "openpyxl",
-        "aciklama": "Toplu seslendirme için renkli ve açılır listeli Excel (.xlsx) şablonları üretir.",
+        "aciklama": lazy_tr("wizard.toplu_seslendirme_icin_renkli_ve"),
         "kurulum_tipi": "pip",
         "pip_paketler": ["openpyxl"],
         "zorunlu": True,
     },
     {
         "id": "coqui_tts",
-        "ad": "Coqui TTS (Opsiyonel XTTS v2 Motoru)",
+        "ad": lazy_tr("wizard.coqui_tts_opsiyonel_xtts_v2"),
         "import_adi": "TTS",
         "dist_adi": "coqui-tts",
-        "aciklama": "Alternatif XTTS v2 çok dilli ses klonlama motoru (Transformers 4.48.3 kilidi korunarak kurulur).",
+        "aciklama": lazy_tr("wizard.alternatif_xtts_v2_cok_dilli"),
         "kurulum_tipi": "pip",
         "pip_paketler": ["coqui-tts", "transformers==4.48.3", "accelerate==1.2.1", "six"],
         "zorunlu": False,
     },
     {
         "id": "ffmpeg",
-        "ad": "FFmpeg (MP3 Dönüştürücü, Limiter ve Hız/Atempo)",
+        "ad": lazy_tr("wizard.ffmpeg_mp3_donusturucu_limiter_ve"),
         "import_adi": "ffmpeg_bin",
         "dist_adi": "ffmpeg",
-        "aciklama": "Üretilen sesleri kırpılmasız 192kbps MP3 formatına çevirmek ve hızını ayarlamak için sistem aracı.",
+        "aciklama": lazy_tr("wizard.uretilen_sesleri_kirpilmasiz_192kbps_mp3"),
         "kurulum_tipi": "ffmpeg",
         "zorunlu": True,
     },
@@ -268,16 +295,16 @@ class TekilKurulumWorker(QThread):
             for satir in self._aktif_proc.stdout:
                 if self._durdur_istegi:
                     self._aktif_proc.terminate()
-                    raise RuntimeError("Kurulum işlemi kullanıcı tarafından durduruldu.")
+                    raise RuntimeError(tr("wizard.kurulum_islemi_kullanici_tarafindan_durd"))
                 temiz = satir.strip()
                 if temiz:
                     son_satirlar.append(temiz)
                     self.log_sinyali.emit(f"   {temiz}")
         self._aktif_proc.wait()
         if self._durdur_istegi:
-            raise RuntimeError("Kurulum işlemi kullanıcı tarafından durduruldu.")
+            raise RuntimeError(tr("wizard.kurulum_islemi_kullanici_tarafindan_durd"))
         if self._aktif_proc.returncode != 0:
-            ozet_hata = "\n".join(son_satirlar[-4:]) if son_satirlar else f"Hata kodu: {self._aktif_proc.returncode}"
+            ozet_hata = "\n".join(son_satirlar[-4:]) if son_satirlar else tr("wizard.hata_kodu", returncode=self._aktif_proc.returncode)
             raise RuntimeError(ozet_hata)
 
     def run(self) -> None:
@@ -285,8 +312,8 @@ class TekilKurulumWorker(QThread):
             py_exe = _python_yorumlayici_bul()
 
             if self.gorev_tipi == "torch_cu121":
-                self.ilerleme_sinyali.emit(20, "PyTorch CUDA (2.5.1+cu121) kuruluyor / onarılıyor...")
-                self.log_sinyali.emit("📦 Çakışan torchvision kaldırılıp torch==2.5.1+cu121 kuruluyor...")
+                self.ilerleme_sinyali.emit(20, tr("wizard.pytorch_cuda_2_5_1"))
+                self.log_sinyali.emit(tr("wizard.cakisan_torchvision_kaldirilip_torch_2"))
                 subprocess.call(
                     [py_exe, "-m", "pip", "uninstall", "-y", "torchvision"],
                     creationflags=(subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0),
@@ -296,8 +323,8 @@ class TekilKurulumWorker(QThread):
                     "torch==2.5.1+cu121", "torchaudio==2.5.1+cu121",
                     "--index-url", "https://download.pytorch.org/whl/cu121"
                 ])
-                self.ilerleme_sinyali.emit(100, "PyTorch + Torchaudio CUDA hazır!")
-                self.tamamlandi_sinyali.emit(True, "PyTorch 2.5.1+cu121 ve Torchaudio başarıyla kuruldu.")
+                self.ilerleme_sinyali.emit(100, tr("wizard.pytorch_torchaudio_cuda_hazir"))
+                self.tamamlandi_sinyali.emit(True, tr("wizard.pytorch_2_5_1_cu121"))
                 return
 
             if self.gorev_tipi == "torchaudio_cu121":
@@ -306,37 +333,37 @@ class TekilKurulumWorker(QThread):
                 cuda_ek = "+cu121" if "+cu121" in torch.__version__ else ""
                 paket = f"torchaudio=={t_ver}{cuda_ek}"
                 self.ilerleme_sinyali.emit(30, f"{paket} kuruluyor...")
-                self.log_sinyali.emit(f"📦 Mevcut PyTorch korunarak {paket} kuruluyor...")
+                self.log_sinyali.emit(tr("wizard.mevcut_pytorch_korunarak_kuruluyor", paket=paket))
                 komut = [py_exe, "-m", "pip", "install", paket, "--no-deps"]
                 if cuda_ek:
                     komut += ["--index-url", "https://download.pytorch.org/whl/cu121"]
                 self._komut_calistir(komut)
-                self.ilerleme_sinyali.emit(100, "Torchaudio hazır!")
-                self.tamamlandi_sinyali.emit(True, f"{paket} başarıyla kuruldu!")
+                self.ilerleme_sinyali.emit(100, tr("wizard.torchaudio_hazir"))
+                self.tamamlandi_sinyali.emit(True, tr("wizard.basariyla_kuruldu", paket=paket))
                 return
 
             if self.gorev_tipi == "pip" and self.pip_paketler:
                 paket_metni = ", ".join(self.pip_paketler)
-                self.ilerleme_sinyali.emit(25, f"Paketler kuruluyor: {paket_metni}")
-                self.log_sinyali.emit(f"📦 Pip ile kuruluyor: {paket_metni}")
+                self.ilerleme_sinyali.emit(25, tr("wizard.paketler_kuruluyor", paket_metni=paket_metni))
+                self.log_sinyali.emit(tr("wizard.pip_ile_kuruluyor", paket_metni=paket_metni))
                 self._komut_calistir([py_exe, "-m", "pip", "install", *self.pip_paketler])
 
                 import torch
                 if shutil.which("nvidia-smi") and not torch.cuda.is_available():
-                    self.log_sinyali.emit("⚡ CUDA PyTorch kilidi korunuyor (torch==2.5.1+cu121)...")
+                    self.log_sinyali.emit(tr("wizard.cuda_pytorch_kilidi_korunuyor_torch"))
                     self._komut_calistir([
                         py_exe, "-m", "pip", "install",
                         "torch==2.5.1+cu121", "torchaudio==2.5.1+cu121", "--no-deps",
                         "--index-url", "https://download.pytorch.org/whl/cu121"
                     ])
 
-                self.ilerleme_sinyali.emit(100, "Paket kurulumu tamamlandı!")
-                self.tamamlandi_sinyali.emit(True, f"Kurulum başarıyla tamamlandı: {paket_metni}")
+                self.ilerleme_sinyali.emit(100, tr("wizard.paket_kurulumu_tamamlandi"))
+                self.tamamlandi_sinyali.emit(True, tr("wizard.kurulum_basariyla_tamamlandi", paket_metni=paket_metni))
                 return
 
             if self.gorev_tipi == "ffmpeg":
-                self.ilerleme_sinyali.emit(30, "FFmpeg winget üzerinden kontrol ediliyor / kuruluyor...")
-                self.log_sinyali.emit("🎞️ Windows Paket Yöneticisi (winget) ile FFmpeg kuruluyor...")
+                self.ilerleme_sinyali.emit(30, tr("wizard.ffmpeg_winget_uzerinden_kontrol_ediliyor"))
+                self.log_sinyali.emit(tr("wizard.windows_paket_yoneticisi_winget_ile"))
                 subprocess.call(
                     [
                         "winget", "install", "--id=Gyan.FFmpeg", "-e",
@@ -344,39 +371,39 @@ class TekilKurulumWorker(QThread):
                     ],
                     creationflags=(subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0),
                 )
-                self.ilerleme_sinyali.emit(100, "FFmpeg işlemi tamamlandı.")
+                self.ilerleme_sinyali.emit(100, tr("wizard.ffmpeg_islemi_tamamlandi"))
                 self.tamamlandi_sinyali.emit(
                     True,
-                    "FFmpeg kurulum komutu tamamlandı (Etkili olması için uygulamayı yeniden başlatabilirsiniz)."
+                    tr("wizard.ffmpeg_kurulum_komutu_tamamlandi_etkili")
                 )
                 return
 
             if self.gorev_tipi in ("model_indir", "ref_temizle"):
                 repo = str(self.hf_repo_id or "").strip()
-                self.ilerleme_sinyali.emit(25, "Referans sesler 24kHz DSP ön-temizliğinden geçiriliyor...")
+                self.ilerleme_sinyali.emit(25, tr("wizard.referans_sesler_24khz_dsp_on"))
                 temizlenen_sayisi = 0
                 eksik_yerlesik_sesler: List[str] = []
 
                 for ses_kaydi in self.config_manager.voice_pool:
                     if self._durdur_istegi:
-                        raise RuntimeError("İşlem kullanıcı tarafından durduruldu.")
+                        raise RuntimeError(tr("wizard.islem_kullanici_tarafindan_durduruldu"))
                     yol = self.config_manager.resolve_voice_path(ses_kaydi["id"])
                     if yol.exists() and yol.stat().st_size > 1000:
                         referans_sesi_on_temizle(yol)
                         temizlenen_sayisi += 1
-                        self.log_sinyali.emit(f"   🎵 Ön-temizlendi: {yol.name}")
+                        self.log_sinyali.emit(tr("wizard.on_temizlendi", name=yol.name))
                     elif ses_kaydi.get("yerlesik", False):
                         eksik_yerlesik_sesler.append(ses_kaydi.get("dosya", ses_kaydi["id"]))
 
                 if eksik_yerlesik_sesler:
                     self.log_sinyali.emit(
-                        f"   ℹ️ Not: {len(eksik_yerlesik_sesler)} yerleşik ses dosyası dizinde bulunamadı ({', '.join(eksik_yerlesik_sesler[:4])})."
+                        tr("wizard.not_yerlesik_ses_dosyasi_dizinde", eksik_yerlesik_sesler_count=len(eksik_yerlesik_sesler), v1=', '.join(eksik_yerlesik_sesler[:4]))
                     )
 
                 # Yalnızca açıkça bir HuggingFace repo kimliği verilmişse model indirme/doğrulama yap!
                 if repo and "/" in repo and not repo.startswith("tts_models"):
-                    self.ilerleme_sinyali.emit(60, f"HuggingFace modeli indiriliyor / doğrulanıyor: {repo}")
-                    self.log_sinyali.emit(f"📥 Model dosyaları kontrol ediliyor: {repo}")
+                    self.ilerleme_sinyali.emit(60, tr("wizard.huggingface_modeli_indiriliyor_dogrulani", repo=repo))
+                    self.log_sinyali.emit(tr("wizard.model_dosyalari_kontrol_ediliyor", repo=repo))
                     import huggingface_hub.file_download
                     # Windows Administrator hesaplarında bozuk symlink ([Errno 22] Invalid argument) oluşmasını önler
                     huggingface_hub.file_download.are_symlinks_supported = lambda *a, **kw: False
@@ -389,28 +416,28 @@ class TekilKurulumWorker(QThread):
                             if len(f_kontrol.read(16)) == 0:
                                 raise OSError("config.json boş")
                     except OSError as os_err:
-                        self.log_sinyali.emit(f"🔄 Bozuk model önbelleği algılandı ({os_err}), temizlenip yeniden indiriliyor...")
+                        self.log_sinyali.emit(tr("wizard.bozuk_model_onbellegi_algilandi_temizlen", os_err=os_err))
                         hf_kok = Path.home() / ".cache" / "huggingface" / "hub" / f"models--{repo.replace('/', '--')}"
                         if hf_kok.exists():
                             shutil.rmtree(hf_kok, ignore_errors=True)
                         yerel_yol = snapshot_download(repo_id=repo, force_download=True)
 
-                    self.log_sinyali.emit(f"✅ Model çevrimdışı kullanıma hazır: {yerel_yol}")
-                    self.ilerleme_sinyali.emit(100, "Model ve referans sesler hazır!")
+                    self.log_sinyali.emit(tr("wizard.model_cevrimdisi_kullanima_hazir", yerel_yol=yerel_yol))
+                    self.ilerleme_sinyali.emit(100, tr("wizard.model_ve_referans_sesler_hazir"))
                     self.tamamlandi_sinyali.emit(
                         True,
-                        f"'{repo}' modeli ve {temizlenen_sayisi} referans ses önbelleği başarıyla doğrulandı!",
+                        tr("wizard.modeli_ve_referans_ses_onbellegi", repo=repo, temizlenen_sayisi=temizlenen_sayisi),
                     )
                 else:
-                    self.ilerleme_sinyali.emit(100, "Referans ses ön-temizliği tamamlandı!")
+                    self.ilerleme_sinyali.emit(100, tr("wizard.referans_ses_on_temizligi_tamamlandi"))
                     self.tamamlandi_sinyali.emit(
                         True,
-                        f"Toplam {temizlenen_sayisi} referans ses dosyası 24kHz standardında ön-temizlikten geçirilip önbelleğe alındı!",
+                        tr("wizard.toplam_referans_ses_dosyasi_24khz", temizlenen_sayisi=temizlenen_sayisi),
                     )
                 return
 
         except Exception as e:
-            self.log_sinyali.emit(f"❌ İşlem durduruldu / hata:\n{e}")
+            self.log_sinyali.emit(tr("wizard.islem_durduruldu_hata", e=e))
             self.tamamlandi_sinyali.emit(False, str(e))
 
 
@@ -424,7 +451,7 @@ class SetupWizardDialog(QDialog):
         self.ana_pencere = parent
         self.worker: Optional[TekilKurulumWorker] = None
 
-        self.setWindowTitle("⚙️ Muallimun Stüdyo — Ses Modelleri Rehberi, Kütüphane (Tıkla-Kur) ve Referans Denetimi")
+        bind_window_title(self, "wizard.muallimun_studyo_ses_modelleri_rehberi")
         self.setMinimumSize(980, 600)
         self.resize(1100, 640)
 
@@ -491,12 +518,12 @@ class SetupWizardDialog(QDialog):
         ana_layout.setSpacing(8)
 
         ust_bar = QHBoxLayout()
-        self.lbl_gpu = QLabel("🚀 GPU: Kontrol ediliyor...")
-        self.lbl_gpu.setToolTip("Bilgisayarınızdaki aktif grafik işlemci (GPU), kullanılan model belleği ve gerçek boş VRAM durumu.")
+        self.lbl_gpu = bind_text(QLabel(), "wizard.gpu_kontrol_ediliyor")
+        bind_tooltip(self.lbl_gpu, "wizard.bilgisayarinizdaki_aktif_grafik_islemci")
         self.lbl_gpu.setStyleSheet("color: #10b981; font-weight: bold; font-size: 9.5pt;")
 
         self.lbl_onerilen_bilgi = QLabel("")
-        self.lbl_onerilen_bilgi.setToolTip("Donanım gücünüze ve boş VRAM miktarına göre önerilen çalışma kademesi.")
+        bind_tooltip(self.lbl_onerilen_bilgi, "wizard.donanim_gucunuze_ve_bos_vram")
         self.lbl_onerilen_bilgi.setStyleSheet(
             "background-color: #1e293b; color: #38bdf8; padding: 4px 10px; border-radius: 5px; font-weight: bold; font-size: 9pt;"
         )
@@ -506,17 +533,17 @@ class SetupWizardDialog(QDialog):
         ana_layout.addLayout(ust_bar)
 
         self.tabs = QTabWidget()
-        self.tabs.addTab(self._sekme_1_model_secim_merkezi(), "🧠 1. Ses Modelleri Seçimi && Rehberi")
+        add_tab(self.tabs, self._sekme_1_model_secim_merkezi(), "wizard.1_ses_modelleri_secimi_rehberi")
         self.tabs.setTabToolTip(
-            0, "⭐ Önerilen Spark-TTS klonlama motoru ile çevrimiçi Hızlı Direkt TTS arasında seçim yapın."
+            0, tr("wizard.onerilen_spark_tts_klonlama_motoru")
         )
-        self.tabs.addTab(self._sekme_2_kutuphane_tikla_kur(), "📦 2. Modül && Kütüphane Durumu (Tıkla-Kur)")
+        add_tab(self.tabs, self._sekme_2_kutuphane_tikla_kur(), "wizard.2_modul_kutuphane_durumu_tikla")
         self.tabs.setTabToolTip(
-            1, "Eksik veya onarılması gereken Python kütüphanelerini ve FFmpeg aracını tek tıkla kurun."
+            1, tr("wizard.eksik_veya_onarilmasi_gereken_python")
         )
-        self.tabs.addTab(self._sekme_3_referans_ses_denetimi(), "🎵 3. 8 Stüdyo Referans Sesi Denetimi")
+        add_tab(self.tabs, self._sekme_3_referans_ses_denetimi(), "wizard.3_8_studyo_referans_sesi")
         self.tabs.setTabToolTip(
-            2, "8 stüdyo referans sesinin varlığını kontrol edin, dinleyin ve 24kHz ön-temizlikten geçirin."
+            2, tr("wizard.8_studyo_referans_sesinin_varligini")
         )
         ana_layout.addWidget(self.tabs, stretch=1)
 
@@ -527,7 +554,7 @@ class SetupWizardDialog(QDialog):
         self.progress_bar.setValue(0)
         prog_bar_layout.addWidget(self.progress_bar, stretch=1)
 
-        self.btn_islem_durdur = QPushButton("⏹️ İşlemi Durdur")
+        self.btn_islem_durdur = bind_text(QPushButton(), "wizard.islemi_durdur")
         self.btn_islem_durdur.setFixedHeight(24)
         self.btn_islem_durdur.setEnabled(False)
         self.btn_islem_durdur.setStyleSheet("background-color: #dc2626; color: white; padding: 2px 12px;")
@@ -538,18 +565,18 @@ class SetupWizardDialog(QDialog):
         self.txt_log = QTextEdit()
         self.txt_log.setReadOnly(True)
         self.txt_log.setFixedHeight(78)
-        self.txt_log.setPlaceholderText("Kurulum ve model doğrulama çıktıları burada görünür...")
+        bind_placeholder(self.txt_log, "wizard.kurulum_ve_model_dogrulama_ciktilari")
         ana_layout.addWidget(self.txt_log)
 
         btn_layout = QHBoxLayout()
-        self.btn_yenile = QPushButton("🔄 Tüm Durumları Yenile")
+        self.btn_yenile = bind_text(QPushButton(), "wizard.tum_durumlari_yenile")
         self.btn_yenile.clicked.connect(self.sistem_durumunu_yenile)
 
-        self.btn_varsayilan_spark = QPushButton("⭐ Önerilen Spark-TTS Modelini Varsayılan Yap")
+        self.btn_varsayilan_spark = bind_text(QPushButton(), "wizard.onerilen_spark_tts_modelini_varsayilan")
         self.btn_varsayilan_spark.setStyleSheet("background-color: #0284c7; padding: 7px 14px;")
         self.btn_varsayilan_spark.clicked.connect(self._spark_varsayilan_sec)
 
-        self.btn_kapat = QPushButton("Seçimi Kaydet ve Stüdyoya Dön ➡️")
+        self.btn_kapat = bind_text(QPushButton(), "wizard.secimi_kaydet_ve_studyoya_don")
         self.btn_kapat.setStyleSheet("background-color: #059669; padding: 7px 18px;")
         self.btn_kapat.clicked.connect(self._kaydet_ve_kapat)
 
@@ -566,7 +593,7 @@ class SetupWizardDialog(QDialog):
                 break
         self.config_manager.user_settings["aktif_motor_tercihi"] = "SPARK_ARABIC"
         self.config_manager.save_user_settings()
-        self.txt_log.append("⭐ 'IbrahimSalah/Arabic-TTS-Spark' ana stüdyo motoru olarak seçildi.")
+        self.txt_log.append(tr("wizard.ibrahimsalah_arabic_tts_spark_ana"))
 
     def _sekme_1_model_secim_merkezi(self) -> QWidget:
         sayfa = QWidget()
@@ -574,11 +601,7 @@ class SetupWizardDialog(QDialog):
         dis_layout.setContentsMargins(12, 8, 12, 8)
         dis_layout.setSpacing(8)
 
-        aciklama = QLabel(
-            "💡 <b>Stüdyo Seslendirme Motoru Rehberi:</b> En yüksek Arapça telaffuz, hareke hassasiyeti ve ses klonlama kalitesi için "
-            "<b>1. ⭐ Spark-TTS (Önerilen)</b> modelini; ekran kartı kullanmadan çevrimiçi hızlı üretim için "
-            "<b>2. ⚡ Hızlı Direkt Neural TTS</b> modunu seçebilirsiniz:"
-        )
+        aciklama = bind_text(QLabel(), "wizard.studyo_seslendirme_motoru_rehberi_en")
         aciklama.setWordWrap(True)
         dis_layout.addWidget(aciklama)
 
@@ -590,7 +613,7 @@ class SetupWizardDialog(QDialog):
         for idx, m in enumerate(SES_MODELLERI_REHBERI):
             kart = QFrame()
             kart.setObjectName("modelKartOnerilen" if m["kod"] == "SPARK_ARABIC" else "modelKart")
-            kart.setToolTip(m.get("tooltip", ""))
+            bind_tooltip(kart, m["tooltip"].key) if isinstance(m.get("tooltip"), LazyText) else kart.setToolTip(str(m.get("tooltip", "")))
             k_v = QVBoxLayout(kart)
             k_v.setContentsMargins(12, 8, 12, 8)
             k_v.setSpacing(4)
@@ -598,23 +621,23 @@ class SetupWizardDialog(QDialog):
             ust_satir = QHBoxLayout()
             ust_satir.setSpacing(8)
 
-            rb = QRadioButton(m["ad"])
+            rb = bind_text(QRadioButton(), m["ad"].key) if isinstance(m["ad"], LazyText) else QRadioButton(str(m["ad"]))
             rb.setCursor(Qt.PointingHandCursor)
             rb.setProperty("model_kodu", m["kod"])
-            rb.setToolTip(m.get("tooltip", ""))
+            bind_tooltip(rb, m["tooltip"].key) if isinstance(m.get("tooltip"), LazyText) else rb.setToolTip(str(m.get("tooltip", "")))
             if m["kod"] == aktif_motor:
                 rb.setChecked(True)
             self.model_radio_grup.addButton(rb, idx)
             ust_satir.addWidget(rb, stretch=1)
 
-            lbl_rozet = QLabel(m["rozet"])
+            lbl_rozet = bind_text(QLabel(), m["rozet"].key) if isinstance(m["rozet"], LazyText) else QLabel(str(m["rozet"]))
             lbl_rozet.setStyleSheet(
                 f"background-color: {m['rozet_renk']}; color: #ffffff; padding: 3px 9px; "
                 "border-radius: 4px; font-size: 8pt; font-weight: bold;"
             )
             ust_satir.addWidget(lbl_rozet)
 
-            btn_model_kur = QPushButton("📥 Doğrula / Kur")
+            btn_model_kur = bind_text(QPushButton(), "wizard.dogrula_kur")
             btn_model_kur.setFixedHeight(26)
             btn_model_kur.setFixedWidth(130)
             btn_model_kur.clicked.connect(lambda checked=False, model_bilgi=m: self._secili_modeli_kur(model_bilgi))
@@ -625,19 +648,19 @@ class SetupWizardDialog(QDialog):
             orta_satir.setContentsMargins(24, 0, 0, 0)
             orta_satir.setSpacing(8)
 
-            lbl_amac = QLabel(f"🎯 <b>Kullanım Amacı:</b> <span style='color:#10b981; font-weight:bold;'>{m['amac']}</span>")
+            lbl_amac = bind_text(QLabel(), "wizard.kullanim_amaci", amac=m['amac'])
             lbl_amac.setWordWrap(True)
             lbl_amac.setStyleSheet("font-size: 8.8pt;")
             orta_satir.addWidget(lbl_amac, stretch=1)
 
-            lbl_req = QLabel(f"⚙️ {m['gereksinim']}")
+            lbl_req = bind_text(QLabel(), "wizard.text", gereksinim=m['gereksinim'])
             lbl_req.setStyleSheet(
                 "background-color: #1e293b; color: #fbbf24; padding: 2px 8px; border-radius: 4px; font-size: 8pt; font-weight: bold;"
             )
             orta_satir.addWidget(lbl_req)
             k_v.addLayout(orta_satir)
 
-            lbl_detay = QLabel(f"ℹ️ {m['aciklama']}")
+            lbl_detay = bind_text(QLabel(), "wizard.text_2", aciklama=m['aciklama'])
             lbl_detay.setWordWrap(True)
             lbl_detay.setStyleSheet("font-size: 8.5pt; margin-left: 24px;")
             k_v.addWidget(lbl_detay)
@@ -654,14 +677,11 @@ class SetupWizardDialog(QDialog):
         layout.setSpacing(8)
 
         ust_bilgi = QHBoxLayout()
-        lbl = QLabel(
-            "Sisteminizdeki tüm ses, yapay zeka ve DSP modüllerinin kurulum durumunu aşağıda görebilir, "
-            "eksik olanları <b>'⚡ Tıkla Kur'</b> butonuyla tek tek kurabilirsiniz:"
-        )
+        lbl = bind_text(QLabel(), "wizard.sisteminizdeki_tum_ses_yapay_zeka")
         lbl.setWordWrap(True)
         ust_bilgi.addWidget(lbl, stretch=1)
 
-        btn_hepsini_dogrula = QPushButton("⚡ Ana Spark-TTS Modelini ve Referans Sesleri Doğrula")
+        btn_hepsini_dogrula = bind_text(QPushButton(), "wizard.ana_spark_tts_modelini_ve")
         btn_hepsini_dogrula.setStyleSheet("background-color: #059669; padding: 7px 14px;")
         btn_hepsini_dogrula.clicked.connect(
             lambda: self._gorev_baslat("model_indir", hf_repo_id=SPARK_HF_MODEL_ID)
@@ -671,13 +691,7 @@ class SetupWizardDialog(QDialog):
 
         self.tablo_moduller = QTableWidget(len(MODUL_KONTROL_LISTESI), 5)
         self.tablo_moduller.verticalHeader().setDefaultSectionSize(36)
-        self.tablo_moduller.setHorizontalHeaderLabels([
-            "Modül / Kütüphane Adı",
-            "Durum ve Sürüm",
-            "Ne İşe Yarar? (Kullanım Amacı)",
-            "Tür",
-            "İşlem",
-        ])
+        bind_header_labels(self.tablo_moduller, ["wizard.modul_kutuphane_adi", "wizard.durum_ve_surum", "wizard.ne_ise_yarar_kullanim_amaci", "wizard.tur", "wizard.islem"])
         self.tablo_moduller.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tablo_moduller.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.tablo_moduller.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
@@ -694,10 +708,10 @@ class SetupWizardDialog(QDialog):
         layout.setSpacing(8)
 
         ust = QHBoxLayout()
-        ust.addWidget(QLabel("Stüdyo Referans Ses Havuzu ve 24kHz Ön-Temizlik Durumu:"))
+        ust.addWidget(bind_text(QLabel(), "wizard.studyo_referans_ses_havuzu_ve"))
         ust.addStretch()
-        btn_on_temizle = QPushButton("✨ Tüm Referans Sesleri 24kHz Ön-Temizlikten Geçir")
-        btn_on_temizle.setToolTip("Model indirmeden yalnızca mevcut referans ses dosyalarını 24kHz standardında ön-temizlikten geçirir.")
+        btn_on_temizle = bind_text(QPushButton(), "wizard.tum_referans_sesleri_24khz_on")
+        bind_tooltip(btn_on_temizle, "wizard.model_indirmeden_yalnizca_mevcut_referan")
         btn_on_temizle.setStyleSheet("background-color: #059669;")
         btn_on_temizle.clicked.connect(lambda: self._gorev_baslat("ref_temizle", hf_repo_id=None))
         ust.addWidget(btn_on_temizle)
@@ -705,9 +719,8 @@ class SetupWizardDialog(QDialog):
 
         self.tablo_ref = QTableWidget(0, 5)
         self.tablo_ref.verticalHeader().setDefaultSectionSize(38)
-        self.tablo_ref.setHorizontalHeaderLabels([
-            "Ses Adı / Rol", "Dosya Adı", "Durum", "Referans Seste Okunan Arapça Metin (Prompt Text)", "Dinle"
-        ])
+        bind_header_labels(self.tablo_ref, ["wizard.ses_adi_rol", "wizard.dosya_adi", "shared.durum", "wizard.referans_seste_okunan_arapca_metin", "wizard.dinle"])
+        bind_status_column(self.tablo_ref, 2)
         self.tablo_ref.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tablo_ref.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.tablo_ref.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
@@ -718,22 +731,31 @@ class SetupWizardDialog(QDialog):
         return sayfa
 
     def _modul_durumu_sorgula(self, m: Dict[str, Any]) -> tuple[bool, str]:
+        """(kurulu_mu, yerelleştirilmiş durum metni). Dil-bağımsız seviye kodu
+        ("ok"/"warn"/"missing") ``self._son_modul_seviyeleri`` sözlüğüne yazılır."""
+        kurulu_mu, seviye, metin = self._modul_durum_kodu_sorgula(m)
+        if not hasattr(self, "_son_modul_seviyeleri"):
+            self._son_modul_seviyeleri = {}
+        self._son_modul_seviyeleri[str(m.get("id", m.get("import_adi", "")))] = seviye
+        return kurulu_mu, metin
+
+    def _modul_durum_kodu_sorgula(self, m: Dict[str, Any]) -> tuple[bool, str, str]:
         imp = m["import_adi"]
         dist_adi = m.get("dist_adi", imp)
 
         if imp == "ffmpeg_bin":
             yol = shutil.which("ffmpeg")
-            return (True, "✅ Kurulu (PATH)") if yol else (False, "⚠️ Eksik (MP3 İçin Gerekli)")
+            return (True, "ok", tr("wizard.kurulu_path")) if yol else (False, "warn", tr("wizard.eksik_mp3_icin_gerekli"))
 
         if imp == "torch":
             try:
                 import torch
                 ver = torch.__version__
                 if torch.cuda.is_available():
-                    return True, f"✅ {ver} (CUDA Aktif)"
-                return False, f"⚠️ {ver} (Sadece CPU)"
+                    return True, "ok", tr("wizard.cuda_aktif", ver=ver)
+                return False, "warn", tr("wizard.sadece_cpu", ver=ver)
             except Exception:
-                return False, "❌ Kurulu Değil"
+                return False, "missing", tr("wizard.kurulu_degil_2")
 
         if imp == "torchaudio":
             try:
@@ -741,11 +763,11 @@ class SetupWizardDialog(QDialog):
                 ver = getattr(torchaudio, "__version__", "Aktif")
                 try:
                     importlib.metadata.version("torchaudio")
-                    return True, f"✅ {ver} (Resmi Paket)"
+                    return True, "ok", tr("wizard.resmi_paket", ver=ver)
                 except Exception:
-                    return True, "✅ Dahili MelSpectrogram Aktif"
+                    return True, "ok", tr("wizard.dahili_melspectrogram_aktif")
             except Exception:
-                return False, "❌ Eksik"
+                return False, "missing", tr("wizard.eksik")
 
         try:
             mod = importlib.import_module(imp)
@@ -757,41 +779,44 @@ class SetupWizardDialog(QDialog):
                         break
                     except Exception:
                         pass
-            return True, f"✅ {ver or 'Kurulu'}"
+            return True, "ok", tr("wizard.installed_version", ver=str(ver or tr("wizard.installed")))
         except Exception:
-            return False, "⚪ Kurulu Değil"
+            return False, "missing", tr("wizard.kurulu_degil")
 
     def sistem_durumunu_yenile(self) -> None:
         gpu_bilgi = gpu_vram_durumu_getir()
         self.lbl_gpu.setText(gpu_bilgi["metin"])
         prof_detay = gpu_bilgi.get("profil_detay", {})
-        self.lbl_onerilen_bilgi.setText(f"Önerilen Kademe: {prof_detay.get('ad', 'Otomatik')}")
+        bind_text(self.lbl_onerilen_bilgi, "wizard.onerilen_kademe", v1=prof_detay.get('ad', 'Otomatik'))
 
+        self._son_modul_seviyeleri = {}
         for r_idx, m in enumerate(MODUL_KONTROL_LISTESI):
             kurulu_mu, durum_metni = self._modul_durumu_sorgula(m)
             zorunlu_mu = bool(m.get("zorunlu", True))
 
-            ad_item = QTableWidgetItem(m["ad"])
-            ad_item.setToolTip(m["aciklama"])
+            ad_item = QTableWidgetItem(str(m["ad"]))
+            ad_item.setToolTip(str(m["aciklama"]))
             self.tablo_moduller.setItem(r_idx, 0, ad_item)
 
             durum_item = QTableWidgetItem(durum_metni)
-            if "✅" in durum_metni:
+            # Renk kararı görünen metinden değil, dil-bağımsız seviye kodundan verilir.
+            seviye = self._son_modul_seviyeleri.get(str(m.get("id", m.get("import_adi", ""))), "")
+            if seviye == "ok":
                 durum_item.setForeground(QColor("#10b981"))
-            elif "⚠️" in durum_metni:
+            elif seviye == "warn":
                 durum_item.setForeground(QColor("#f59e0b"))
             else:
                 durum_item.setForeground(QColor("#ef4444") if zorunlu_mu else QColor("#94a3b8"))
             self.tablo_moduller.setItem(r_idx, 1, durum_item)
 
-            aciklama_item = QTableWidgetItem(m["aciklama"])
-            aciklama_item.setToolTip(m["aciklama"])
+            aciklama_item = QTableWidgetItem(str(m["aciklama"]))
+            aciklama_item.setToolTip(str(m["aciklama"]))
             self.tablo_moduller.setItem(r_idx, 2, aciklama_item)
             self.tablo_moduller.setItem(
-                r_idx, 3, QTableWidgetItem("Zorunlu" if zorunlu_mu else "Opsiyonel")
+                r_idx, 3, QTableWidgetItem(tr("wizard.required") if zorunlu_mu else tr("wizard.optional"))
             )
 
-            btn_kur = QPushButton("🔄 Onar" if kurulu_mu else "⚡ Tıkla Kur")
+            btn_kur = QPushButton(tr("wizard.onar") if kurulu_mu else tr("wizard.tikla_kur"))
             btn_kur.setFixedHeight(26)
             if not kurulu_mu:
                 btn_kur.setStyleSheet("background-color: #059669; color: white;")
@@ -810,7 +835,7 @@ class SetupWizardDialog(QDialog):
             self.tablo_ref.setItem(row_idx, 0, QTableWidgetItem(ses.get("ad", ses["id"])))
             self.tablo_ref.setItem(row_idx, 1, QTableWidgetItem(dosya_adi_str))
 
-            durum_item = QTableWidgetItem("✅ Hazır" if var_mi else "❌ Dosya Eksik")
+            durum_item = set_status_item(QTableWidgetItem(), STATUS_EXISTING if var_mi else STATUS_MISSING)
             durum_item.setForeground(QColor("#10b981") if var_mi else QColor("#ef4444"))
             self.tablo_ref.setItem(row_idx, 2, durum_item)
 
@@ -820,7 +845,7 @@ class SetupWizardDialog(QDialog):
             metin_item.setToolTip(ses.get("ref_metin", ""))
             self.tablo_ref.setItem(row_idx, 3, metin_item)
 
-            btn_dinle = QPushButton("🔊 Dinle")
+            btn_dinle = bind_text(QPushButton(), "batch.dinle")
             btn_dinle.setFixedHeight(26)
             btn_dinle.setEnabled(var_mi)
             btn_dinle.clicked.connect(lambda checked=False, p=str(yol): self._ses_cal(p))
@@ -830,21 +855,18 @@ class SetupWizardDialog(QDialog):
         kurulu_mu, durum_metni = self._modul_durumu_sorgula(modul_bilgi)
         if getattr(sys, "frozen", False):
             if kurulu_mu:
-                self.txt_log.append(f"✅ '{modul_bilgi['ad']}' stüdyo paketi içinde zaten kurulu ve aktif: {durum_metni}")
+                self.txt_log.append(tr("wizard.studyo_paketi_icinde_zaten_kurulu", ad=modul_bilgi['ad'], durum_metni=durum_metni))
                 QMessageBox.information(
                     self,
-                    "Modül Hazır ve Aktif",
-                    f"✅ '{modul_bilgi['ad']}' uygulama paketi içinde zaten kurulu ve sorunsuz çalışıyor!\n\n"
-                    f"Durum: {durum_metni}",
+                    tr("wizard.modul_hazir_ve_aktif"),
+                    tr("wizard.uygulama_paketi_icinde_zaten_kurulu", ad=modul_bilgi['ad'], durum_metni=durum_metni),
                 )
                 return
             if modul_bilgi.get("id") == "coqui_tts":
                 QMessageBox.information(
                     self,
-                    "Opsiyonel Modül Bilgilendirmesi",
-                    "ℹ️ Coqui XTTS v2 yalnızca Python 3.12 geliştirici ortamında opsiyonel olarak kurulabilir.\n\n"
-                    "En yüksek Arapça ses klonlama kalitesi için 1. sıradaki '⭐ Spark-TTS' motorunu veya "
-                    "çevrimiçi hızlı üretim için 2. sıradaki '⚡ Hızlı Direkt TTS' motorunu kullanabilirsiniz.",
+                    tr("wizard.opsiyonel_modul_bilgilendirmesi"),
+                    tr("wizard.coqui_xtts_v2_yalnizca_python"),
                 )
                 return
 
@@ -864,26 +886,24 @@ class SetupWizardDialog(QDialog):
                     if btn.property("model_kodu") == "FAST_DIRECT_TTS":
                         btn.setChecked(True)
                         break
-                self.txt_log.append("✅ '2. ⚡ Hızlı Direkt Neural TTS (edge-tts)' kurulu ve kullanıma hazır!")
+                self.txt_log.append(tr("wizard.2_hizli_direkt_neural_tts_2"))
                 QMessageBox.information(
                     self,
-                    "Motor Hazır",
-                    "✅ '2. ⚡ Hızlı Direkt Neural TTS' motoru uygulama içinde zaten kurulu ve kullanıma hazırdır!",
+                    tr("wizard.motor_hazir"),
+                    tr("wizard.2_hizli_direkt_neural_tts_3"),
                 )
             except ImportError:
                 self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
         elif kod == "XTTS_STUDIO" and getattr(sys, "frozen", False):
             try:
                 import TTS  # noqa: F401
-                QMessageBox.information(self, "Motor Hazır", "✅ Coqui XTTS v2 modülü kurulu ve hazırdır.")
+                QMessageBox.information(self, tr("wizard.motor_hazir"), tr("wizard.coqui_xtts_v2_modulu_kurulu"))
             except ImportError:
                 self._spark_varsayilan_sec()
                 QMessageBox.information(
                     self,
-                    "Opsiyonel Motor Bilgilendirmesi",
-                    "ℹ️ 3. sıradaki Coqui XTTS v2 opsiyonel bir alternatif motordur ve hazır EXE paketinde yer almaz.\n\n"
-                    "En yüksek Arapça mahreç ve ses klonlama kalitesi için 1. sıradaki '⭐ Spark-TTS (Önerilen)' motoru "
-                    "otomatik olarak seçilmiştir.",
+                    tr("wizard.opsiyonel_motor_bilgilendirmesi"),
+                    tr("wizard.3_siradaki_coqui_xtts_v2"),
                 )
         else:
             self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
@@ -895,13 +915,13 @@ class SetupWizardDialog(QDialog):
         hf_repo_id: Optional[str] = None,
     ) -> None:
         if self.worker and self.worker.isRunning():
-            QMessageBox.information(self, "İşlem Sürüyor", "Lütfen mevcut kurulum işleminin bitmesini bekleyin.")
+            QMessageBox.information(self, tr("batch.islem_suruyor"), tr("wizard.lutfen_mevcut_kurulum_isleminin_bitmesin"))
             return
 
         self.btn_yenile.setEnabled(False)
         self.btn_islem_durdur.setEnabled(True)
         self.txt_log.clear()
-        self.txt_log.append(f"⏳ İşlem başlatıldı: {gorev_tipi}...")
+        self.txt_log.append(tr("wizard.islem_baslatildi", gorev_tipi=gorev_tipi))
 
         self.worker = TekilKurulumWorker(
             gorev_tipi=gorev_tipi,
@@ -917,7 +937,7 @@ class SetupWizardDialog(QDialog):
     def _aktif_islemi_durdur(self) -> None:
         if self.worker and self.worker.isRunning():
             self.btn_islem_durdur.setEnabled(False)
-            self.txt_log.append("⏹️ Durdurma isteği gönderildi...")
+            self.txt_log.append(tr("wizard.durdurma_istegi_gonderildi"))
             self.worker.durdur()
 
     def _ilerleme_guncelle(self, yuzde: int, mesaj: str) -> None:
@@ -929,11 +949,11 @@ class SetupWizardDialog(QDialog):
         self.btn_islem_durdur.setEnabled(False)
         self.sistem_durumunu_yenile()
         if basarili:
-            QMessageBox.information(self, "İşlem Tamamlandı", mesaj)
+            QMessageBox.information(self, tr("wizard.islem_tamamlandi"), mesaj)
         else:
             self.progress_bar.setValue(0)
-            self.progress_bar.setFormat("Durduruldu / Uyarılı")
-            QMessageBox.warning(self, "Kurulum Bilgilendirmesi", mesaj)
+            bind_format(self.progress_bar, "wizard.durduruldu_uyarili")
+            QMessageBox.warning(self, tr("wizard.kurulum_bilgilendirmesi"), mesaj)
 
     def _ses_cal(self, dosya_yolu: str) -> None:
         if self.ana_pencere and hasattr(self.ana_pencere, "ses_dosyasini_cal"):

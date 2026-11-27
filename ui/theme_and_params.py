@@ -43,6 +43,26 @@ from core.studyo_motoru import (
     arapca_harekeleri_soy,
     hareke_siralamasini_normallestir,
 )
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+)
 
 APP_VERSION = "2.0.0"
 VARSAYILAN_GITHUB_REPO = "muallimun/LumaVox-Studio"
@@ -119,280 +139,257 @@ def profesyonel_arapca_font_olustur(punto: Optional[int] = None, kalin: bool = F
 # ==============================================================================
 DSP_VE_PRESET_PARAMETRE_REHBERI: Dict[str, Dict[str, str]] = {
     "preset_modu": {
-        "baslik": "🎛️ Düzenlenecek İçerik Modu (Preset)",
-        "kategori": "Genel Mod Seçimi",
-        "ozet": "Hangi içerik türünün (Tek Kelime, Cümle, Atasözü, Diyalog veya Uzun Metin) ses ve filtre ayarlarını düzenleyeceğinizi seçer.",
+        "baslik": lazy_tr("params.duzenlenecek_icerik_modu_preset"),
+        "kategori": lazy_tr("params.genel_mod_secimi"),
+        "ozet": lazy_tr("params.hangi_icerik_turunun_tek_kelime"),
         "ne_ise_yarar": (
-            "Uygulamadaki 5 içerik türünün her biri farklı okuma hızı ve ses temizleme ayarlarına sahiptir. "
-            "Örneğin 'Tek Kelime' modu daha tane tane ve net okurken, 'Diyalog' modu daha canlı ve akıcı okur."
+            lazy_tr("params.uygulamadaki_5_icerik_turunun_her")
         ),
-        "artirilirsa": "Seçtiğiniz modun kayıtlı ayarları ekrana yüklenir.",
-        "azaltilirsa": "'Seçili Modu Fabrika Ayarlarına Sıfırla' butonuyla ilk kurulum değerlerine dönebilirsiniz.",
-        "onerilen": "Düzenlemek istediğiniz içerik türünü seçip alttaki 'Kaydet' butonuna basın.",
+        "artirilirsa": lazy_tr("params.sectiginiz_modun_kayitli_ayarlari_ekrana"),
+        "azaltilirsa": lazy_tr("params.secili_modu_fabrika_ayarlarina_sifirla"),
+        "onerilen": lazy_tr("params.duzenlemek_istediginiz_icerik_turunu_sec"),
     },
     "hiz": {
-        "baslik": "⚡ Okuma Hızı (Atempo / Speed)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Seslendirmenin ne kadar hızlı veya yavaş okunacağını belirler (Sesin kalınlığını/inceliğini bozmaz).",
+        "baslik": lazy_tr("params.okuma_hizi_atempo_speed"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.seslendirmenin_ne_kadar_hizli_veya"),
         "ne_ise_yarar": (
-            "Arapça ders materyallerinde öğrencilerin harfleri ve harekeleri rahatça duyabilmesi için konuşma hızını ayarlar. "
-            "0.89x – 0.96x aralığında ses sündürme filtresi devreye girmeden referans konuşmacının en doğal ritmi korunur."
+            lazy_tr("params.arapca_ders_materyallerinde_ogrencilerin")
         ),
-        "artirilirsa": "Konuşma hızlanır (Örn: 1.05x canlı ve hızlı konuşma sağlar).",
-        "azaltilirsa": "Konuşma yavaşlar, kelimeler daha tane tane duyulur (Örn: 0.85x – 0.90x).",
-        "onerilen": "Tek Kelime: 0.90 | Cümle: 0.92 | Atasözü: 0.89 | Diyalog: 0.94 | Uzun Metin: 0.92",
+        "artirilirsa": lazy_tr("params.konusma_hizlanir_orn_1_05x"),
+        "azaltilirsa": lazy_tr("params.konusma_yavaslar_kelimeler_daha_tane"),
+        "onerilen": lazy_tr("params.tek_kelime_0_90_cumle"),
     },
     "temperature": {
-        "baslik": "🌡️ Sıcaklık (Temperature — Tonlama Doğallığı)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Yapay zekanın ses tonlamasındaki duygusal çeşitliliği ve esnekliği kontrol eder.",
+        "baslik": lazy_tr("params.sicaklik_temperature_tonlama_dogalligi"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.yapay_zekanin_ses_tonlamasindaki_duygusa"),
         "ne_ise_yarar": (
-            "Düşük değerlerde model her kelimeyi düz, ciddi ve standart bir spiker gibi okur. "
-            "Yüksek değerlerde ise ses tonu inişli çıkışlı, duygulu ve daha insani olur."
+            lazy_tr("params.dusuk_degerlerde_model_her_kelimeyi")
         ),
-        "artirilirsa": "Ses daha canlı, coşkulu ve vurgulu çıkar (Ancak 0.78 üstünde telaffuz hataları başlayabilir).",
-        "azaltilirsa": "Ses daha sakin, kararlı ve sözlük spikeri gibi net çıkar (0.50 altı sesi mekanikleştirebilir).",
-        "onerilen": "Tek Kelime: 0.50 – 0.52 | Cümle ve Metin: 0.54 – 0.56 | Diyalog: 0.55 – 0.58",
+        "artirilirsa": lazy_tr("params.ses_daha_canli_coskulu_ve"),
+        "azaltilirsa": lazy_tr("params.ses_daha_sakin_kararli_ve"),
+        "onerilen": lazy_tr("params.tek_kelime_0_50_0"),
     },
     "top_k": {
-        "baslik": "🎯 Top-K Örnekleme (Ses Havuzu Genişliği)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Modelin her ses adımında en olası kaç farklı ses tonu arasından seçim yapacağını sınırlar.",
+        "baslik": lazy_tr("params.top_k_ornekleme_ses_havuzu"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.modelin_her_ses_adiminda_en"),
         "ne_ise_yarar": (
-            "Yapay zeka sesi oluştururken her milisaniyede yüzlerce olası ses dalgası üretir. "
-            "Top-K ayarı, en kaliteli ilk K adet ses adayını tutup geri kalan zayıf adayları eler."
+            lazy_tr("params.yapay_zeka_sesi_olustururken_her")
         ),
-        "artirilirsa": "Tonlama zenginliği artar, diyaloglar daha doğal duyulur (Örn: 50 – 60).",
-        "azaltilirsa": "Model sadece en güvenli sesleri seçer; tek kelimeler çok net okunur (Örn: 30 – 40).",
-        "onerilen": "Tek Kelime: 22 – 25 | Cümle ve Metin: 26 – 28 | Diyalog: 28 – 32",
+        "artirilirsa": lazy_tr("params.tonlama_zenginligi_artar_diyaloglar_daha"),
+        "azaltilirsa": lazy_tr("params.model_sadece_en_guvenli_sesleri"),
+        "onerilen": lazy_tr("params.tek_kelime_22_25_cumle"),
     },
     "top_p": {
-        "baslik": "🔮 Top-P / Nucleus (Olasılık Eşiği)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Ses üretiminde doğallık ile netlik arasındaki hassas dengeyi kurar.",
+        "baslik": lazy_tr("params.top_p_nucleus_olasilik_esigi"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.ses_uretiminde_dogallik_ile_netlik"),
         "ne_ise_yarar": (
-            "Toplam olasılığı belirlenen yüzdelik dilime (Örn: %94 = 0.94) ulaşan en güçlü ses dalgalarını seçer. "
-            "Sıcaklık (Temperature) ayarıyla birlikte çalışarak sesin pürüzsüz çıkmasını sağlar."
+            lazy_tr("params.toplam_olasiligi_belirlenen_yuzdelik_dil")
         ),
-        "artirilirsa": "Ses geçişleri daha esnek ve teatral olur (0.94 – 0.96).",
-        "azaltilirsa": "Ses daha kontrollü, sade ve ders odaklı olur (0.85 – 0.90).",
-        "onerilen": "Tek Kelime: 0.80 – 0.82 | Cümle ve Metin: 0.84 – 0.85 | Diyalog: 0.85 – 0.87",
+        "artirilirsa": lazy_tr("params.ses_gecisleri_daha_esnek_ve"),
+        "azaltilirsa": lazy_tr("params.ses_daha_kontrollu_sade_ve"),
+        "onerilen": lazy_tr("params.tek_kelime_0_80_0"),
     },
     "min_tokens": {
-        "baslik": "📏 Min Yeni Token (En Kısa Ses Uzunluğu Sınırı)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Modelin cümleyi yarıda kesip erken susmasını önleyen alt güvenlik sınırıdır.",
+        "baslik": lazy_tr("params.min_yeni_token_en_kisa"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.modelin_cumleyi_yarida_kesip_erken"),
         "ne_ise_yarar": (
-            "Bazen yapay zeka uzun bir cümlenin ilk birkaç kelimesinden sonra cümle bitti sanıp durabilir. "
-            "Min Token ayarı, modelin en az bu kadar ses parçası üretmeden durmamasını sağlar."
+            lazy_tr("params.bazen_yapay_zeka_uzun_bir")
         ),
-        "artirilirsa": "Uzun cümlelerin erken kesilmesi önlenir.",
-        "azaltilirsa": "Tek kelimelerin ve kısa repliklerin biter bitmez hemen durmasını sağlar.",
-        "onerilen": "Tek Kelime: 12 – 15 | Cümle ve Diyalog: 25 | Uzun Metin: 30",
+        "artirilirsa": lazy_tr("params.uzun_cumlelerin_erken_kesilmesi_onlenir"),
+        "azaltilirsa": lazy_tr("params.tek_kelimelerin_ve_kisa_repliklerin"),
+        "onerilen": lazy_tr("params.tek_kelime_12_15_cumle"),
     },
     "max_tokens": {
-        "baslik": "📐 Maks Yeni Token (En Uzun Ses Bütçesi)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Tek bir cümlenin alabileceği en yüksek ses uzunluğu kapasitesidir.",
+        "baslik": lazy_tr("params.maks_yeni_token_en_uzun"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.tek_bir_cumlenin_alabilecegi_en"),
         "ne_ise_yarar": (
-            "Uzun Arapça cümlelerin son kelimelerinin yutulmaması için yeterli üst sınır tanımlar; "
-            "aynı zamanda ekran kartı belleğinin (VRAM) taşmasını engeller."
+            lazy_tr("params.uzun_arapca_cumlelerin_son_kelimelerinin")
         ),
-        "artirilirsa": "15-20 kelimelik uzun cümleler bölünmeden tek nefeste tamamlanır (Örn: 650 – 850).",
-        "azaltilirsa": "Ekran kartı belleği daha az kullanılır; tek kelimeler için 140 yeterlidir.",
-        "onerilen": "Tek Kelime: 140 | Cümle: 550 – 650 | Diyalog: 650 | Uzun Metin: 750",
+        "artirilirsa": lazy_tr("params.15_20_kelimelik_uzun_cumleler"),
+        "azaltilirsa": lazy_tr("params.ekran_karti_bellegi_daha_az"),
+        "onerilen": lazy_tr("params.tek_kelime_140_cumle_550"),
     },
     "kelime_turu": {
-        "baslik": "🕌 Varsayılan Kelime Türü (Vakıf / Durak Kuralı)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Kelime veya cümle sonlarında durulurken Arapça vakıf (sükûn) kuralının nasıl uygulanacağını belirler.",
+        "baslik": lazy_tr("params.varsayilan_kelime_turu_vakif_durak"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.kelime_veya_cumle_sonlarinda_durulurken"),
         "ne_ise_yarar": (
-            "• 'genel' ve 'isim': Durak sonunda son harekeyi sükûn yapar, yuvarlak tâ'yı (ة) 'h' (هْ) sesine çevirir.\n"
-            "• 'fiil': Tekil fiil çekimlerinde (Örn: يَكْتُبُ) son harekenin duyulması istendiğinde harekeyi korur."
+            lazy_tr("params.genel_ve_isim_durak_sonunda")
         ),
-        "artirilirsa": "'isim / genel' seçildiğinde doğal Arapça durak (vakıf) kuralları tam uygulanır.",
-        "azaltilirsa": "'fiil' seçildiğinde tek kelimelik fiillerin son harekesi sükûn yapılmaz.",
-        "onerilen": "Cümle, Diyalog ve Metinlerde: 'genel' | Tek Kelimede: 'isim' veya 'fiil'",
+        "artirilirsa": lazy_tr("params.isim_genel_secildiginde_dogal_arapca"),
+        "azaltilirsa": lazy_tr("params.fiil_secildiginde_tek_kelimelik_fiilleri"),
+        "onerilen": lazy_tr("params.cumle_diyalog_ve_metinlerde_genel"),
     },
     "varsayilan_format": {
-        "baslik": "💿 Varsayılan Çıktı Formatı (WAV / MP3)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Üretilen ses dosyalarının sıkıştırmasız WAV mı yoksa küçük boyutlu MP3 mü olacağını belirler.",
+        "baslik": lazy_tr("params.varsayilan_cikti_formati_wav_mp3"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.uretilen_ses_dosyalarinin_sikistirmasiz"),
         "ne_ise_yarar": (
-            "• WAV: 24kHz 16-bit kayıpsız stüdyo kalitesidir (Dosya boyutu biraz daha büyüktür).\n"
-            "• MP3: 192kbps yüksek kaliteli sıkıştırılmış formattır; web siteleri, flipbook ve mobil uygulamalar için idealdir."
+            lazy_tr("params.wav_24khz_16_bit_kayipsiz")
         ),
-        "artirilirsa": "WAV seçildiğinde sıfır kayıplı ham stüdyo sesi kaydedilir.",
-        "azaltilirsa": "MP3 seçildiğinde dosya boyutu %80 küçülür, web ve mobil hızlanır.",
-        "onerilen": "Tek Kelime: WAV veya MP3 | Cümle, Diyalog ve Uzun Metin: MP3",
+        "artirilirsa": lazy_tr("params.wav_secildiginde_sifir_kayipli_ham"),
+        "azaltilirsa": lazy_tr("params.mp3_secildiginde_dosya_boyutu_80"),
+        "onerilen": lazy_tr("params.tek_kelime_wav_veya_mp3"),
     },
     "birlesik_bosluk_ms": {
-        "baslik": "⏱️ Birleştirme Boşluğu (Nefes Süresi — ms)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Diyalog replikleri veya uzun metin cümleleri tek dosyada birleştirilirken araya konulan sessizlik süresidir.",
+        "baslik": lazy_tr("params.birlestirme_boslugu_nefes_suresi_ms"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.diyalog_replikleri_veya_uzun_metin"),
         "ne_ise_yarar": (
-            "Cümleler peş peşe eklendiğinde spikerin doğal nefes alması kadar boşluk bırakır. "
-            "1000 ms = 1 saniyedir (Örn: 400 ms = saniyenin onda dördü kadar doğal duraksama)."
+            lazy_tr("params.cumleler_pes_pese_eklendiginde_spikerin")
         ),
-        "artirilirsa": "Cümleler ve konuşmacılar arasındaki bekleme süresi uzar, dinleyici cümleyi daha rahat sindirir (Örn: 450 – 600 ms).",
-        "azaltilirsa": "Cümleler birbirine daha hızlı bağlanır (Örn: 250 – 300 ms).",
-        "onerilen": "Uzun Metin Cümle Arası: 300 – 350 ms | Diyalog Replik Arası: 400 – 500 ms",
+        "artirilirsa": lazy_tr("params.cumleler_ve_konusmacilar_arasindaki_bekl"),
+        "azaltilirsa": lazy_tr("params.cumleler_birbirine_daha_hizli_baglanir"),
+        "onerilen": lazy_tr("params.uzun_metin_cumle_arasi_300"),
     },
     "cift_uretim_erkek_kadin": {
-        "baslik": "👨+👩 Varsayılan Çift Üretim (Erkek + Kadın)",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Toplu seslendirmede her kelime veya cümlenin hem Erkek hem Kadın sesiyle ayrı ayrı üretilmesini sağlar.",
+        "baslik": lazy_tr("params.varsayilan_cift_uretim_erkek_kadin"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.toplu_seslendirmede_her_kelime_veya"),
         "ne_ise_yarar": (
-            "İşaretli olduğunda toplu üretimde otomatik olarak 'erkek/' ve 'kadin/' klasörleri açılır "
-            "ve her kayıt iki farklı karakterle seslendirilir."
+            lazy_tr("params.isaretli_oldugunda_toplu_uretimde_otomat")
         ),
-        "artirilirsa": "İşaretlenirse çift üretim aktif olur.",
-        "azaltilirsa": "İşaret kaldırılırsa yalnızca seçili tek karakterle üretim yapılır (Süre yarı yarıya kısalır).",
-        "onerilen": "Kelime ve Cümle listelerinde: Açık | Diyalog ve Uzun Metinlerde: Kapalı",
+        "artirilirsa": lazy_tr("params.isaretlenirse_cift_uretim_aktif_olur"),
+        "azaltilirsa": lazy_tr("params.isaret_kaldirilirsa_yalnizca_secili_tek"),
+        "onerilen": lazy_tr("params.kelime_ve_cumle_listelerinde_acik"),
     },
     "hikmetli_durak_ekle": {
-        "baslik": "🌿 Hikmetli Tefekkür Durağı (،) Ekle",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Uzun cümlelerde ve atasözlerinde bağlaçlardan önce otomatik kısa nefes durağı ekler.",
+        "baslik": lazy_tr("params.hikmetli_tefekkur_duragi_ekle"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.uzun_cumlelerde_ve_atasozlerinde_baglacl"),
         "ne_ise_yarar": (
-            "Arapça cümle içindeki 'وَلَا، بَلْ، وَإِنَّمَا' gibi geçiş bağlaçlarından önce "
-            "doğal bir virgül durağı koyarak anlam vurgusunu güçlendirir."
+            lazy_tr("params.arapca_cumle_icindeki_gibi_gecis")
         ),
-        "artirilirsa": "İşaretlendiğinde atasözleri ve uzun cümleler daha anlamlı ve vakur okunur.",
-        "azaltilirsa": "İşaret kaldırıldığında yalnızca sizin yazdığınız noktalama işaretlerinde durulur.",
-        "onerilen": "Atasözü ve Uzun Metin modlarında: Açık | Kısa Cümlelerde: İsteğe bağlı",
+        "artirilirsa": lazy_tr("params.isaretlendiginde_atasozleri_ve_uzun_cuml"),
+        "azaltilirsa": lazy_tr("params.isaret_kaldirildiginda_yalnizca_sizin_ya"),
+        "onerilen": lazy_tr("params.atasozu_ve_uzun_metin_modlarinda"),
     },
     "dinamik_tonlama": {
-        "baslik": "🎭 Soru / Ünlem Dinamik Tonlama Aktif",
-        "kategori": "1. Neural Sentez ve Tempo",
-        "ozet": "Cümledeki soru (؟) ve ünlem (!) işaretlerini algılayıp ses tonunu otomatik canlandırır.",
+        "baslik": lazy_tr("params.soru_unlem_dinamik_tonlama_aktif"),
+        "kategori": lazy_tr("params.1_neural_sentez_ve_tempo"),
+        "ozet": lazy_tr("params.cumledeki_soru_ve_unlem_isaretlerini"),
         "ne_ise_yarar": (
-            "Tonlama 'Otomatik' seçiliyken cümlenin soru mu, ünlem mi yoksa uzun bir açıklama mı olduğunu "
-            "analiz ederek hız ve sıcaklık değerlerini cümleye göre otomatik uyarlar."
+            lazy_tr("params.tonlama_otomatik_seciliyken_cumlenin_sor")
         ),
-        "artirilirsa": "İşaretli olduğunda soru ve ünlem cümleleri daha doğal bir vurguyla okunur.",
-        "azaltilirsa": "İşaret kaldırıldığında tüm cümleler sabit hız ve sıcaklıkla okunur.",
-        "onerilen": "Tüm modlarda Açık tutulması önerilir.",
+        "artirilirsa": lazy_tr("params.isaretli_oldugunda_soru_ve_unlem"),
+        "azaltilirsa": lazy_tr("params.isaret_kaldirildiginda_tum_cumleler_sabi"),
+        "onerilen": lazy_tr("params.tum_modlarda_acik_tutulmasi_onerilir"),
     },
     "hp_freq": {
-        "baslik": "🔊 High-Pass (Dip Gürültü Filtresi — Hz)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Sesteki kalın dip uğultularını, mikrofon patlamalarını (p/b harfleri) ve boğukluğu temizler.",
+        "baslik": lazy_tr("params.high_pass_dip_gurultu_filtresi"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.sesteki_kalin_dip_ugultularini_mikrofon"),
         "ne_ise_yarar": (
-            "Belirlenen frekansın (Örn: 75–85 Hz) altındaki insan sesine ait olmayan mekanik uğultuları "
-            "Butterworth stüdyo filtresiyle keser, sesi berraklaştırır."
+            lazy_tr("params.belirlenen_frekansin_orn_75_85")
         ),
-        "artirilirsa": "Ses daha ince ve temiz duyulur (Ancak 130 Hz üstüne çıkılırsa erkek seslerinin bas dolgunluğu azalır).",
-        "azaltilirsa": "Erkek sesleri daha bas ve tok çıkar (Ancak 60 Hz altında hafif dip uğultusu kalabilir).",
-        "onerilen": "Standart Stüdyo Değeri: 75 Hz – 85 Hz",
+        "artirilirsa": lazy_tr("params.ses_daha_ince_ve_temiz"),
+        "azaltilirsa": lazy_tr("params.erkek_sesleri_daha_bas_ve"),
+        "onerilen": lazy_tr("params.standart_studyo_degeri_75_hz"),
     },
     "lp_freq": {
-        "baslik": "🔉 Low-Pass (Tiz Parazit Filtresi — Hz)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Yapay zeka seslerinde oluşabilen aşırı tiz, metalik cızırtıları yumuşatır.",
+        "baslik": lazy_tr("params.low_pass_tiz_parazit_filtresi"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.yapay_zeka_seslerinde_olusabilen_asiri"),
         "ne_ise_yarar": (
-            "Belirlenen frekansın (Örn: 11200 Hz) üzerindeki kulak tırmalayıcı dijital parazitleri süzerek "
-            "sese doğal ve kadifemsi bir stüdyo mikrofonu karakteri kazandırır."
+            lazy_tr("params.belirlenen_frekansin_orn_11200_hz")
         ),
-        "artirilirsa": "S, Ş, الث, الص gibi harflerin tiz parlaklığı artar (11500 Hz).",
-        "azaltilirsa": "Metalik tizlik azalır, ses daha yumuşak olur (Ancak 8000 Hz altına inilirse ses boğuklaşır).",
-        "onerilen": "Standart Stüdyo Değeri: 11200 Hz – 11500 Hz",
+        "artirilirsa": lazy_tr("params.s_s_gibi_harflerin_tiz"),
+        "azaltilirsa": lazy_tr("params.metalik_tizlik_azalir_ses_daha"),
+        "onerilen": lazy_tr("params.standart_studyo_degeri_11200_hz"),
     },
     "gate_esigi": {
-        "baslik": "🚪 RMS Gate Eşiği (Nefes ve Arka Plan Gürültü Kapısı)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Kelime aralarındaki hafif hışırtıları ve boşluk parazitlerini yumuşakça azaltır.",
+        "baslik": lazy_tr("params.rms_gate_esigi_nefes_ve"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.kelime_aralarindaki_hafif_hisirtilari_ve"),
         "ne_ise_yarar": (
-            "Konuşmacı sustuğu anda devreye girerek arka plandaki ince tıslamayı azaltır. "
-            "Arapça kelime sonlarındaki hafif harfleri (هْ، حْ، ثْ، سْ) ve doğal nefesleri yutmamak için yumuşak geçişli çalışır."
+            lazy_tr("params.konusmaci_sustugu_anda_devreye_girerek")
         ),
-        "artirilirsa": "Kelime araları daha sessiz olur.",
-        "azaltilirsa": "Kelime sonundaki en hafif fısıltı harfleri ve doğal nefesler tamamen korunur (0.015 – 0.025).",
-        "onerilen": "Cümle ve Diyalog: 0.020 – 0.028 | Tek Kelime: 0.024 – 0.028",
+        "artirilirsa": lazy_tr("params.kelime_aralari_daha_sessiz_olur"),
+        "azaltilirsa": lazy_tr("params.kelime_sonundaki_en_hafif_fisilti"),
+        "onerilen": lazy_tr("params.cumle_ve_diyalog_0_020"),
     },
     "aktif_esik_katsayi": {
-        "baslik": "✂️ Kırpma / Trim Eşiği (Başlangıç Algılama)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Ses dosyasının başındaki gereksiz uzun boşluğu nereden kırpacağını belirler.",
+        "baslik": lazy_tr("params.kirpma_trim_esigi_baslangic_algilama"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.ses_dosyasinin_basindaki_gereksiz_uzun"),
         "ne_ise_yarar": (
-            "Yapay zeka ses ürettiğinde başta bazen boşluk bırakabilir. "
-            "Bu ayar konuşmanın başladığı tam noktayı bulur; cümle sonu ise son harfin kesilmemesi için çok hassas (0.005) korunur."
+            lazy_tr("params.yapay_zeka_ses_urettiginde_basta")
         ),
-        "artirilirsa": "Başlangıç daha sıkı kırpılır.",
-        "azaltilirsa": "Başlangıçtaki nefes alışları korunur.",
-        "onerilen": "Standart Stüdyo Değeri: 0.018 – 0.024",
+        "artirilirsa": lazy_tr("params.baslangic_daha_siki_kirpilir"),
+        "azaltilirsa": lazy_tr("params.baslangictaki_nefes_alislari_korunur"),
+        "onerilen": lazy_tr("params.standart_studyo_degeri_0_018"),
     },
     "bas_pay_ms": {
-        "baslik": "⏮️ Başlangıç Payı (Ön Boşluk / Pad — ms)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Ses dosyası çalmaya başladığında ilk harfin yutulmaması için en başa bırakılan koruma boşluğudur.",
+        "baslik": lazy_tr("params.baslangic_payi_on_bosluk_pad"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.ses_dosyasi_calmaya_basladiginda_ilk"),
         "ne_ise_yarar": (
-            "Bazı medya oynatıcılar veya web tarayıcıları sesi açarken ilk 20-30 milisaniyeyi yutabilir. "
-            "Başlangıç payı, ilk harfin her cihazda net duyulmasını garanti eder."
+            lazy_tr("params.bazi_medya_oynaticilar_veya_web")
         ),
-        "artirilirsa": "Tuşa basıldıktan sonra ses biraz daha sakin başlar (Örn: 65 – 90 ms).",
-        "azaltilirsa": "Tuşa basılır basılmaz ses anında başlar (Örn: 40 – 55 ms).",
-        "onerilen": "Tek Kelime: 45 ms | Cümle ve Diyalog: 55 – 65 ms",
+        "artirilirsa": lazy_tr("params.tusa_basildiktan_sonra_ses_biraz"),
+        "azaltilirsa": lazy_tr("params.tusa_basilir_basilmaz_ses_aninda"),
+        "onerilen": lazy_tr("params.tek_kelime_45_ms_cumle"),
     },
     "son_pay_ms": {
-        "baslik": "⏭️ Bitiş Payı (Son Vakıf Nefes Payı — ms)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Son kelimenin sükûnunun ve yankısının aniden kesilmemesi için dosya sonuna bırakılan doğal paydır.",
+        "baslik": lazy_tr("params.bitis_payi_son_vakif_nefes"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.son_kelimenin_sukununun_ve_yankisinin"),
         "ne_ise_yarar": (
-            "Arapçada vakıf (durak) harflerinin doğal tınısının sönümlenmesi ve yumuşak çıkış (fade-out) için "
-            "cümle sonunda rahat bir kapanış süresi bırakır."
+            lazy_tr("params.arapcada_vakif_durak_harflerinin_dogal")
         ),
-        "artirilirsa": "Cümle sonu daha dingin ve doğal biter, son kelime asla aniden kesilmez (Örn: 240 – 320 ms).",
-        "azaltilirsa": "Ses dosyası daha erken kapanır (Örn: 120 – 180 ms).",
-        "onerilen": "Tek Kelime: 180 – 220 ms | Cümle ve Metin: 240 – 300 ms",
+        "artirilirsa": lazy_tr("params.cumle_sonu_daha_dingin_ve"),
+        "azaltilirsa": lazy_tr("params.ses_dosyasi_daha_erken_kapanir"),
+        "onerilen": lazy_tr("params.tek_kelime_180_220_ms"),
     },
     "drive": {
-        "baslik": "🔥 Tanh Drive (Harmonik Ses Dolgunluğu ve Sıcaklık)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Sese hafif radyo/stüdyo mikrofonu sıcaklığı ve dolgunluğu katar.",
+        "baslik": lazy_tr("params.tanh_drive_harmonik_ses_dolgunlugu"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.sese_hafif_radyo_studyo_mikrofonu"),
         "ne_ise_yarar": (
-            "Cılız kalan ses dalgalarını nazikçe güçlendirerek konuşmacının sesini daha tok ve anlaşılır hale getirir. "
-            "Anti-aliasing Low-Pass filtreden önce uygulandığı için seste metalik sertlik oluşturmaz."
+            lazy_tr("params.ciliz_kalan_ses_dalgalarini_nazikce")
         ),
-        "artirilirsa": "Ses daha tok ve dolgun çıkar (Örn: 1.10 – 1.18).",
-        "azaltilirsa": "1.00 yapıldığında hiçbir doygunluk eklenmez, tamamen saf sinyal kalır.",
-        "onerilen": "Standart Stüdyo Değeri: 1.04 – 1.12 (Maksimum Güvenli Sınır: 1.18)",
+        "artirilirsa": lazy_tr("params.ses_daha_tok_ve_dolgun"),
+        "azaltilirsa": lazy_tr("params.1_00_yapildiginda_hicbir_doygunluk"),
+        "onerilen": lazy_tr("params.standart_studyo_degeri_1_04"),
     },
     "fade_ms": {
-        "baslik": "🌊 Fade In / Out Süresi (Yumuşak Giriş/Çıkış — ms)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Ses başlarken ve biterken 'çıt / tık' sesi çıkmasını önleyen yumuşak kosinüs geçişidir.",
+        "baslik": lazy_tr("params.fade_in_out_suresi_yumusak"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.ses_baslarken_ve_biterken_cit"),
         "ne_ise_yarar": (
-            "Sesin girişini yumuşatır; cümle çıkışında ise son kelimenin doğal sönümlenmesi için "
-            "kosinüs eğrisi (Raised-Cosine Fade-Out) otomatik uygulanır."
+            lazy_tr("params.sesin_girisini_yumusatir_cumle_cikisinda")
         ),
-        "artirilirsa": "Giriş ve çıkış daha yumuşak olur (12 – 20 ms).",
-        "azaltilirsa": "Daha hızlı giriş sağlar (8 – 10 ms).",
-        "onerilen": "Standart Stüdyo Değeri: 10 ms – 12 ms",
+        "artirilirsa": lazy_tr("params.giris_ve_cikis_daha_yumusak"),
+        "azaltilirsa": lazy_tr("params.daha_hizli_giris_saglar_8"),
+        "onerilen": lazy_tr("params.standart_studyo_degeri_10_ms"),
     },
     "tepe_normalizasyon": {
-        "baslik": "📊 Tepe Normalizasyon (Standart Ses Yüksekliği Sınırı)",
-        "kategori": "2. 5-Katmanlı Stüdyo DSP Mastering",
-        "ozet": "Üretilen tüm ses dosyalarının aynı standart ses yüksekliğinde (seviyesinde) çıkmasını sağlar.",
+        "baslik": lazy_tr("params.tepe_normalizasyon_standart_ses_yuksekli"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("params.uretilen_tum_ses_dosyalarinin_ayni"),
         "ne_ise_yarar": (
-            "0.891 değeri profesyonel yayıncılıkta '-1.0 dBFS' tavanına karşılık gelir. "
-            "Böylece ne çok kısık ne de hoparlörü patlatacak kadar yüksek ses oluşur."
+            lazy_tr("params.0_891_degeri_profesyonel_yayincilikta")
         ),
-        "artirilirsa": "Genel ses yüksekliği biraz daha artar (0.95 üstü MP3 dönüşümünde kırpılma yapabilir).",
-        "azaltilirsa": "Genel ses yüksekliği daha sakin olur (Örn: 0.80).",
-        "onerilen": "Standart Stüdyo Değeri: 0.891 (-1.0 dBFS)",
+        "artirilirsa": lazy_tr("params.genel_ses_yuksekligi_biraz_daha"),
+        "azaltilirsa": lazy_tr("params.genel_ses_yuksekligi_daha_sakin"),
+        "onerilen": lazy_tr("params.standart_studyo_degeri_0_891"),
     },
     "varsayilan_cikti_klasoru": {
-        "baslik": "📁 Varsayılan Çıktı Klasörü ve Otomatik Oynatma",
-        "kategori": "3. Genel Klasör ve Oynatma Tercihleri",
-        "ozet": "Üretilen tüm ses dosyalarının bilgisayarınızda kaydedileceği ana klasörü belirler.",
+        "baslik": lazy_tr("params.varsayilan_cikti_klasoru_ve_otomatik"),
+        "kategori": lazy_tr("params.3_genel_klasor_ve_oynatma"),
+        "ozet": lazy_tr("params.uretilen_tum_ses_dosyalarinin_bilgisayar"),
         "ne_ise_yarar": (
-            "Tekli stüdyo, toplu seslendirme, diyaloglar ve uzun metinler bu ana klasörün altındaki "
-            "düzenli alt klasörlere ('tekli_studyo/', 'diyaloglar/', 'metinler/') kaydedilir."
+            lazy_tr("params.tekli_studyo_toplu_seslendirme_diyalogla")
         ),
-        "artirilirsa": "'Gözat...' butonuyla farklı bir disk veya klasör seçebilirsiniz.",
-        "azaltilirsa": "'Toplu İşlem Bitince Son Sesi Otomatik Çal' kutusuyla bitiş uyarısını açıp kapatabilirsiniz.",
-        "onerilen": "Proje içindeki 'cikti_sesler' klasörü veya Masaüstünüzdeki özel bir klasör.",
+        "artirilirsa": lazy_tr("params.gozat_butonuyla_farkli_bir_disk"),
+        "azaltilirsa": lazy_tr("params.toplu_islem_bitince_son_sesi"),
+        "onerilen": lazy_tr("params.proje_icindeki_cikti_sesler_klasoru"),
     },
 }
 
@@ -405,7 +402,7 @@ class ParametreBilgiDialog(QDialog):
     def __init__(self, secili_anahtar: str = "hiz", koyu_tema: bool = True, parent=None):
         super().__init__(parent)
         self.koyu_tema = koyu_tema
-        self.setWindowTitle("ℹ️ Stüdyo İnce Ayar ve DSP Parametre Rehberi (Anlaşılır Açıklamalar)")
+        bind_window_title(self, "params.studyo_ince_ayar_ve_dsp")
         self.setMinimumSize(700, 470)
         self.resize(750, 510)
         self.setStyleSheet(studyo_tema_qss_olustur("koyu" if koyu_tema else "aydinlik"))
@@ -415,12 +412,12 @@ class ParametreBilgiDialog(QDialog):
         layout.setSpacing(10)
 
         ust_bar = QHBoxLayout()
-        lbl_sec = QLabel("🔍 <b>İncelemek İstediğiniz Ayar:</b>")
+        lbl_sec = bind_text(QLabel(), "params.incelemek_istediginiz_ayar")
         ust_bar.addWidget(lbl_sec)
 
         self.cmb_parametre = QComboBox()
         for k, v in DSP_VE_PRESET_PARAMETRE_REHBERI.items():
-            self.cmb_parametre.addItem(f"{v['baslik']}  —  [{v['kategori']}]", k)
+            add_combo_item(self.cmb_parametre, "params.text", k, baslik=v['baslik'], kategori=v['kategori'])
         idx = self.cmb_parametre.findData(secili_anahtar)
         if idx >= 0:
             self.cmb_parametre.setCurrentIndex(idx)
@@ -433,12 +430,12 @@ class ParametreBilgiDialog(QDialog):
         layout.addWidget(self.tarayici, stretch=1)
 
         alt_bar = QHBoxLayout()
-        lbl_not = QLabel("💡 İpucu: Üstteki açılır listeden diğer tüm ince ayarların ne işe yaradığına da bakabilirsiniz.")
+        lbl_not = bind_text(QLabel(), "params.ipucu_ustteki_acilir_listeden_diger")
         lbl_not.setStyleSheet("color: #64748b; font-size: 9pt;")
         alt_bar.addWidget(lbl_not)
         alt_bar.addStretch()
 
-        btn_kapat = QPushButton("Anladım / Kapat")
+        btn_kapat = bind_text(QPushButton(), "params.anladim_kapat")
         btn_kapat.setFixedHeight(34)
         btn_kapat.setStyleSheet("background-color: #0284c7; color: white; padding: 6px 18px; font-weight: bold;")
         btn_kapat.clicked.connect(self.accept)
@@ -446,6 +443,8 @@ class ParametreBilgiDialog(QDialog):
         layout.addLayout(alt_bar)
 
         self._icerigi_guncelle()
+        # Dil değişiminde HTML açıklama kartı da geçerli dilde yeniden üretilir.
+        on_language_changed(self, self._icerigi_guncelle)
 
     def _icerigi_guncelle(self) -> None:
         anahtar = self.cmb_parametre.currentData() or "hiz"
@@ -460,37 +459,7 @@ class ParametreBilgiDialog(QDialog):
         oneri_bg = "#451a03" if self.koyu_tema else "#fef3c7"
         oneri_fg = "#fde68a" if self.koyu_tema else "#92400e"
 
-        html = f"""
-        <div style='font-family: "Segoe UI", sans-serif; font-size: 11pt; line-height: 1.65; padding: 4px;'>
-            <div style='background-color: #0284c7; color: white; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;'>
-                <div style='font-size: 9pt; opacity: 0.9;'>{bilgi['kategori']}</div>
-                <div style='font-size: 14pt; font-weight: bold;'>{bilgi['baslik']}</div>
-            </div>
-
-            <div style='background-color: {kart_bg}; border: 1px solid {kart_border}; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px;'>
-                <div style='color: #10b981; font-weight: bold; font-size: 11.5pt; margin-bottom: 4px;'>🎯 Kısaca Ne İşe Yarar?</div>
-                <div><b>{bilgi['ozet']}</b></div>
-                <p style='margin-top: 8px; margin-bottom: 2px;'>{bilgi['ne_ise_yarar']}</p>
-            </div>
-
-            <table width='100%' cellspacing='8' cellpadding='0' style='margin-bottom: 8px;'>
-                <tr>
-                    <td width='50%' style='background-color: {artir_bg}; color: {artir_fg}; border: 1px solid #10b981; border-radius: 8px; padding: 12px;'>
-                        <div style='font-weight: bold; font-size: 11pt; margin-bottom: 4px;'>📈 Değeri Artırırsanız / Açarsanız:</div>
-                        <div>{bilgi['artirilirsa']}</div>
-                    </td>
-                    <td width='50%' style='background-color: {azalt_bg}; color: {azalt_fg}; border: 1px solid #38bdf8; border-radius: 8px; padding: 12px;'>
-                        <div style='font-weight: bold; font-size: 11pt; margin-bottom: 4px;'>📉 Değeri Azaltırsanız / Kapatırsanız:</div>
-                        <div>{bilgi['azaltilirsa']}</div>
-                    </td>
-                </tr>
-            </table>
-
-            <div style='background-color: {oneri_bg}; color: {oneri_fg}; border: 1px solid #f59e0b; border-radius: 8px; padding: 10px 14px;'>
-                <b>⭐ Önerilen Stüdyo Değeri:</b> {bilgi['onerilen']}
-            </div>
-        </div>
-        """
+        html = tr("params.kisaca_ne_ise_yarar_degeri", kategori=bilgi['kategori'], baslik=bilgi['baslik'], kart_bg=kart_bg, kart_border=kart_border, ozet=bilgi['ozet'], ne_ise_yarar=bilgi['ne_ise_yarar'], artir_bg=artir_bg, artir_fg=artir_fg, artirilirsa=bilgi['artirilirsa'], azalt_bg=azalt_bg, azalt_fg=azalt_fg, azaltilirsa=bilgi['azaltilirsa'], oneri_bg=oneri_bg, oneri_fg=oneri_fg, onerilen=bilgi['onerilen'])
         self.tarayici.setHtml(html)
 
 def studyo_tema_qss_olustur(tema_kodu: str = "koyu") -> str:

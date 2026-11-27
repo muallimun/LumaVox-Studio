@@ -102,6 +102,46 @@ from ui.dialogue_workers import (
 
 from ui.tab_dialogue_mixin import DiyalogAltSekmeMixin
 from ui.tab_longtext_mixin import UzunMetinAltSekmeMixin
+# Faz 2B: canlı dil değişimi için çeviri/bağlama yardımcıları
+from ui.i18n_bridge import (  # noqa: F811
+    tr,
+    tr_raw,
+    lazy_tr,
+    ltr,
+    bind_text,
+    bind_tooltip,
+    bind_placeholder,
+    bind_format,
+    bind_window_title,
+    bind_title,
+    bind_html,
+    bind_header_labels,
+    bind_tab_text,
+    add_combo_item,
+    add_tab,
+    fix_direction,
+    on_language_changed,
+)
+
+from ui.i18n_bridge import (
+    STATUS_GENERATING,
+    STATUS_STOPPED,
+    item_status_code,
+    set_status_item,
+    status_is_failed,
+    status_is_ok,
+)
+
+
+def _durum_tipi_aktifsiz(item: Optional[QTableWidgetItem]) -> str:
+    """Durum hücresinin dil-bağımsız koduna göre vurgu tipi (tema yenilemede 'aktif' kullanılmaz)."""
+    kod = item_status_code(item)
+    if status_is_ok(kod):
+        return "tamam"
+    if status_is_failed(kod):
+        return "hata"
+    return "normal"
+
 
 class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMixin):
     def __init__(self, ana_pencere):
@@ -135,8 +175,9 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
         self.alt_tabs = QTabWidget()
         layout.addWidget(self.alt_tabs)
 
-        self.alt_tabs.addTab(self._alt_sekme_diyalog_olustur(), "🎭 A) Çoklu Rol Diyalog Stüdyosu (8 Karakter)")
-        self.alt_tabs.addTab(self._alt_sekme_uzun_metin_olustur(), "📖 B) Uzun Metin / Paragraf Stüdyosu")
+        idx_a = add_tab(self.alt_tabs, self._alt_sekme_diyalog_olustur(), "tabs.tab5_dialogue")
+        idx_b = add_tab(self.alt_tabs, self._alt_sekme_uzun_metin_olustur(), "tabs.tab5_longtext")
+        del idx_a, idx_b
 
     def uzman_mod_guncelle(self, uzman_mi: bool) -> None:
         self.uzman_mod = uzman_mi
@@ -144,12 +185,10 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
     def tema_guncelle(self, tema_kodu: str) -> None:
         self.koyu_tema = (tema_kodu != "aydinlik")
         for r in range(self.tablo_diyalog.rowCount()):
-            durum_txt = self.tablo_diyalog.item(r, 6).text() if self.tablo_diyalog.item(r, 6) else ""
-            tip = "tamam" if ("✅" in durum_txt or "⏭️" in durum_txt) else ("hata" if "❌" in durum_txt else "normal")
+            tip = _durum_tipi_aktifsiz(self.tablo_diyalog.item(r, 6))
             _tablo_satirini_vurgula(self.tablo_diyalog, r, tip, self.koyu_tema, metin_sutunlari=(0, 1, 2, 4, 6))
         for r in range(self.tablo_metin_cumleler.rowCount()):
-            durum_txt = self.tablo_metin_cumleler.item(r, 3).text() if self.tablo_metin_cumleler.item(r, 3) else ""
-            tip = "tamam" if ("✅" in durum_txt or "⏭️" in durum_txt) else ("hata" if "❌" in durum_txt else "normal")
+            tip = _durum_tipi_aktifsiz(self.tablo_metin_cumleler.item(r, 3))
             _tablo_satirini_vurgula(self.tablo_metin_cumleler, r, tip, self.koyu_tema, metin_sutunlari=(0, 1, 3))
 
     def _motor_tercihini_kaydet(self, cmb: QComboBox) -> None:
@@ -240,12 +279,12 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
             return
         if getattr(self.ozel_worker, "_duraklat_istegi", False):
             self.ozel_worker.devam_et()
-            self.btn_diyalog_duraklat.setText("⏸️ Duraklat")
-            self.btn_metin_duraklat.setText("⏸️ Duraklat")
+            bind_text(self.btn_diyalog_duraklat, "common.pause")
+            bind_text(self.btn_metin_duraklat, "common.pause")
         else:
             self.ozel_worker.duraklat()
-            self.btn_diyalog_duraklat.setText("▶️ Devam Et")
-            self.btn_metin_duraklat.setText("▶️ Devam Et")
+            bind_text(self.btn_diyalog_duraklat, "common.resume")
+            bind_text(self.btn_metin_duraklat, "common.resume")
 
     def _ozel_isci_hazirla_ve_bekle(self) -> bool:
         if self.ozel_worker is not None and self.ozel_worker.isRunning():
@@ -254,8 +293,8 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
             if not self.ozel_worker.wait(2500):
                 QMessageBox.information(
                     self,
-                    "GPU Serbest Bırakılıyor",
-                    "Önceki işlem durduruluyor, lütfen 1-2 saniye sonra tekrar tıklayın.",
+                    tr("common.gpu_releasing_title"),
+                    tr("common.gpu_releasing_msg"),
                 )
                 return False
         return True
@@ -270,12 +309,12 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
         self.btn_diyalog_uret.setEnabled(True)
         self.btn_diyalog_coklu_uret.setEnabled(True)
         self.btn_diyalog_duraklat.setEnabled(False)
-        self.btn_diyalog_duraklat.setText("⏸️ Duraklat")
+        bind_text(self.btn_diyalog_duraklat, "common.pause")
         self.btn_diyalog_durdur.setEnabled(False)
         self.btn_metin_uret.setEnabled(True)
         self.btn_metin_coklu_uret.setEnabled(True)
         self.btn_metin_duraklat.setEnabled(False)
-        self.btn_metin_duraklat.setText("⏸️ Duraklat")
+        bind_text(self.btn_metin_duraklat, "common.pause")
         self.btn_metin_durdur.setEnabled(False)
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()
@@ -286,13 +325,13 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
 
         for r in range(self.tablo_diyalog.rowCount()):
             it = self.tablo_diyalog.item(r, 6)
-            if it and "🎙️" in it.text():
-                it.setText("⏹️ Durduruldu")
+            if it and item_status_code(it) == STATUS_GENERATING:
+                set_status_item(it, STATUS_STOPPED)
             _tablo_satirini_vurgula(self.tablo_diyalog, r, "normal", self.koyu_tema, metin_sutunlari=(0, 1, 2, 4, 6))
         for r in range(self.tablo_metin_cumleler.rowCount()):
             it = self.tablo_metin_cumleler.item(r, 3)
-            if it and "🎙️" in it.text():
-                it.setText("⏹️ Durduruldu")
+            if it and item_status_code(it) == STATUS_GENERATING:
+                set_status_item(it, STATUS_STOPPED)
             _tablo_satirini_vurgula(self.tablo_metin_cumleler, r, "normal", self.koyu_tema, metin_sutunlari=(0, 1, 3))
 
         self.cmb_hazir_diyalog.setEnabled(True)
@@ -300,16 +339,16 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
         self.btn_diyalog_uret.setEnabled(True)
         self.btn_diyalog_coklu_uret.setEnabled(True)
         self.btn_diyalog_duraklat.setEnabled(False)
-        self.btn_diyalog_duraklat.setText("⏸️ Duraklat")
+        bind_text(self.btn_diyalog_duraklat, "common.pause")
         self.btn_diyalog_durdur.setEnabled(False)
-        self.progress_diyalog.setFormat("⏹️ Durduruldu — Yeni işleme hazır")
+        bind_format(self.progress_diyalog, "common.stopped_ready")
 
         self.btn_metin_uret.setEnabled(True)
         self.btn_metin_coklu_uret.setEnabled(True)
         self.btn_metin_duraklat.setEnabled(False)
-        self.btn_metin_duraklat.setText("⏸️ Duraklat")
+        bind_text(self.btn_metin_duraklat, "common.pause")
         self.btn_metin_durdur.setEnabled(False)
-        self.progress_metin.setFormat("⏹️ Durduruldu — Yeni işleme hazır")
+        bind_format(self.progress_metin, "common.stopped_ready")
         self.oturum_durumunu_kaydet()
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()
