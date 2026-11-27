@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MUALLİMUN AI SES STÜDYOSU PRO - MERKEZİ YAPILANDIRMA VE FABRİKA AYARLARI YÖNETİCİSİ
+LUMAVOX STUDIO - MERKEZİ YAPILANDIRMA VE FABRİKA AYARLARI YÖNETİCİSİ
 Dosya: core/config_manager.py
 Özellikler:
   1. 8 Yerleşik Stüdyo Referans Sesi ile Kullanıcı Özel Referans Seslerinin İzole Yönetimi
@@ -310,7 +310,7 @@ class ConfigManager:
             "tema_modu": "koyu",
             "otomatik_guncelleme_kontrolu": True,
             "github_repo": "muallimun/LumaVox-Studio",
-            "arayuz_dili": "tr",
+            "arayuz_dili": "auto",
             "icerik_dili": "ar",
             "aktif_motor_tercihi": "SPARK_ARABIC",
             "zorunlu_donanim_kademesi": "OTOMATIK",

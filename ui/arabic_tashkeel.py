@@ -659,7 +659,7 @@ class ArapcaHarekelemeMotoru:
             url = f"https://tahadz.com/mishkal/ajaxGet?{params}"
             req = urllib.request.Request(
                 url,
-                headers={"User-Agent": f"MuallimunStudyoPro/{APP_VERSION}", "Accept": "application/json"},
+                headers={"User-Agent": f"LumaVoxStudio/{APP_VERSION}", "Accept": "application/json"},
             )
             with urllib.request.urlopen(req, timeout=3.5) as resp:
                 raw = resp.read(64 * 1024).decode("utf-8", errors="ignore")

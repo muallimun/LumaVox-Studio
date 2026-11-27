@@ -62,7 +62,7 @@ class BaslangicTuruDialog(QDialog):
     def __init__(self, config_manager: ConfigManager, parent=None):
         super().__init__(parent)
         self.config_manager = config_manager
-        self.setWindowTitle("🎓 Muallimun AI Ses Stüdyosu Pro — Adım Adım Başlangıç Turu ve Sistem Hazırlığı")
+        self.setWindowTitle("🎓 LumaVox Studio — Adım Adım Başlangıç Turu ve Sistem Hazırlığı")
         self.setMinimumSize(860, 560)
         self.resize(920, 600)
 
@@ -152,7 +152,7 @@ class BaslangicTuruDialog(QDialog):
         return f"""
         <div style='line-height: 1.65; font-size: 11.5pt; padding: 8px;'>
             <h2 style='color:#0284c7; margin-top:0;'>🩺 Adım 1: Canlı Sistem Sağlığı, Donanım ve Termal Koruma</h2>
-            <p><b>Muallimun AI Ses Stüdyosu Pro (v{APP_VERSION})</b>, Arapça eğitim materyallerini (sözlük kelimeleri, gramer cümleleri, atasözleri,
+            <p><b>LumaVox Studio (v{APP_VERSION})</b>, Arapça eğitim materyallerini (sözlük kelimeleri, gramer cümleleri, atasözleri,
             çoklu karakter diyalogları ve uzun okuma metinlerini) vakıf/vasıl kurallarına uygun olarak seslendirmek için tasarlanmıştır.</p>
             <table width='100%' cellpadding='9' cellspacing='0' style='border: 1px solid #334155; border-radius: 8px; margin-top: 8px;'>
                 <tr>
@@ -299,7 +299,7 @@ class KullanimKilavuzuDialog(QDialog):
     def __init__(self, config_manager: ConfigManager, parent=None):
         super().__init__(parent)
         self.config_manager = config_manager
-        self.setWindowTitle("📘 Muallimun AI Ses Stüdyosu Pro — Kapsamlı Tanıtım Rehberi ve Kullanım Kılavuzu")
+        self.setWindowTitle("📘 LumaVox Studio — Kapsamlı Tanıtım Rehberi ve Kullanım Kılavuzu")
         self.setMinimumSize(1040, 650)
         self.resize(1140, 720)
 
@@ -315,7 +315,7 @@ class KullanimKilavuzuDialog(QDialog):
         layout.setSpacing(8)
 
         ust = QHBoxLayout()
-        lbl = QLabel("📘 MUALLİMUN AI SES STÜDYOSU PRO — KULLANIM KILAVUZU VE TEKNİK REHBER")
+        lbl = QLabel("📘 LUMAVOX STUDIO — KULLANIM KILAVUZU VE TEKNİK REHBER")
         lbl.setStyleSheet("font-size: 12pt; font-weight: bold; color: #0284c7;")
         ust.addWidget(lbl)
         ust.addStretch()
@@ -386,9 +386,9 @@ class KullanimKilavuzuDialog(QDialog):
         self._sekme_ekle(
             "1. 🌟 Genel && Modeller",
             """
-            <h2>Muallimun AI Ses Stüdyosu Pro (v1.2.2) Nedir?</h2>
+            <h2>LumaVox Studio (v1.2.2) Nedir?</h2>
             <div class='kart'>
-                <p><b>Muallimun AI Ses Stüdyosu Pro</b>; Arapça ders kitapları, dijital sözlükler, etkileşimli flipbook'lar,
+                <p><b>LumaVox Studio</b>; Arapça ders kitapları, dijital sözlükler, etkileşimli flipbook'lar,
                 mobil eğitim uygulamaları ve e-öğrenme portalları için <b>24kHz stüdyo kalitesinde, hareke ve vakıf/vasıl kurallarına duyarlı</b>
                 yapay zeka dublaj ve toplu seslendirme üretmek amacıyla geliştirilmiştir.</p>
                 <ul>
@@ -653,7 +653,7 @@ class GitHubGuncellemeKontrolWorker(QThread):
 
     def run(self) -> None:
         headers = {
-            "User-Agent": f"MuallimunStudyoPro/{self.mevcut_surum}",
+            "User-Agent": f"LumaVoxStudio/{self.mevcut_surum}",
             "Accept": "application/vnd.github.v3+json",
         }
         raw_url = f"https://raw.githubusercontent.com/{self.github_repo}/main/version.json"

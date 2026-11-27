@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MUALLİMUN AI SES STÜDYOSU PRO - MODÜL, MODEL REHBERİ VE TIKLA-KUR YÖNETİM MERKEZİ (ui/setup_wizard.py)
+LUMAVOX STUDIO - MODÜL, MODEL REHBERİ VE TIKLA-KUR YÖNETİM MERKEZİ (ui/setup_wizard.py)
 Özellikler:
   1. 3 Gerçek Seslendirme Motoru Rehberi (⭐ Spark-TTS Önerilen, ⚡ Hızlı Direkt TTS, 🗣️ Coqui XTTS v2)
   2. Gerçekçi Model Yetenek Rozetleri (Yerel GPU / Çevrimiçi Servis / Hareke & Klonlama Bilgilendirmesi)

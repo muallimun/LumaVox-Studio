@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MUALLİMUN AI SES STÜDYOSU PRO - TOPLU SESLENDİRME, 8 TONLAMA PROFİLİ, ZENGİN ŞABLON VE CHECKPOINT V2 MOTORU
+LUMAVOX STUDIO - TOPLU SESLENDİRME, 8 TONLAMA PROFİLİ, ZENGİN ŞABLON VE CHECKPOINT V2 MOTORU
 Özellikler:
   1. 8 Akustik Tonlama Profili (Sözlük/Tek Kelime, Muallim, Babacan, Diyalog, Soru, Hitabet, Öyküleyici, Otomatik)
   2. Zenginleştirilmiş Şablonlar (4 Ayrı Çoklu Diyalog, 4 Ayrı Uzun Okuma Parçası, Cümle, Atasözü, Sözlük)
@@ -1354,7 +1354,7 @@ class StudyoBatchWorker(QThread):
             tarih_str = time.strftime("%Y-%m-%d %H:%M:%S")
             satirlar = [
                 "====================================================================",
-                f"MUALLİMUN AI SES STÜDYOSU PRO — TOPLU ÜRETİM RAPORU ({tarih_str})",
+                f"LUMAVOX STUDIO — TOPLU ÜRETİM RAPORU ({tarih_str})",
                 "====================================================================",
                 f"Kaynak Liste      : {self.kaynak_dosya_adi}",
                 f"İçerik Modu       : {self.mod_kodu}",

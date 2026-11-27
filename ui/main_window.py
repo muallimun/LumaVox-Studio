@@ -326,7 +326,7 @@ class MuallimunStudyoMainWindow(QMainWindow):
 
         baslik_kutu = QVBoxLayout()
         baslik_kutu.setSpacing(1)
-        self.lbl_ana_baslik = QLabel("🎙️ MUALLİMUN AI SES STÜDYOSU PRO")
+        self.lbl_ana_baslik = QLabel("🎙️ LUMAVOX STUDIO")
         self.lbl_ana_baslik.setStyleSheet("font-size: 12.5pt; font-weight: bold; color: #0284c7;")
         self.lbl_alt_baslik = QLabel("Fasih Arapça Vakıf/Vasıl • 24kHz Neural Ses Klonlama & Direkt TTS")
         self.lbl_alt_baslik.setStyleSheet("font-size: 8.2pt; color: #64748b;")
@@ -2044,4 +2044,16 @@ class MuallimunStudyoMainWindow(QMainWindow):
 
         super().closeEvent(event)
 
-LumaVoxMainWindow = MuallimunStudyoMainWindow
+from ui.i18n_bridge import LumaVoxI18nMixin
+
+
+class LumaVoxMainWindow(LumaVoxI18nMixin, MuallimunStudyoMainWindow):
+    def __init__(self, config_manager: ConfigManager, *args, **kwargs):
+        super().__init__(config_manager=config_manager, *args, **kwargs)
+        self._lumavox_i18n_baslat()
+
+    def _gorunum_modunu_uygula(self, *args, **kwargs) -> None:
+        super()._gorunum_modunu_uygula(*args, **kwargs)
+        if hasattr(self, "_gorunum_buton_metnini_dil_ile_guncelle"):
+            self._gorunum_buton_metnini_dil_ile_guncelle()
+

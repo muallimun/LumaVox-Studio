@@ -403,11 +403,11 @@ def islem_sonu_guc_eylemini_calistir(ana_pencere, eylem_kodu: str, ozet_metni: s
         elif eylem_kodu == "UYKU":
             subprocess.Popen(["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"], creationflags=NoWin)
         elif eylem_kodu == "YENIDEN_BASLAT":
-            subprocess.Popen(["shutdown", "/r", "/t", "5", "/c", "Muallimun AI Ses Stüdyosu Pro toplu işlemi tamamlandı."], creationflags=NoWin)
+            subprocess.Popen(["shutdown", "/r", "/t", "5", "/c", "LumaVox Studio toplu işlemi tamamlandı."], creationflags=NoWin)
             if ana_pencere is not None:
                 ana_pencere.close()
         elif eylem_kodu == "KAPAT":
-            subprocess.Popen(["shutdown", "/s", "/t", "5", "/c", "Muallimun AI Ses Stüdyosu Pro toplu işlemi tamamlandı."], creationflags=NoWin)
+            subprocess.Popen(["shutdown", "/s", "/t", "5", "/c", "LumaVox Studio toplu işlemi tamamlandı."], creationflags=NoWin)
             if ana_pencere is not None:
                 ana_pencere.close()
 

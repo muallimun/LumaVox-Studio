@@ -4,6 +4,23 @@
     "name": "Türkçe",
     "dir": "ltr"
   },
-  "app.title": "LumaVox Studio — Çok Dilli Yapay Zeka Seslendirme ve Diyalog Stüdyosu",
-  "app.vendor": "Muallimun EdTech"
+  "app.window_title": "LumaVox Studio v{version} — 24kHz Çok Dilli Neural Seslendirme & DSP Mastering",
+  "app.brand_upper": "LUMAVOX STUDIO",
+  "app.subtitle": "24kHz Neural Ses Klonlama • Çoklu Rol Diyalog & DSP Mastering",
+  "app.vendor": "Muallimun EdTech",
+  "toolbar.easy_mode": "🟢 Görünüm: KOLAY MOD",
+  "toolbar.expert_mode": "🟣 Görünüm: UZMAN MOD",
+  "toolbar.gpu_optimize": "⚡ GPU Optimize",
+  "toolbar.models_setup": "⚙️ Modeller & Kurulum",
+  "toolbar.lang_tooltip": "Arayüz Dilini Değiştir (EN / TR / AR / ES / FA)",
+  "tabs.tab1": "🎙️ 1. Seslendirme Stüdyosu",
+  "tabs.tab2": "🎧 2. Referans Sesler (8+ Karakter)",
+  "tabs.tab3": "🎚️ 3. Stüdyo DSP & Preset İnce Ayar",
+  "tabs.tab4": "📦 4. Toplu Seslendirme",
+  "tabs.tab5": "🎭 5. Diyalog & Uzun Metin",
+  "tabs.tab5_dialogue": "🎭 A) Çoklu Rol Diyalog Stüdyosu (8 Karakter)",
+  "tabs.tab5_longtext": "📖 B) Uzun Metin / Paragraf Stüdyosu",
+  "footer.play_last": "🔊 Son Üretilen Sesi Dinle",
+  "footer.stop_audio": "⏹️ Sesi Durdur",
+  "footer.vendor_btn": "🏛️ Muallimun EdTech — 🌐 muallimun.com"
 }

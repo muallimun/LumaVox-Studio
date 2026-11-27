@@ -4,6 +4,23 @@
     "name": "العربية",
     "dir": "rtl"
   },
-  "app.title": "استوديو لوما فوكس — استوديو الدبلجة والاستنساخ الصوتي بالذكاء الاصطناعي",
-  "app.vendor": "Muallimun EdTech"
+  "app.window_title": "LumaVox Studio v{version} — استوديو التوليد الصوتي العصبي والمعالجة الصوتية 24kHz",
+  "app.brand_upper": "استوديو لوما فوكس — LUMAVOX",
+  "app.subtitle": "استنساخ صوتي عصبي 24kHz • حوارات متعددة الأدوار ومعالجة صوتية احترافية",
+  "app.vendor": "Muallimun EdTech",
+  "toolbar.easy_mode": "🟢 العرض: الوضع السهل",
+  "toolbar.expert_mode": "🟣 العرض: وضع الخبراء",
+  "toolbar.gpu_optimize": "⚡ تحسين المعالج الرسومي",
+  "toolbar.models_setup": "⚙️ النماذج والإعداد",
+  "toolbar.lang_tooltip": "تغيير لغة الواجهة (EN / TR / AR / ES / FA)",
+  "tabs.tab1": "🎙️ 1. استوديو التوليد الصوتي",
+  "tabs.tab2": "🎧 2. الأصوات المرجعية (8+)",
+  "tabs.tab3": "🎚️ 3. معالجة الصوت والإعدادات",
+  "tabs.tab4": "📦 4. التوليد الدفعي الشامل",
+  "tabs.tab5": "🎭 5. الحوار والنصوص الطويلة",
+  "tabs.tab5_dialogue": "🎭 أ) استوديو الحوار متعدد الأدوار (8 شخصيات)",
+  "tabs.tab5_longtext": "📖 ب) استوديو النصوص الطويلة والفقرات",
+  "footer.play_last": "🔊 استماع لآخر صوت مُنتَج",
+  "footer.stop_audio": "⏹️ إيقاف الصوت",
+  "footer.vendor_btn": "🏛️ معلمون للتقنيات التعليمية — 🌐 muallimun.com"
 }

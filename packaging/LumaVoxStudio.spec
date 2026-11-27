@@ -26,6 +26,7 @@ hiddenimports = [
     "core.studyo_motoru",
     "core.batch_worker",
     "ui",
+    "ui.i18n_bridge",
     "ui.studio_widgets",
     "ui.main_window",
     "ui.tab_shared",

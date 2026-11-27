@@ -4,6 +4,23 @@
     "name": "English",
     "dir": "ltr"
   },
-  "app.title": "LumaVox Studio — Multilingual Neural TTS & Dialogue Studio",
-  "app.vendor": "Muallimun EdTech"
+  "app.window_title": "LumaVox Studio v{version} — 24kHz Multilingual Neural TTS & DSP Mastering",
+  "app.brand_upper": "LUMAVOX STUDIO",
+  "app.subtitle": "24kHz Neural Voice Cloning • Multi-Role Dialogue & DSP Mastering",
+  "app.vendor": "Muallimun EdTech",
+  "toolbar.easy_mode": "🟢 View: EASY MODE",
+  "toolbar.expert_mode": "🟣 View: EXPERT MODE",
+  "toolbar.gpu_optimize": "⚡ GPU Optimize",
+  "toolbar.models_setup": "⚙️ Models & Setup",
+  "toolbar.lang_tooltip": "Switch Interface Language (EN / TR / AR / ES / FA)",
+  "tabs.tab1": "🎙️ 1. Voice Studio",
+  "tabs.tab2": "🎧 2. Reference Voices (8+)",
+  "tabs.tab3": "🎚️ 3. Studio DSP & Presets",
+  "tabs.tab4": "📦 4. Batch Synthesis",
+  "tabs.tab5": "🎭 5. Dialogue & Long Text",
+  "tabs.tab5_dialogue": "🎭 A) Multi-Role Dialogue Studio (8 Voices)",
+  "tabs.tab5_longtext": "📖 B) Long-Text / Paragraph Studio",
+  "footer.play_last": "🔊 Play Last Audio",
+  "footer.stop_audio": "⏹️ Stop Audio",
+  "footer.vendor_btn": "🏛️ Muallimun EdTech — 🌐 muallimun.com"
 }

@@ -4,6 +4,23 @@
     "name": "Español",
     "dir": "ltr"
   },
-  "app.title": "LumaVox Studio — Estudio Multilingüe de Voz IA y Diálogos",
-  "app.vendor": "Muallimun EdTech"
+  "app.window_title": "LumaVox Studio v{version} — Estudio TTS Neuronal Multilingüe 24kHz y Mastering DSP",
+  "app.brand_upper": "LUMAVOX STUDIO",
+  "app.subtitle": "Clonación de Voz Neuronal 24kHz • Diálogos y Mastering DSP",
+  "app.vendor": "Muallimun EdTech",
+  "toolbar.easy_mode": "🟢 Vista: MODO FÁCIL",
+  "toolbar.expert_mode": "🟣 Vista: MODO EXPERTO",
+  "toolbar.gpu_optimize": "⚡ Optimizar GPU",
+  "toolbar.models_setup": "⚙️ Modelos e Instalación",
+  "toolbar.lang_tooltip": "Cambiar idioma de la interfaz (EN / TR / AR / ES / FA)",
+  "tabs.tab1": "🎙️ 1. Estudio de Voz",
+  "tabs.tab2": "🎧 2. Voces de Referencia (8+)",
+  "tabs.tab3": "🎚️ 3. Estudio DSP y Ajustes",
+  "tabs.tab4": "📦 4. Síntesis por Lotes",
+  "tabs.tab5": "🎭 5. Diálogo y Texto Largo",
+  "tabs.tab5_dialogue": "🎭 A) Estudio de Diálogo Multirrol (8 Voces)",
+  "tabs.tab5_longtext": "📖 B) Estudio de Texto Largo / Párrafos",
+  "footer.play_last": "🔊 Escuchar Último Audio",
+  "footer.stop_audio": "⏹️ Detener Audio",
+  "footer.vendor_btn": "🏛️ Muallimun EdTech — 🌐 muallimun.com"
 }

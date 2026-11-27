@@ -4,6 +4,23 @@
     "name": "فارسی",
     "dir": "rtl"
   },
-  "app.title": "استودیو لوما واکس — استودیو چندزبانه صداگذاری و کلونینگ هوش مصنوعی",
-  "app.vendor": "Muallimun EdTech"
+  "app.window_title": "LumaVox Studio v{version} — استودیو چندزبانه صداگذاری عصبی 24kHz و مسترینگ DSP",
+  "app.brand_upper": "استودیو لوما واکس — LUMAVOX",
+  "app.subtitle": "کلونینگ صدای عصبی 24kHz • گفتگوی چندنقشی و پردازش استودیویی صدا",
+  "app.vendor": "Muallimun EdTech",
+  "toolbar.easy_mode": "🟢 نما: حالت آسان",
+  "toolbar.expert_mode": "🟣 نما: حالت پیشرفته",
+  "toolbar.gpu_optimize": "⚡ بهینه‌سازی گرافیک",
+  "toolbar.models_setup": "⚙️ مدل‌ها و راه‌اندازی",
+  "toolbar.lang_tooltip": "تغییر زبان رابط کاربری (EN / TR / AR / ES / FA)",
+  "tabs.tab1": "🎙️ 1. استودیو صداگذاری",
+  "tabs.tab2": "🎧 2. صداهای مرجع (8+)",
+  "tabs.tab3": "🎚️ 3. تنظیمات استودیویی DSP",
+  "tabs.tab4": "📦 4. تولید دسته‌ای صدا",
+  "tabs.tab5": "🎭 5. گفتگو و متن طولانی",
+  "tabs.tab5_dialogue": "🎭 الف) استودیو گفتگوی چندنقشی (8 شخصیت)",
+  "tabs.tab5_longtext": "📖 ب) استودیو متن طولانی و پاراگراف",
+  "footer.play_last": "🔊 پخش آخرین صدای تولیدشده",
+  "footer.stop_audio": "⏹️ توقف صدا",
+  "footer.vendor_btn": "🏛️ فناوری آموزشی معلمون — 🌐 muallimun.com"
 }

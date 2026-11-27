@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MUALLİMUN AI SES STÜDYOSU PRO - ÇEKİRDEK SES, FONETİK VAKIF/VASIL VE DSP MASTERING MOTORU
+LUMAVOX STUDIO - ÇEKİRDEK SES, FONETİK VAKIF/VASIL VE DSP MASTERING MOTORU
 Desteklenen Motorlar:
   1. SPARK_ARABIC    : 🎙️ IbrahimSalah/Arabic-TTS-Spark (24kHz BiCodec — ⭐ Önerilen Ana Stüdyo Motoru)
   2. FAST_DIRECT_TTS : ⚡ Hızlı Direkt Neural TTS (Çevrimiçi Edge Neural 24kHz + Stüdyo DSP)

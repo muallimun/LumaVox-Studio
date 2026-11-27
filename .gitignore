@@ -48,3 +48,4 @@ config/user_settings.json
 .studyo_ref_cache*/
 lumavox_mimari_rapor.txt
 faz1_*.py
+faz2_*.py
