@@ -1,0 +1,50 @@
+# Python derleme ve sanal ortam dosyalari
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# PyInstaller ve Inno Setup ciktilari
+build/
+dist/
+installer_cikti/
+installer_output/
+*.exe
+*.msi
+*.bin
+
+# Yerel ikili araclar (GitHub 100MB sinirina takilmamasi icin)
+/ffmpeg.exe
+/ffprobe.exe
+tools/ffmpeg.exe
+tools/ffprobe.exe
+
+# Kullanici oturum verileri, uretilen sesler ve veritabanlari
+cikti_sesler/
+output_audio/
+referans_sesler_ozel/
+custom_voices/
+models_cache/
+pretrained_models/
+huggingface_cache/
+*.db
+*.db-wal
+*.db-shm
+son_uretim_raporu.txt
+config/oturum_durumu.json
+config/session_state.json
+config/kullanici_ayarlari.json
+config/user_settings.json
+
+# Yerlesik fabrika referans seslerine ve ikonlara izin ver
+!assets/voices/*.wav
+!assets/*.ico
+!assets/*.png
+
+# Faz 1 gecici betikler ve onbellekler
+.lumavox_ref_cache/
+.studyo_ref_cache*/
+lumavox_mimari_rapor.txt
+faz1_*.py

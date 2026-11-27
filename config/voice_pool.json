@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ref_erkek_1",
+    "ad": "Yetişkin Erkek 1 (Ana Muallim)",
+    "dosya_adi": "ref_erkek_1.wav",
+    "cinsiyet": "E",
+    "kategori": "yetiskin_E",
+    "ref_metin": "اَلْعِلْمُ نُورٌ يُضِيءُ طَرِيقَ الْإِنْسَانِ فِي الْحَيَاةِ، وَالْقِرَاءَةُ الْمُسْتَمِرَّةُ تَفْتَحُ لَنَا أَبْوَابَ الْمَعْرِفَةِ وَالْحِكْمَةِ كُلَّ يَوْمٍ.",
+    "ozel_mi": false
+  },
+  {
+    "id": "ref_erkek_2",
+    "ad": "Yetişkin Erkek 2 (Anlatıcı / Diyalog)",
+    "dosya_adi": "ref_erkek_2.wav",
+    "cinsiyet": "E",
+    "kategori": "yetiskin_E",
+    "ref_metin": "ذَهَبَ الطُّلَّابُ فِي الصَّبَاحِ الْبَاكِرِ إِلَى الْمَكْتَبَةِ الْكَبِيرَةِ، وَقَرَؤُوا كُتُبًا مُفِيدَةً عَنْ تَارِيخِ الْحَضَارَةِ الْإِسْلَامِيَّةِ.",
+    "ozel_mi": false
+  },
+  {
+    "id": "ref_kadin_1",
+    "ad": "Yetişkin Kadın 1 (Ana Muallime)",
+    "dosya_adi": "ref_kadin_1.wav",
+    "cinsiyet": "K",
+    "kategori": "yetiskin_K",
+    "ref_metin": "اَلْعِلْمُ نُورٌ يُضِيءُ طَرِيقَ الْإِنْسَانِ فِي الْحَيَاةِ، وَالْقِرَاءَةُ الْمُسْتَمِرَّةُ تَفْتَحُ لَنَا أَبْوَابَ الْمَعْرِفَةِ وَالْحِكْمَةِ كُلَّ يَوْمٍ.",
+    "ozel_mi": false
+  },
+  {
+    "id": "ref_kadin_2",
+    "ad": "Yetişkin Kadın 2 (Anlatıcı / Diyalog)",
+    "dosya_adi": "ref_kadin_2.wav",
+    "cinsiyet": "K",
+    "kategori": "yetiskin_K",
+    "ref_metin": "ذَهَبَ الطُّلَّابُ فِي الصَّبَاحِ الْبَاكِرِ إِلَى الْمَكْتَبَةِ الْكَبِيرَةِ، وَقَرَؤُوا كُتُبًا مُفِيدَةً عَنْ تَارِيخِ الْحَضَارَةِ الْإِسْلَامِيَّةِ.",
+    "ozel_mi": false
+  },
+  {
+    "id": "ref_erkek_cocuk_1",
+    "ad": "Erkek Çocuk / Genç 1",
+    "dosya_adi": "ref_erkek_cocuk_1.wav",
+    "cinsiyet": "E",
+    "kategori": "cocuk_E",
+    "ref_metin": "اَلْعِلْمُ نُورٌ يُضِيءُ طَرِيقَ الْإِنْسَانِ فِي الْحَيَاةِ، وَالْقِرَاءَةُ الْمُسْتَمِرَّةُ تَفْتَحُ لَنَا أَبْوَابَ الْمَعْرِفَةِ وَالْحِكْمَةِ كُلَّ يَوْمٍ.",
+    "ozel_mi": false
+  },
+  {
+    "id": "ref_erkek_cocuk_2",
+    "ad": "Erkek Çocuk / Genç 2",
+    "dosya_adi": "ref_erkek_cocuk_2.wav",
+    "cinsiyet": "E",
+    "kategori": "cocuk_E",
+    "ref_metin": "ذَهَبَ الطُّلَّابُ فِي الصَّبَاحِ الْبَاكِرِ إِلَى الْمَكْتَبَةِ الْكَبِيرَةِ، وَقَرَؤُوا كُتُبًا مُفِيدَةً عَنْ تَارِيخِ الْحَضَارَةِ الْإِسْلَامِيَّةِ.",
+    "ozel_mi": false
+  },
+  {
+    "id": "ref_kiz_cocuk_1",
+    "ad": "Kız Çocuk / Genç 1",
+    "dosya_adi": "ref_kiz_cocuk_1.wav",
+    "cinsiyet": "K",
+    "kategori": "cocuk_K",
+    "ref_metin": "اَلْعِلْمُ نُورٌ يُضِيءُ طَرِيقَ الْإِنْسَانِ فِي الْحَيَاةِ، وَالْقِرَاءَةُ الْمُسْتَمِرَّةُ تَفْتَحُ لَنَا أَبْوَابَ الْمَعْرِفَةِ وَالْحِكْمَةِ كُلَّ يَوْمٍ.",
+    "ozel_mi": false
+  },
+  {
+    "id": "ref_kiz_cocuk_2",
+    "ad": "Kız Çocuk / Genç 2",
+    "dosya_adi": "ref_kiz_cocuk_2.wav",
+    "cinsiyet": "K",
+    "kategori": "cocuk_K",
+    "ref_metin": "ذَهَبَ الطُّلَّابُ فِي الصَّبَاحِ الْبَاكِرِ إِلَى الْمَكْتَبَةِ الْكَبِيرَةِ، وَقَرَؤُوا كُتُبًا مُفِيدَةً عَنْ تَارِيخِ الْحَضَارَةِ الْإِسْلَامِيَّةِ.",
+    "ozel_mi": false
+  }
+]

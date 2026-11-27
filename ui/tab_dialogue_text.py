@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+LumaVox Studio - Tab 5 Coordinator: Multi-Role Dialogue & Long-Text Studio
+"""
+
+import time
+import os
+import re
+import sys
+import json
+import hashlib
+import subprocess
+from pathlib import Path
+from typing import List, Dict, Any, Optional, Set, Tuple
+
+from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer
+from PySide6.QtGui import QFont, QColor, QDesktopServices, QDragEnterEvent, QDropEvent
+from PySide6.QtWidgets import (
+    QWidget,
+    QDialog,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QComboBox,
+    QCheckBox,
+    QTextEdit,
+    QLineEdit,
+    QSpinBox,
+    QTabWidget,
+    QGroupBox,
+    QFileDialog,
+    QTableWidget,
+    QTableWidgetItem,
+    QHeaderView,
+    QAbstractItemView,
+    QMessageBox,
+    QProgressBar,
+)
+
+from core.studyo_motoru import (
+    CancelToken,
+    arapca_akustik_metin_hazirla,
+    uzun_metni_cumlelere_bol,
+    sesleri_studyo_kalitesinde_birlestir,
+    YETISKIN_ROLLER,
+    COCUK_ROLLER,
+    tr_kucult,
+    gpu_sicakligi_oku,
+    ses_dosyasi_bozuk_mu,
+)
+
+from core.batch_worker import (
+    DUYGU_TONU_PROFILLERI,
+    duygu_ve_tonlama_hesapla,
+    duygu_ve_tonlama_detayli_hesapla,
+    ORNEK_COKLU_DIYALOGLAR_JSON,
+    ORNEK_COKLU_METINLER_JSON,
+    OrnekSablonOlusturucu,
+    VeriIceAktarici,
+    CheckpointYoneticisi,
+    StudyoBatchWorker,
+    ses_secimi_kodunu_cozumle,
+    guvenli_kimlik_temizle,
+    guvenli_hedef_yol_cozumle,
+)
+from ui.rehber_ve_guncelleyici import (
+    arapca_hareke_analizi_yap,
+    ArapcaHarekelemeMotoru,
+    oturumda_hareke_uyarisi_aktif_mi,
+    oturumda_hareke_uyarisini_sustur,
+    oturum_arapca_font_boyutu_getir,
+    oturum_arapca_font_boyutu_ayarla,
+    profesyonel_arapca_font_olustur,
+)
+
+from ui.tab_shared import (
+    GOMULU_DEMO_DIYALOGLAR,
+    GOMULU_DEMO_METINLER,
+    ISLEM_SONU_GUC_SECENEKLERI,
+    _kompakt_combobox_ayarla,
+    _rtl_gorunum_metni,
+    _rtl_temiz_metin,
+    _klasoru_sistemde_ac,
+    _motor_secici_doldur,
+    _toplu_harekesiz_satir_onayi_al,
+    diyalog_icin_otomatik_rol_haritasi_olustur,
+    _tablo_satirini_vurgula,
+    _guc_secici_kombo_olustur,
+    IslemSonuGucSayacDialog,
+    islem_sonu_guc_eylemini_calistir,
+    _ortak_termal_mola_kontrolu,
+    CokluKayitSecimDialog,
+)
+
+from ui.dialogue_workers import (
+    DiyalogVeMetinOzelWorker,
+    CokluGrupSentezWorker,
+    DiyalogSesDenetimWorker,
+)
+
+from ui.tab_dialogue_mixin import DiyalogAltSekmeMixin
+from ui.tab_longtext_mixin import UzunMetinAltSekmeMixin
+
+class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMixin):
+    def __init__(self, ana_pencere):
+        super().__init__(ana_pencere)
+        self.ana_pencere = ana_pencere
+        self.config_manager = ana_pencere.config_manager
+        self.ozel_worker: Optional[QThread] = None
+        self._bekleyen_ozel_isciler: List[QThread] = []
+        self.diyalog_listesi: List[Dict[str, Any]] = [dict(d) for d in GOMULU_DEMO_DIYALOGLAR]
+        self.metin_listesi: List[Dict[str, Any]] = [dict(m) for m in GOMULU_DEMO_METINLER]
+        self.secili_diyalog_indisleri: Set[int] = set()
+        self.secili_metin_indisleri: Set[int] = set()
+        self.son_birlesik_diyalog_yolu: str = ""
+        self.son_birlesik_metin_yolu: str = ""
+        self._rol_rotasyon_sayaci: int = 0
+        self.uzman_mod: bool = False
+        self.koyu_tema: bool = (self.config_manager.user_settings.get("tema_modu", "koyu") != "aydinlik")
+        self._diyalog_tablo_yukleniyor: bool = False
+        self._metin_tablo_yukleniyor: bool = False
+
+        self._son_diyalog_tek_satir_mi: bool = False
+        self._son_metin_tek_satir_mi: bool = False
+
+        self._arayuzu_olustur()
+        self._oturum_veya_demo_yukle()
+
+    def _arayuzu_olustur(self) -> None:
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 6, 8, 6)
+
+        self.alt_tabs = QTabWidget()
+        layout.addWidget(self.alt_tabs)
+
+        self.alt_tabs.addTab(self._alt_sekme_diyalog_olustur(), "🎭 A) Çoklu Rol Diyalog Stüdyosu (8 Karakter)")
+        self.alt_tabs.addTab(self._alt_sekme_uzun_metin_olustur(), "📖 B) Uzun Metin / Paragraf Stüdyosu")
+
+    def uzman_mod_guncelle(self, uzman_mi: bool) -> None:
+        self.uzman_mod = uzman_mi
+
+    def tema_guncelle(self, tema_kodu: str) -> None:
+        self.koyu_tema = (tema_kodu != "aydinlik")
+        for r in range(self.tablo_diyalog.rowCount()):
+            durum_txt = self.tablo_diyalog.item(r, 6).text() if self.tablo_diyalog.item(r, 6) else ""
+            tip = "tamam" if ("✅" in durum_txt or "⏭️" in durum_txt) else ("hata" if "❌" in durum_txt else "normal")
+            _tablo_satirini_vurgula(self.tablo_diyalog, r, tip, self.koyu_tema, metin_sutunlari=(0, 1, 2, 4, 6))
+        for r in range(self.tablo_metin_cumleler.rowCount()):
+            durum_txt = self.tablo_metin_cumleler.item(r, 3).text() if self.tablo_metin_cumleler.item(r, 3) else ""
+            tip = "tamam" if ("✅" in durum_txt or "⏭️" in durum_txt) else ("hata" if "❌" in durum_txt else "normal")
+            _tablo_satirini_vurgula(self.tablo_metin_cumleler, r, tip, self.koyu_tema, metin_sutunlari=(0, 1, 3))
+
+    def _motor_tercihini_kaydet(self, cmb: QComboBox) -> None:
+        kod = cmb.currentData() or "SPARK_ARABIC"
+        self.config_manager.user_settings["aktif_motor_tercihi"] = kod
+        self.config_manager.save_user_settings()
+        ana = getattr(self, "ana_pencere", None)
+        if ana is not None and hasattr(ana, "_motor_secimini_tum_sekmelere_senkronize_et"):
+            ana._motor_secimini_tum_sekmelere_senkronize_et(kod)
+
+    def _referans_listelerini_doldur(self) -> None:
+        if hasattr(self, "cmb_metin_anlatici"):
+            eski_anlatici = self.cmb_metin_anlatici.currentData()
+            self.cmb_metin_anlatici.clear()
+            for ses in self.config_manager.voice_pool:
+                self.cmb_metin_anlatici.addItem(f"{ses.get('ad')}", ses["id"])
+            if eski_anlatici:
+                idx_a = self.cmb_metin_anlatici.findData(eski_anlatici)
+                if idx_a >= 0:
+                    self.cmb_metin_anlatici.setCurrentIndex(idx_a)
+
+        if hasattr(self, "tablo_diyalog") and self.tablo_diyalog.rowCount() > 0:
+            for r_idx in range(self.tablo_diyalog.rowCount()):
+                cmb = self.tablo_diyalog.cellWidget(r_idx, 3)
+                if isinstance(cmb, QComboBox):
+                    eski_secim = cmb.currentData()
+                    cmb.clear()
+                    for ses in self.config_manager.voice_pool:
+                        cmb.addItem(f"{ses.get('ad')}", ses["id"])
+                    if eski_secim:
+                        idx_s = cmb.findData(eski_secim)
+                        if idx_s >= 0:
+                            cmb.setCurrentIndex(idx_s)
+
+    def oturum_durumunu_kaydet(self) -> None:
+        """5. sekmedeki diyalog ve uzun metin listelerini kalıcı oturum dosyasına kaydeder."""
+        try:
+            veri = {
+                "diyalog_listesi": self.diyalog_listesi,
+                "metin_listesi": self.metin_listesi,
+                "aktif_diyalog_idx": self.cmb_hazir_diyalog.currentData(),
+                "aktif_metin_idx": self.cmb_hazir_metin.currentData(),
+                "diyalog_ust_cikti": self.edt_diyalog_ust_cikti.text().strip(),
+                "metin_ust_cikti": self.edt_metin_ust_cikti.text().strip(),
+                "diyalog_birlestir": self.chk_diyalog_birlestir.isChecked(),
+                "metin_birlestir": self.chk_metin_birlestir.isChecked(),
+            }
+            self.config_manager.oturum_durumu_kaydet("sekme_5_diyalog", veri)
+        except Exception as e:
+            print(f"⚠️ 5. sekme oturum kayıt uyarısı: {e}")
+
+    def _oturum_veya_demo_yukle(self) -> None:
+        """Açılışta 5. sekmenin son yüklenen diyalog ve metin listelerini geri yükler."""
+        oturum = self.config_manager.oturum_durumu_yukle().get("sekme_5_diyalog", {})
+        if isinstance(oturum.get("diyalog_listesi"), list) and len(oturum["diyalog_listesi"]) > 0:
+            self.diyalog_listesi = oturum["diyalog_listesi"]
+        if isinstance(oturum.get("metin_listesi"), list) and len(oturum["metin_listesi"]) > 0:
+            self.metin_listesi = oturum["metin_listesi"]
+
+        if oturum.get("diyalog_ust_cikti"):
+            self.edt_diyalog_ust_cikti.setText(str(oturum["diyalog_ust_cikti"]))
+        if oturum.get("metin_ust_cikti"):
+            self.edt_metin_ust_cikti.setText(str(oturum["metin_ust_cikti"]))
+        if "diyalog_birlestir" in oturum:
+            self.chk_diyalog_birlestir.blockSignals(True)
+            self.chk_diyalog_birlestir.setChecked(bool(oturum["diyalog_birlestir"]))
+            self.chk_diyalog_birlestir.blockSignals(False)
+        if "metin_birlestir" in oturum:
+            self.chk_metin_birlestir.blockSignals(True)
+            self.chk_metin_birlestir.setChecked(bool(oturum["metin_birlestir"]))
+            self.chk_metin_birlestir.blockSignals(False)
+
+        self._diyalog_ve_metin_secicilerini_yenile()
+
+        d_idx = oturum.get("aktif_diyalog_idx")
+        if d_idx is not None:
+            bul_d = self.cmb_hazir_diyalog.findData(d_idx)
+            if bul_d >= 0:
+                self.cmb_hazir_diyalog.setCurrentIndex(bul_d)
+        m_idx = oturum.get("aktif_metin_idx")
+        if m_idx is not None:
+            bul_m = self.cmb_hazir_metin.findData(m_idx)
+            if bul_m >= 0:
+                self.cmb_hazir_metin.setCurrentIndex(bul_m)
+
+    def _ozel_duraklat_veya_devam(self) -> None:
+        if not self.ozel_worker or not hasattr(self.ozel_worker, "_duraklat_istegi"):
+            return
+        if getattr(self.ozel_worker, "_duraklat_istegi", False):
+            self.ozel_worker.devam_et()
+            self.btn_diyalog_duraklat.setText("⏸️ Duraklat")
+            self.btn_metin_duraklat.setText("⏸️ Duraklat")
+        else:
+            self.ozel_worker.duraklat()
+            self.btn_diyalog_duraklat.setText("▶️ Devam Et")
+            self.btn_metin_duraklat.setText("▶️ Devam Et")
+
+    def _ozel_isci_hazirla_ve_bekle(self) -> bool:
+        if self.ozel_worker is not None and self.ozel_worker.isRunning():
+            if hasattr(self.ozel_worker, "durdur"):
+                self.ozel_worker.durdur()
+            if not self.ozel_worker.wait(2500):
+                QMessageBox.information(
+                    self,
+                    "GPU Serbest Bırakılıyor",
+                    "Önceki işlem durduruluyor, lütfen 1-2 saniye sonra tekrar tıklayın.",
+                )
+                return False
+        return True
+
+    def _ozel_isci_bitti_temizle(self, w: QThread) -> None:
+        if w in self._bekleyen_ozel_isciler:
+            self._bekleyen_ozel_isciler.remove(w)
+        if w is not self.ozel_worker and self.ozel_worker is not None and self.ozel_worker.isRunning():
+            return
+        self.cmb_hazir_diyalog.setEnabled(True)
+        self.cmb_hazir_metin.setEnabled(True)
+        self.btn_diyalog_uret.setEnabled(True)
+        self.btn_diyalog_coklu_uret.setEnabled(True)
+        self.btn_diyalog_duraklat.setEnabled(False)
+        self.btn_diyalog_duraklat.setText("⏸️ Duraklat")
+        self.btn_diyalog_durdur.setEnabled(False)
+        self.btn_metin_uret.setEnabled(True)
+        self.btn_metin_coklu_uret.setEnabled(True)
+        self.btn_metin_duraklat.setEnabled(False)
+        self.btn_metin_duraklat.setText("⏸️ Duraklat")
+        self.btn_metin_durdur.setEnabled(False)
+        if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
+            self.ana_pencere._aktif_uretim_kilidini_guncelle()
+
+    def _ozel_islemi_durdur(self) -> None:
+        if self.ozel_worker is not None and hasattr(self.ozel_worker, "durdur"):
+            self.ozel_worker.durdur()
+
+        for r in range(self.tablo_diyalog.rowCount()):
+            it = self.tablo_diyalog.item(r, 6)
+            if it and "🎙️" in it.text():
+                it.setText("⏹️ Durduruldu")
+            _tablo_satirini_vurgula(self.tablo_diyalog, r, "normal", self.koyu_tema, metin_sutunlari=(0, 1, 2, 4, 6))
+        for r in range(self.tablo_metin_cumleler.rowCount()):
+            it = self.tablo_metin_cumleler.item(r, 3)
+            if it and "🎙️" in it.text():
+                it.setText("⏹️ Durduruldu")
+            _tablo_satirini_vurgula(self.tablo_metin_cumleler, r, "normal", self.koyu_tema, metin_sutunlari=(0, 1, 3))
+
+        self.cmb_hazir_diyalog.setEnabled(True)
+        self.cmb_hazir_metin.setEnabled(True)
+        self.btn_diyalog_uret.setEnabled(True)
+        self.btn_diyalog_coklu_uret.setEnabled(True)
+        self.btn_diyalog_duraklat.setEnabled(False)
+        self.btn_diyalog_duraklat.setText("⏸️ Duraklat")
+        self.btn_diyalog_durdur.setEnabled(False)
+        self.progress_diyalog.setFormat("⏹️ Durduruldu — Yeni işleme hazır")
+
+        self.btn_metin_uret.setEnabled(True)
+        self.btn_metin_coklu_uret.setEnabled(True)
+        self.btn_metin_duraklat.setEnabled(False)
+        self.btn_metin_duraklat.setText("⏸️ Duraklat")
+        self.btn_metin_durdur.setEnabled(False)
+        self.progress_metin.setFormat("⏹️ Durduruldu — Yeni işleme hazır")
+        self.oturum_durumunu_kaydet()
+        if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
+            self.ana_pencere._aktif_uretim_kilidini_guncelle()
+
+    def _diyalog_ve_metin_secicilerini_yenile(self) -> None:
+        self._diyalog_filtresini_uygula()
+        if self.cmb_hazir_diyalog.count() > 0:
+            self.cmb_hazir_diyalog.setCurrentIndex(0)
+            self._secili_diyalogu_tabloya_yukle()
+
+        self._metin_filtresini_uygula()
+        if self.cmb_hazir_metin.count() > 0:
+            self.cmb_hazir_metin.setCurrentIndex(0)
+            self._secili_metni_yukle()
