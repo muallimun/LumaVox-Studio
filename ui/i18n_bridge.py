@@ -1068,7 +1068,7 @@ def _lv_translate_any_widget(w: QWidget) -> None:
             w.setProperty(_P_WTITLE_ARGS, _args_json(wkw))
             w.setWindowTitle(tr_raw(wk, **wkw))
 
-    if isinstance(w, QComboBox) and w.objectName() != "cmb_arayuz_dili":
+    if isinstance(w, QComboBox) and w.objectName() not in ("cmb_arayuz_dili", "cmb_sentez_dili"):
         was_blk = w.blockSignals(True)
         try:
             for i in range(w.count()):
@@ -1115,6 +1115,8 @@ def _lv_translate_any_widget(w: QWidget) -> None:
             for r in range(w.rowCount()):
                 for c in range(w.columnCount()):
                     it = w.item(r, c)
+                    if w.objectName() == 'tablo_kuyruk' and c == 3:
+                        continue
                     if it is not None and not it.data(LV_STATUS_ROLE):
                         u_role = it.data(Qt.UserRole)
                         if u_role in ("E", "K") and len(it.text().strip()) <= 2:
@@ -1219,6 +1221,10 @@ def _lumavox_live_refresh_main_window(win: Any) -> None:
                 sekme5._diyalog_filtresini_uygula()
             if hasattr(sekme5, "_metin_filtresini_uygula"):
                 sekme5._metin_filtresini_uygula()
+        if hasattr(win, "_sekme3_info_ipuclarini_yenile"):
+            win._sekme3_info_ipuclarini_yenile()
+        if hasattr(win, "_sentez_dili_arayuzunu_uygula"):
+            win._sentez_dili_arayuzunu_uygula(ornek_guncelle=False)
         if hasattr(win, "waveform_widget"):
             win.waveform_widget.update()
     except Exception:

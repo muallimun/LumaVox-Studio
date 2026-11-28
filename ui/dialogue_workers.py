@@ -314,6 +314,7 @@ class DiyalogVeMetinOzelWorker(QThread):
                     cancel_token=self.cancel_token,
                     top_p_override=ton_detay["top_p"],
                     top_k_override=ton_detay["top_k"],
+                    sentez_dili=str(self.ana_pencere.config_manager.user_settings.get("sentez_dili", "ar")),
                 )
 
                 if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
@@ -621,6 +622,7 @@ class CokluGrupSentezWorker(QThread):
                         cancel_token=self.cancel_token,
                         top_p_override=ton_detay["top_p"],
                         top_k_override=ton_detay["top_k"],
+                        sentez_dili=str(self.ana_pencere.config_manager.user_settings.get("sentez_dili", "ar")),
                     )
                     if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
                         self.satir_durum_sinyali.emit(s_idx, STATUS_STOPPED, "")

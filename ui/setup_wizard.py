@@ -37,9 +37,16 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QMessageBox,
     QFrame,
+    QScrollArea,
 )
 
 from core.config_manager import ConfigManager, PROJECT_ROOT
+from core.language_phonetics import (
+    GLOBAL_ENGINE_IDS,
+    GLOBAL_MODEL_SPECS,
+    donanim_uyumluluk_rozeti,
+    model_yerelde_hazir_mi,
+)
 from core.studyo_motoru import (
     SPARK_HF_MODEL_ID,
     gpu_vram_durumu_getir,
@@ -518,7 +525,7 @@ class SetupWizardDialog(QDialog):
         ana_layout.setSpacing(8)
 
         ust_bar = QHBoxLayout()
-        self.lbl_gpu = bind_text(QLabel(), "wizard.gpu_kontrol_ediliyor")
+        self.lbl_gpu = QLabel(tr("wizard.gpu_kontrol_ediliyor"))
         bind_tooltip(self.lbl_gpu, "wizard.bilgisayarinizdaki_aktif_grafik_islemci")
         self.lbl_gpu.setStyleSheet("color: #10b981; font-weight: bold; font-size: 9.5pt;")
 
@@ -531,6 +538,14 @@ class SetupWizardDialog(QDialog):
         ust_bar.addStretch()
         ust_bar.addWidget(self.lbl_onerilen_bilgi)
         ana_layout.addLayout(ust_bar)
+
+        self.lbl_nvidia_banner = QLabel('')
+        self.lbl_nvidia_banner.setWordWrap(True)
+        self.lbl_nvidia_banner.setStyleSheet(
+            'background-color: #0f172a; color: #34d399; border: 1px solid #059669; '
+            'border-radius: 6px; padding: 6px 10px; font-size: 8.8pt; font-weight: bold;'
+        )
+        ana_layout.addWidget(self.lbl_nvidia_banner)
 
         self.tabs = QTabWidget()
         add_tab(self.tabs, self._sekme_1_model_secim_merkezi(), "wizard.1_ses_modelleri_secimi_rehberi")
@@ -557,7 +572,7 @@ class SetupWizardDialog(QDialog):
         self.btn_islem_durdur = bind_text(QPushButton(), "wizard.islemi_durdur")
         self.btn_islem_durdur.setFixedHeight(24)
         self.btn_islem_durdur.setEnabled(False)
-        self.btn_islem_durdur.setStyleSheet("background-color: #dc2626; color: white; padding: 2px 12px;")
+        self.btn_islem_durdur.setStyleSheet('QPushButton { background-color: #dc2626; color: white; border: none; padding: 2px 12px; font-weight: bold; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }')
         self.btn_islem_durdur.clicked.connect(self._aktif_islemi_durdur)
         prog_bar_layout.addWidget(self.btn_islem_durdur)
         ana_layout.addLayout(prog_bar_layout)
@@ -598,22 +613,34 @@ class SetupWizardDialog(QDialog):
     def _sekme_1_model_secim_merkezi(self) -> QWidget:
         sayfa = QWidget()
         dis_layout = QVBoxLayout(sayfa)
-        dis_layout.setContentsMargins(12, 8, 12, 8)
-        dis_layout.setSpacing(8)
+        dis_layout.setContentsMargins(10, 6, 10, 6)
+        dis_layout.setSpacing(6)
 
         aciklama = bind_text(QLabel(), "wizard.studyo_seslendirme_motoru_rehberi_en")
         aciklama.setWordWrap(True)
         dis_layout.addWidget(aciklama)
 
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll_icerik = QWidget()
+        kart_layout = QVBoxLayout(scroll_icerik)
+        kart_layout.setContentsMargins(2, 2, 6, 2)
+        kart_layout.setSpacing(8)
+
         self.model_radio_grup = QButtonGroup(self)
+        self._model_kart_etiketleri: Dict[str, Dict[str, Any]] = {}
         aktif_motor = self.config_manager.user_settings.get("aktif_motor_tercihi", "SPARK_ARABIC")
-        if aktif_motor not in ("SPARK_ARABIC", "FAST_DIRECT_TTS", "XTTS_STUDIO"):
+        if aktif_motor not in GLOBAL_ENGINE_IDS:
             aktif_motor = "SPARK_ARABIC"
 
-        for idx, m in enumerate(SES_MODELLERI_REHBERI):
+        gpu_bilgi = gpu_vram_durumu_getir()
+
+        for idx, m in enumerate(GLOBAL_MODEL_SPECS):
             kart = QFrame()
             kart.setObjectName("modelKartOnerilen" if m["kod"] == "SPARK_ARABIC" else "modelKart")
-            bind_tooltip(kart, m["tooltip"].key) if isinstance(m.get("tooltip"), LazyText) else kart.setToolTip(str(m.get("tooltip", "")))
+            bind_tooltip(kart, m["tooltip_key"])
             k_v = QVBoxLayout(kart)
             k_v.setContentsMargins(12, 8, 12, 8)
             k_v.setSpacing(4)
@@ -621,53 +648,93 @@ class SetupWizardDialog(QDialog):
             ust_satir = QHBoxLayout()
             ust_satir.setSpacing(8)
 
-            rb = bind_text(QRadioButton(), m["ad"].key) if isinstance(m["ad"], LazyText) else QRadioButton(str(m["ad"]))
+            rb = bind_text(QRadioButton(), m["title_key"])
             rb.setCursor(Qt.PointingHandCursor)
             rb.setProperty("model_kodu", m["kod"])
-            bind_tooltip(rb, m["tooltip"].key) if isinstance(m.get("tooltip"), LazyText) else rb.setToolTip(str(m.get("tooltip", "")))
+            bind_tooltip(rb, m["tooltip_key"])
             if m["kod"] == aktif_motor:
                 rb.setChecked(True)
             self.model_radio_grup.addButton(rb, idx)
             ust_satir.addWidget(rb, stretch=1)
 
-            lbl_rozet = bind_text(QLabel(), m["rozet"].key) if isinstance(m["rozet"], LazyText) else QLabel(str(m["rozet"]))
-            lbl_rozet.setStyleSheet(
-                f"background-color: {m['rozet_renk']}; color: #ffffff; padding: 3px 9px; "
-                "border-radius: 4px; font-size: 8pt; font-weight: bold;"
+            hazir_mi = model_yerelde_hazir_mi(m["kod"])
+            lbl_durum = bind_text(QLabel(), "phase3.status_installed" if hazir_mi else "phase3.status_not_installed")
+            lbl_durum.setStyleSheet(
+                f"color: {'#10b981' if hazir_mi else '#f59e0b'}; font-size: 8.2pt; font-weight: bold; padding: 0 4px;"
             )
-            ust_satir.addWidget(lbl_rozet)
+            ust_satir.addWidget(lbl_durum)
 
-            btn_model_kur = bind_text(QPushButton(), "wizard.dogrula_kur")
+            btn_model_kur = bind_text(
+                QPushButton(),
+                "phase3.btn_reverify_model" if hazir_mi else "phase3.btn_install_model",
+            )
             btn_model_kur.setFixedHeight(26)
-            btn_model_kur.setFixedWidth(130)
+            btn_model_kur.setMinimumWidth(126)
             btn_model_kur.clicked.connect(lambda checked=False, model_bilgi=m: self._secili_modeli_kur(model_bilgi))
             ust_satir.addWidget(btn_model_kur)
             k_v.addLayout(ust_satir)
+
+            rozet_satir = QHBoxLayout()
+            rozet_satir.setContentsMargins(24, 0, 0, 0)
+            rozet_satir.setSpacing(6)
+
+            lbl_rozet = bind_text(QLabel(), m["badge_key"])
+            lbl_rozet.setStyleSheet(
+                f"background-color: {m['badge_color']}; color: #ffffff; padding: 2px 8px; "
+                "border-radius: 4px; font-size: 7.8pt; font-weight: bold;"
+            )
+            rozet_satir.addWidget(lbl_rozet)
+
+            hw_key, hw_renk = donanim_uyumluluk_rozeti(m, gpu_bilgi)
+            lbl_hw = bind_text(QLabel(), hw_key)
+            lbl_hw.setStyleSheet(
+                f"background-color: #1e293b; color: {hw_renk}; border: 1px solid {hw_renk}; "
+                "padding: 2px 7px; border-radius: 4px; font-size: 7.8pt; font-weight: bold;"
+            )
+            rozet_satir.addWidget(lbl_hw)
+            rozet_satir.addStretch()
+            k_v.addLayout(rozet_satir)
 
             orta_satir = QHBoxLayout()
             orta_satir.setContentsMargins(24, 0, 0, 0)
             orta_satir.setSpacing(8)
 
-            lbl_amac = bind_text(QLabel(), "wizard.kullanim_amaci", amac=m['amac'])
+            lbl_amac = bind_text(QLabel(), m["purpose_key"])
             lbl_amac.setWordWrap(True)
-            lbl_amac.setStyleSheet("font-size: 8.8pt;")
+            lbl_amac.setStyleSheet("font-size: 8.6pt;")
             orta_satir.addWidget(lbl_amac, stretch=1)
 
-            lbl_req = bind_text(QLabel(), "wizard.text", gereksinim=m['gereksinim'])
+            lbl_dil = QLabel(m["langs_badge"])
+            lbl_dil.setStyleSheet(
+                "background-color: #0f172a; color: #38bdf8; padding: 2px 7px; "
+                "border-radius: 4px; font-size: 7.8pt; font-weight: bold;"
+            )
+            orta_satir.addWidget(lbl_dil)
+
+            lbl_req = bind_text(QLabel(), m["req_key"])
             lbl_req.setStyleSheet(
-                "background-color: #1e293b; color: #fbbf24; padding: 2px 8px; border-radius: 4px; font-size: 8pt; font-weight: bold;"
+                "background-color: #1e293b; color: #fbbf24; padding: 2px 7px; "
+                "border-radius: 4px; font-size: 7.8pt; font-weight: bold;"
             )
             orta_satir.addWidget(lbl_req)
             k_v.addLayout(orta_satir)
 
-            lbl_detay = bind_text(QLabel(), "wizard.text_2", aciklama=m['aciklama'])
+            lbl_detay = bind_text(QLabel(), m["desc_key"])
             lbl_detay.setWordWrap(True)
-            lbl_detay.setStyleSheet("font-size: 8.5pt; margin-left: 24px;")
+            lbl_detay.setStyleSheet("font-size: 8.3pt; margin-left: 24px;")
             k_v.addWidget(lbl_detay)
 
-            dis_layout.addWidget(kart)
+            self._model_kart_etiketleri[m["kod"]] = {
+                "spec": m,
+                "lbl_hw": lbl_hw,
+                "lbl_durum": lbl_durum,
+                "btn_kur": btn_model_kur,
+            }
+            kart_layout.addWidget(kart)
 
-        dis_layout.addStretch()
+        kart_layout.addStretch()
+        scroll.setWidget(scroll_icerik)
+        dis_layout.addWidget(scroll, stretch=1)
         return sayfa
 
     def _sekme_2_kutuphane_tikla_kur(self) -> QWidget:
@@ -718,7 +785,8 @@ class SetupWizardDialog(QDialog):
         layout.addLayout(ust)
 
         self.tablo_ref = QTableWidget(0, 5)
-        self.tablo_ref.verticalHeader().setDefaultSectionSize(38)
+        self.tablo_ref.verticalHeader().setDefaultSectionSize(44)
+        self.tablo_ref.setWordWrap(False)
         bind_header_labels(self.tablo_ref, ["wizard.ses_adi_rol", "wizard.dosya_adi", "shared.durum", "wizard.referans_seste_okunan_arapca_metin", "wizard.dinle"])
         bind_status_column(self.tablo_ref, 2)
         self.tablo_ref.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -788,6 +856,37 @@ class SetupWizardDialog(QDialog):
         self.lbl_gpu.setText(gpu_bilgi["metin"])
         prof_detay = gpu_bilgi.get("profil_detay", {})
         bind_text(self.lbl_onerilen_bilgi, "wizard.onerilen_kademe", v1=prof_detay.get('ad', 'Otomatik'))
+        if hasattr(self, "lbl_nvidia_banner"):
+            if gpu_bilgi.get("aktif"):
+                bind_text(
+                    self.lbl_nvidia_banner,
+                    "phase3.nvidia_banner_active",
+                    gpu=gpu_bilgi.get("cihaz_adi", "NVIDIA GPU"),
+                    vram=float(gpu_bilgi.get("toplam_gb", 0.0) or 0.0),
+                )
+                self.lbl_nvidia_banner.setStyleSheet(
+                    "background-color: #052e16; color: #34d399; border: 1px solid #10b981; "
+                    "border-radius: 6px; padding: 6px 10px; font-size: 8.8pt; font-weight: bold;"
+                )
+            else:
+                bind_text(self.lbl_nvidia_banner, "phase3.nvidia_banner_cpu")
+                self.lbl_nvidia_banner.setStyleSheet(
+                    "background-color: #451a03; color: #fbbf24; border: 1px solid #f59e0b; "
+                    "border-radius: 6px; padding: 6px 10px; font-size: 8.8pt; font-weight: bold;"
+                )
+        for _mkod, _info in getattr(self, "_model_kart_etiketleri", {}).items():
+            _hw_k, _hw_c = donanim_uyumluluk_rozeti(_info["spec"], gpu_bilgi)
+            bind_text(_info["lbl_hw"], _hw_k)
+            _info["lbl_hw"].setStyleSheet(
+                f"background-color: #1e293b; color: {_hw_c}; border: 1px solid {_hw_c}; "
+                "padding: 2px 7px; border-radius: 4px; font-size: 7.8pt; font-weight: bold;"
+            )
+            _hazir = model_yerelde_hazir_mi(_mkod)
+            bind_text(_info["lbl_durum"], "phase3.status_installed" if _hazir else "phase3.status_not_installed")
+            _info["lbl_durum"].setStyleSheet(
+                f"color: {'#10b981' if _hazir else '#f59e0b'}; font-size: 8pt; font-weight: bold; padding: 0 4px;"
+            )
+            bind_text(_info["btn_kur"], "phase3.btn_reverify_model" if _hazir else "phase3.btn_install_model")
 
         self._son_modul_seviyeleri = {}
         for r_idx, m in enumerate(MODUL_KONTROL_LISTESI):
@@ -905,6 +1004,15 @@ class SetupWizardDialog(QDialog):
                     tr("wizard.opsiyonel_motor_bilgilendirmesi"),
                     tr("wizard.3_siradaki_coqui_xtts_v2"),
                 )
+        elif kod in ("CHATTERBOX_MULTI", "KOKORO_82M"):
+            if model_yerelde_hazir_mi(kod):
+                for btn in self.model_radio_grup.buttons():
+                    if btn.property("model_kodu") == kod:
+                        btn.setChecked(True)
+                        break
+                QMessageBox.information(self, tr("wizard.motor_hazir"), tr("phase3.msg_model_ready"))
+            else:
+                self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
         else:
             self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
 

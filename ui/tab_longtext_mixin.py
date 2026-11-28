@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
 )
 
+from core.language_phonetics import dil_cumlelere_bol, sentez_dili_arapca_mi
 from core.studyo_motoru import (
     CancelToken,
     arapca_akustik_metin_hazirla,
@@ -215,14 +216,14 @@ class UzunMetinAltSekmeMixin:
             self.cmb_metin_anlatici.addItem(f"{ses.get('ad')}", ses["id"])
         adim2_bar.addWidget(self.cmb_metin_anlatici, stretch=1)
 
-        btn_metin_kucult = QPushButton("➖ A-")  # dil-bağımsız sembol
-        btn_metin_kucult.setFixedSize(40, 28)
+        btn_metin_kucult = QPushButton("A-")  # dil-bağımsız sembol
+        btn_metin_kucult.setFixedSize(44, 28)
         bind_tooltip(btn_metin_kucult, "longtext.btn_font_smaller_tip")
         btn_metin_kucult.clicked.connect(lambda: self._paragraf_yazi_boyutunu_degistir(-2))
         adim2_bar.addWidget(btn_metin_kucult)
 
-        btn_metin_buyut = QPushButton("➕ A+")  # dil-bağımsız sembol
-        btn_metin_buyut.setFixedSize(40, 28)
+        btn_metin_buyut = QPushButton("A+")  # dil-bağımsız sembol
+        btn_metin_buyut.setFixedSize(44, 28)
         bind_tooltip(btn_metin_buyut, "longtext.btn_font_larger_tip")
         btn_metin_buyut.clicked.connect(lambda: self._paragraf_yazi_boyutunu_degistir(+2))
         adim2_bar.addWidget(btn_metin_buyut)
@@ -274,7 +275,8 @@ class UzunMetinAltSekmeMixin:
         btn_metin_cikti_sec.clicked.connect(self._metin_ust_cikti_sec)
         m_ayar_bar.addWidget(btn_metin_cikti_sec)
 
-        btn_metin_vakif = QPushButton()
+        self.btn_metin_vakif = QPushButton()
+        btn_metin_vakif = self.btn_metin_vakif
         bind_text(btn_metin_vakif, "longtext.btn_update_waqf")
         btn_metin_vakif.setFixedHeight(26)
         btn_metin_vakif.clicked.connect(self._metin_vakiflarini_guncelle)
@@ -301,7 +303,7 @@ class UzunMetinAltSekmeMixin:
 
         tablo_ust_bar.addWidget(bind_text(QLabel(), "longtext.lbl_view"))
         self.cmb_metin_filtre = QComboBox()
-        _kompakt_combobox_ayarla(self.cmb_metin_filtre, 145)
+        _kompakt_combobox_ayarla(self.cmb_metin_filtre, 175)
         add_combo_item(self.cmb_metin_filtre, "longtext.filter_all", "TUMU")
         add_combo_item(self.cmb_metin_filtre, "longtext.filter_selected", "SECILENLER")
         add_combo_item(self.cmb_metin_filtre, "longtext.filter_errors", "HATALILAR")
@@ -309,7 +311,8 @@ class UzunMetinAltSekmeMixin:
         self.cmb_metin_filtre.currentIndexChanged.connect(self._metin_filtresini_uygula)
         tablo_ust_bar.addWidget(self.cmb_metin_filtre)
 
-        btn_metin_harekele = QPushButton()
+        self.btn_metin_harekele = QPushButton()
+        btn_metin_harekele = self.btn_metin_harekele
         bind_text(btn_metin_harekele, "longtext.btn_auto_harakat")
         btn_metin_harekele.setFixedHeight(26)
         btn_metin_harekele.setStyleSheet("background-color: #059669; color: white; border: none; padding: 2px 10px;")
@@ -427,8 +430,8 @@ class UzunMetinAltSekmeMixin:
         bind_text(self.btn_metin_durdur, "common.stop")
         self.btn_metin_durdur.setFixedHeight(34)
         self.btn_metin_durdur.setEnabled(False)
-        self.btn_metin_durdur.setStyleSheet("background-color: #dc2626; color: white; border: none; padding: 4px 10px;")
-        self.btn_metin_durdur.clicked.connect(self._ozel_islemi_durdur)
+        self.btn_metin_durdur.setStyleSheet('QPushButton { background-color: #dc2626; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } QPushButton:hover { background-color: #b91c1c; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }')
+        self.btn_metin_durdur.clicked.connect(self._metin_durdur_veya_devam)
         alt_bar.addWidget(self.btn_metin_durdur)
 
         self.progress_metin = QProgressBar()
@@ -491,7 +494,10 @@ class UzunMetinAltSekmeMixin:
             if filtre == "SECILENLER" and self.secili_metin_indisleri and (i not in self.secili_metin_indisleri):
                 continue
             isaret = "🎯 " if i in self.secili_metin_indisleri else ""
-            add_combo_item(self.cmb_hazir_metin, "dialogue.text", i, isaret=isaret, v1=m.get('id'), v2=m.get('baslik_tr', ''))
+            from ui.i18n_bridge import _lv_translate_combo_or_cell_text
+            _ham_mb = str(m.get('baslik_tr', ''))
+            _cev_mb = _lv_translate_combo_or_cell_text(_ham_mb) or _ham_mb
+            add_combo_item(self.cmb_hazir_metin, "dialogue.text", i, isaret=isaret, v1=m.get('id'), v2=_cev_mb)
         if mevcut_gercek_idx is not None:
             idx_bul = self.cmb_hazir_metin.findData(mevcut_gercek_idx)
             if idx_bul >= 0:
@@ -656,7 +662,7 @@ class UzunMetinAltSekmeMixin:
         _klasoru_sistemde_ac(alt if alt.exists() else ust)
 
     def _metin_kaynagini_kaldir(self) -> None:
-        self._ozel_islemi_durdur()
+        self._ozel_islemi_durdur(sifirla_mi=True)
         self.metin_listesi.clear()
         self.secili_metin_indisleri.clear()
         self.cmb_hazir_metin.blockSignals(True)
@@ -671,7 +677,7 @@ class UzunMetinAltSekmeMixin:
         self.oturum_durumunu_kaydet()
 
     def _metin_demo_yukle(self) -> None:
-        self._ozel_islemi_durdur()
+        self._ozel_islemi_durdur(sifirla_mi=True)
         self.metin_listesi = [
             {**m, "satirlar": [dict(s) for s in m.get("satirlar", [])]}
             for m in GOMULU_DEMO_METINLER
@@ -715,7 +721,7 @@ class UzunMetinAltSekmeMixin:
                 icerik = f.read().strip()
             if icerik:
                 yeni_id = guvenli_kimlik_temizle(yol.stem, varsayilan="metin_ozel")
-                cumleler = uzun_metni_cumlelere_bol(icerik)
+                cumleler = dil_cumlelere_bol(icerik, dil_kodu=self.config_manager.user_settings.get("sentez_dili", "ar"))
                 yeni_kayit = {
                     "id": yeni_id,
                     "baslik_tr": tr("longtext.ozel_metin", stem=yol.stem),
@@ -880,7 +886,7 @@ class UzunMetinAltSekmeMixin:
         self._metin_tablo_yukleniyor = True
         try:
             paragraf = _rtl_temiz_metin(self.txt_uzun_paragraf.toPlainText())
-            cumleler = uzun_metni_cumlelere_bol(paragraf)
+            cumleler = dil_cumlelere_bol(paragraf, dil_kodu=self.config_manager.user_settings.get("sentez_dili", "ar"))
             self.tablo_metin_cumleler.setRowCount(len(cumleler))
             arapca_font = profesyonel_arapca_font_olustur(16)
             duygu = self.cmb_metin_duygu.currentData() or "oykuleyici_dingin"
@@ -928,7 +934,7 @@ class UzunMetinAltSekmeMixin:
         secilen_motor = self.cmb_metin_motor.currentData() or "SPARK_ARABIC"
         kontrol_satirlari = sadece_satirlar if sadece_satirlar is not None else list(range(self.tablo_metin_cumleler.rowCount()))
 
-        if secilen_motor == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
+        if sentez_dili_arapca_mi(self.config_manager.user_settings.get("sentez_dili", "ar")) and secilen_motor == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
             harekesiz_say = sum(
                 1 for r in kontrol_satirlari
                 if self.tablo_metin_cumleler.item(r, 1)
@@ -972,8 +978,11 @@ class UzunMetinAltSekmeMixin:
 
         self.btn_metin_uret.setEnabled(False)
         self.btn_metin_coklu_uret.setEnabled(False)
+        self._aktif_ozel_sekme = 'metin'
+        self._son_metin_coklu = False
+        self._son_metin_satirlar = list(sadece_satirlar) if sadece_satirlar is not None else None
         self.btn_metin_duraklat.setEnabled(True)
-        self.btn_metin_durdur.setEnabled(True)
+        self._ozel_durdur_butonu_ayarla('metin', 'durdur')
         self.progress_metin.setValue(2)
         bind_format(self.progress_metin, "dialogue.baslatiliyor_p")
         
@@ -1038,7 +1047,7 @@ class UzunMetinAltSekmeMixin:
 
         secilenler = [self.metin_listesi[i] for i in dlg.secilen_indisler]
         secilen_motor = self.cmb_metin_motor.currentData() or "SPARK_ARABIC"
-        if secilen_motor == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
+        if sentez_dili_arapca_mi(self.config_manager.user_settings.get("sentez_dili", "ar")) and secilen_motor == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
             toplam_s = sum(len(g.get("satirlar", [])) for g in secilenler)
             harekesiz_s = sum(
                 1 for g in secilenler for s in g.get("satirlar", [])
@@ -1069,8 +1078,11 @@ class UzunMetinAltSekmeMixin:
         self.btn_metin_uret.setEnabled(False)
         self.cmb_hazir_metin.setEnabled(False)
         self.btn_metin_coklu_uret.setEnabled(False)
+        self._aktif_ozel_sekme = 'metin'
+        self._son_metin_coklu = True
+        self._son_metin_satirlar = None
         self.btn_metin_duraklat.setEnabled(True)
-        self.btn_metin_durdur.setEnabled(True)
+        self._ozel_durdur_butonu_ayarla('metin', 'durdur')
         self.progress_metin.setValue(2)
         bind_format(self.progress_metin, "dialogue.coklu_uretim_baslatiliyor_p")
         
@@ -1132,7 +1144,12 @@ class UzunMetinAltSekmeMixin:
         self.btn_metin_coklu_uret.setEnabled(True)
         self.btn_metin_duraklat.setEnabled(False)
         bind_text(self.btn_metin_duraklat, "common.pause")
-        self.btn_metin_durdur.setEnabled(False)
+        if basarili:
+            self._ozel_durdur_butonu_ayarla('metin', 'pasif')
+        elif self._metin_kalan_satirlar():
+            self._ozel_durdur_butonu_ayarla('metin', 'devam')
+        else:
+            self._ozel_durdur_butonu_ayarla('metin', 'pasif')
         self.oturum_durumunu_kaydet()
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()
@@ -1153,7 +1170,7 @@ class UzunMetinAltSekmeMixin:
             if birlesik_yol and os.path.exists(birlesik_yol):
                 self.ana_pencere.ses_dosyasini_cal(birlesik_yol)
         else:
-            bind_format(self.progress_metin, "common.stopped_ready")
+            bind_format(self.progress_metin, "common.stopped_can_resume" if getattr(self, '_metin_devam_modu', False) else "common.stopped_ready")
             # Durdurma kararı mesaj metninden değil, işçinin dil-bağımsız sonuç kodundan okunur.
             w = self.ozel_worker
             kullanici_durdurdu = bool(getattr(w, "kullanici_durdurdu", False)) or getattr(w, "sonuc_kodu", "") == "STOPPED"

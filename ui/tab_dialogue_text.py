@@ -164,6 +164,13 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
 
         self._son_diyalog_tek_satir_mi: bool = False
         self._son_metin_tek_satir_mi: bool = False
+        self._aktif_ozel_sekme: str = ''
+        self._diyalog_devam_modu: bool = False
+        self._metin_devam_modu: bool = False
+        self._son_diyalog_coklu: bool = False
+        self._son_metin_coklu: bool = False
+        self._son_diyalog_satirlar: Optional[List[int]] = None
+        self._son_metin_satirlar: Optional[List[int]] = None
 
         self._arayuzu_olustur()
         self._oturum_veya_demo_yukle()
@@ -178,6 +185,21 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
         idx_a = add_tab(self.alt_tabs, self._alt_sekme_diyalog_olustur(), "tabs.tab5_dialogue")
         idx_b = add_tab(self.alt_tabs, self._alt_sekme_uzun_metin_olustur(), "tabs.tab5_longtext")
         del idx_a, idx_b
+
+    def sentez_dilini_uygula(self, dil_kodu: str) -> None:
+        from core.language_phonetics import sentez_dili_arapca_mi, sentez_dili_rtl_mi
+        ar_mi = sentez_dili_arapca_mi(dil_kodu)
+        rtl_mi = sentez_dili_rtl_mi(dil_kodu)
+        for ad in ('btn_dlg_vakif', 'btn_dlg_harekele', 'btn_metin_vakif', 'btn_metin_harekele'):
+            w = getattr(self, ad, None)
+            if w is not None:
+                w.setVisible(ar_mi)
+        if hasattr(self, 'tablo_diyalog'):
+            self.tablo_diyalog.setColumnHidden(5, not ar_mi)
+        if hasattr(self, 'tablo_metin_cumleler'):
+            self.tablo_metin_cumleler.setColumnHidden(2, not ar_mi)
+        if hasattr(self, 'txt_uzun_paragraf'):
+            self.txt_uzun_paragraf.setLayoutDirection(Qt.RightToLeft if rtl_mi else Qt.LeftToRight)
 
     def uzman_mod_guncelle(self, uzman_mi: bool) -> None:
         self.uzman_mod = uzman_mi
@@ -310,16 +332,65 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
         self.btn_diyalog_coklu_uret.setEnabled(True)
         self.btn_diyalog_duraklat.setEnabled(False)
         bind_text(self.btn_diyalog_duraklat, "common.pause")
-        self.btn_diyalog_durdur.setEnabled(False)
+        if not getattr(self, "_diyalog_devam_modu", False):
+            self._ozel_durdur_butonu_ayarla("diyalog", "pasif")
         self.btn_metin_uret.setEnabled(True)
         self.btn_metin_coklu_uret.setEnabled(True)
         self.btn_metin_duraklat.setEnabled(False)
         bind_text(self.btn_metin_duraklat, "common.pause")
-        self.btn_metin_durdur.setEnabled(False)
+        if not getattr(self, "_metin_devam_modu", False):
+            self._ozel_durdur_butonu_ayarla("metin", "pasif")
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()
 
-    def _ozel_islemi_durdur(self) -> None:
+    def _ozel_durdur_butonu_ayarla(self, sekme: str, mod: str) -> None:
+        btn = self.btn_diyalog_durdur if sekme == "diyalog" else self.btn_metin_durdur
+        attr = "_diyalog_devam_modu" if sekme == "diyalog" else "_metin_devam_modu"
+        if mod == "durdur":
+            setattr(self, attr, False)
+            bind_text(btn, "common.stop")
+            btn.setStyleSheet('QPushButton { background-color: #dc2626; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } QPushButton:hover { background-color: #b91c1c; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }')
+            btn.setEnabled(True)
+        elif mod == "devam":
+            setattr(self, attr, True)
+            bind_text(btn, "common.resume_stopped")
+            btn.setStyleSheet('QPushButton { background-color: #d97706; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } QPushButton:hover { background-color: #b45309; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }')
+            btn.setEnabled(True)
+        else:
+            setattr(self, attr, False)
+            bind_text(btn, "common.stop")
+            btn.setStyleSheet('QPushButton { background-color: #dc2626; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } QPushButton:hover { background-color: #b91c1c; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }')
+            btn.setEnabled(False)
+
+    def _diyalog_kalan_satirlar(self) -> List[int]:
+        havuz = self._son_diyalog_satirlar if self._son_diyalog_satirlar is not None else list(range(self.tablo_diyalog.rowCount()))
+        return [r for r in havuz if 0 <= r < self.tablo_diyalog.rowCount() and not status_is_ok(item_status_code(self.tablo_diyalog.item(r, 6)))]
+
+    def _metin_kalan_satirlar(self) -> List[int]:
+        havuz = self._son_metin_satirlar if self._son_metin_satirlar is not None else list(range(self.tablo_metin_cumleler.rowCount()))
+        return [r for r in havuz if 0 <= r < self.tablo_metin_cumleler.rowCount() and not status_is_ok(item_status_code(self.tablo_metin_cumleler.item(r, 3)))]
+
+    def _diyalog_durdur_veya_devam(self) -> None:
+        if getattr(self, "_diyalog_devam_modu", False):
+            kalan = self._diyalog_kalan_satirlar()
+            if not kalan:
+                self._ozel_durdur_butonu_ayarla("diyalog", "pasif")
+                return
+            self._diyalog_sentez_ve_birlestir_baslat(sadece_satirlar=kalan)
+        else:
+            self._ozel_islemi_durdur(sifirla_mi=False)
+
+    def _metin_durdur_veya_devam(self) -> None:
+        if getattr(self, "_metin_devam_modu", False):
+            kalan = self._metin_kalan_satirlar()
+            if not kalan:
+                self._ozel_durdur_butonu_ayarla("metin", "pasif")
+                return
+            self._uzun_metin_sentez_ve_birlestir_baslat(sadece_satirlar=kalan)
+        else:
+            self._ozel_islemi_durdur(sifirla_mi=False)
+
+    def _ozel_islemi_durdur(self, sifirla_mi: bool = False) -> None:
         if self.ozel_worker is not None and hasattr(self.ozel_worker, "durdur"):
             self.ozel_worker.durdur()
 
@@ -327,12 +398,12 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
             it = self.tablo_diyalog.item(r, 6)
             if it and item_status_code(it) == STATUS_GENERATING:
                 set_status_item(it, STATUS_STOPPED)
-            _tablo_satirini_vurgula(self.tablo_diyalog, r, "normal", self.koyu_tema, metin_sutunlari=(0, 1, 2, 4, 6))
+            _tablo_satirini_vurgula(self.tablo_diyalog, r, _durum_tipi_aktifsiz(it), self.koyu_tema, metin_sutunlari=(0, 1, 2, 4, 6))
         for r in range(self.tablo_metin_cumleler.rowCount()):
             it = self.tablo_metin_cumleler.item(r, 3)
             if it and item_status_code(it) == STATUS_GENERATING:
                 set_status_item(it, STATUS_STOPPED)
-            _tablo_satirini_vurgula(self.tablo_metin_cumleler, r, "normal", self.koyu_tema, metin_sutunlari=(0, 1, 3))
+            _tablo_satirini_vurgula(self.tablo_metin_cumleler, r, _durum_tipi_aktifsiz(it), self.koyu_tema, metin_sutunlari=(0, 1, 3))
 
         self.cmb_hazir_diyalog.setEnabled(True)
         self.cmb_hazir_metin.setEnabled(True)
@@ -340,15 +411,26 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
         self.btn_diyalog_coklu_uret.setEnabled(True)
         self.btn_diyalog_duraklat.setEnabled(False)
         bind_text(self.btn_diyalog_duraklat, "common.pause")
-        self.btn_diyalog_durdur.setEnabled(False)
-        bind_format(self.progress_diyalog, "common.stopped_ready")
 
         self.btn_metin_uret.setEnabled(True)
         self.btn_metin_coklu_uret.setEnabled(True)
         self.btn_metin_duraklat.setEnabled(False)
         bind_text(self.btn_metin_duraklat, "common.pause")
-        self.btn_metin_durdur.setEnabled(False)
-        bind_format(self.progress_metin, "common.stopped_ready")
+
+        if not sifirla_mi and self._aktif_ozel_sekme == "diyalog" and self._diyalog_kalan_satirlar():
+            self._ozel_durdur_butonu_ayarla("diyalog", "devam")
+            bind_format(self.progress_diyalog, "common.stopped_can_resume")
+        else:
+            self._ozel_durdur_butonu_ayarla("diyalog", "pasif")
+            bind_format(self.progress_diyalog, "common.stopped_ready")
+
+        if not sifirla_mi and self._aktif_ozel_sekme == "metin" and self._metin_kalan_satirlar():
+            self._ozel_durdur_butonu_ayarla("metin", "devam")
+            bind_format(self.progress_metin, "common.stopped_can_resume")
+        else:
+            self._ozel_durdur_butonu_ayarla("metin", "pasif")
+            bind_format(self.progress_metin, "common.stopped_ready")
+
         self.oturum_durumunu_kaydet()
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()

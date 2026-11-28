@@ -151,9 +151,11 @@ def _motor_secici_doldur(cmb: QComboBox, varsayilan_kod: str = "SPARK_ARABIC") -
         add_combo_item(cmb, "shared.spark_tts_onerilen_klonlama", "SPARK_ARABIC")
         add_combo_item(cmb, "shared.hizli_direkt_tts_cevrimici_hazir", "FAST_DIRECT_TTS")
         add_combo_item(cmb, "shared.coqui_xtts_v2_alternatif_dusuk", "XTTS_STUDIO")
+        add_combo_item(cmb, "phase3.engine_chatterbox_combo", "CHATTERBOX_MULTI")
+        add_combo_item(cmb, "phase3.engine_kokoro_combo", "KOKORO_82M")
         bind_tooltip(cmb, "shared.spark_tts_onerilen_tam_harekeli")
         idx = cmb.findData(
-            varsayilan_kod if varsayilan_kod in ("SPARK_ARABIC", "FAST_DIRECT_TTS", "XTTS_STUDIO") else "SPARK_ARABIC"
+            varsayilan_kod if varsayilan_kod in ("SPARK_ARABIC", "FAST_DIRECT_TTS", "XTTS_STUDIO", "CHATTERBOX_MULTI", "KOKORO_82M") else "SPARK_ARABIC"
         )
         cmb.setCurrentIndex(idx if idx >= 0 else 0)
     finally:
@@ -312,7 +314,8 @@ ISLEM_SONU_GUC_SECENEKLERI: List[Tuple[str, str]] = [
 
 def _guc_secici_kombo_olustur() -> QComboBox:
     cmb = QComboBox()
-    cmb.setMinimumWidth(245)
+    cmb.setMinimumWidth(195)
+    cmb.setMaximumWidth(240)
     cmb.setSizeAdjustPolicy(QComboBox.AdjustToContents)
     for etiket, kod in ISLEM_SONU_GUC_SECENEKLERI:
         if isinstance(etiket, LazyText):

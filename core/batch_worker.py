@@ -1633,6 +1633,7 @@ class StudyoBatchWorker(QThread):
                             cancel_token=self.cancel_token,
                             top_p_override=satir_top_p,
                             top_k_override=satir_top_k,
+                            sentez_dili=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
                         )
 
                         if self._durdur_istegi or self.cancel_token.is_cancelled or self.motor.durdur_istegi:
@@ -1661,6 +1662,7 @@ class StudyoBatchWorker(QThread):
                             cancel_token=self.cancel_token,
                             top_p_override=satir_top_p,
                             top_k_override=satir_top_k,
+                            sentez_dili=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
                         )
 
                         if self._durdur_istegi or self.cancel_token.is_cancelled or self.motor.durdur_istegi:
@@ -1750,6 +1752,7 @@ class StudyoBatchWorker(QThread):
                             cancel_token=self.cancel_token,
                             top_p_override=satir_top_p,
                             top_k_override=satir_top_k,
+                            sentez_dili=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
                         )
 
                         if self._durdur_istegi or self.cancel_token.is_cancelled or self.motor.durdur_istegi:

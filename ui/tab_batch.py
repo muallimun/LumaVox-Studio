@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
 )
 
+from core.language_phonetics import dil_ornek_metin_getir, sentez_dili_arapca_mi, sentez_dili_rtl_mi
 from core.studyo_motoru import (
     CancelToken,
     arapca_akustik_metin_hazirla,
@@ -271,6 +272,8 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.yuklu_kayitlar: List[Dict[str, Any]] = []
         self.secili_satir_indisleri: Set[int] = set()
         self.aktif_okunan_satir: int = -1
+        self._durdur_devam_modu: bool = False
+        self._son_hedef_indisler: List[int] = []
         self.aktif_kaynak_dosya: str = "demo_listesi"
         self.uzman_mod: bool = False
         self.koyu_tema: bool = (self.config_manager.user_settings.get("tema_modu", "koyu") != "aydinlik")
@@ -492,7 +495,7 @@ class TopluSeslendirmeSekmesi(QWidget):
 
         tablo_ust_bar.addWidget(bind_text(QLabel(), "batch.gorunum"))
         self.cmb_kuyruk_filtre = QComboBox()
-        _kompakt_combobox_ayarla(self.cmb_kuyruk_filtre, 145)
+        _kompakt_combobox_ayarla(self.cmb_kuyruk_filtre, 175)
         add_combo_item(self.cmb_kuyruk_filtre, "batch.tum_kayitlari_goster", "TUMU")
         add_combo_item(self.cmb_kuyruk_filtre, "batch.sadece_secilenleri_goster", "SECILENLER")
         add_combo_item(self.cmb_kuyruk_filtre, "batch.sadece_hatalilari_goster", "HATALILAR")
@@ -502,7 +505,8 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.cmb_kuyruk_filtre.currentIndexChanged.connect(self._kuyruk_filtresini_uygula)
         tablo_ust_bar.addWidget(self.cmb_kuyruk_filtre)
 
-        btn_oto_harekele = bind_text(QPushButton(), "batch.harekesizleri_harekele")
+        self.btn_oto_harekele = bind_text(QPushButton(), "batch.harekesizleri_harekele")
+        btn_oto_harekele = self.btn_oto_harekele
         btn_oto_harekele.setFixedHeight(26)
         btn_oto_harekele.setStyleSheet("background-color: #059669; color: white; border: none; padding: 2px 10px;")
         bind_tooltip(btn_oto_harekele, "batch.tablodaki_harekesiz_veya_eksik_harekeli")
@@ -548,6 +552,7 @@ class TopluSeslendirmeSekmesi(QWidget):
         layout.addLayout(tablo_ust_bar)
 
         self.tablo_kuyruk = QTableWidget(0, 8)
+        self.tablo_kuyruk.setObjectName("tablo_kuyruk")
         self.tablo_kuyruk.verticalHeader().setDefaultSectionSize(42)
         bind_header_labels(self.tablo_kuyruk, [b[0] for b in _KUYRUK_BASLIK_ANAHTARLARI])
         self._baslik_ipuclarini_uygula()
@@ -572,7 +577,7 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.btn_toplu_baslat.setFixedHeight(36)
         bind_tooltip(self.btn_toplu_baslat, "batch.tablodaki_tum_kayitlari_sirayla_seslendi")
         self.btn_toplu_baslat.setStyleSheet(
-            "background-color: #059669; color: white; border: none; padding: 4px 14px; font-weight: bold;"
+            "QPushButton { background-color: #059669; color: white; border: none; border-radius: 6px; padding: 4px 14px; font-weight: bold; } ""QPushButton:disabled { background-color: #475569; color: #94a3b8; }"
         )
         self.btn_toplu_baslat.clicked.connect(lambda: self.toplu_islemi_baslat(sadece_secili_indisler=None))
 
@@ -580,7 +585,7 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.btn_toplu_secmeli.setFixedHeight(36)
         bind_tooltip(self.btn_toplu_secmeli, "batch.arama_yaparak_tek_tek_isaretleyerek")
         self.btn_toplu_secmeli.setStyleSheet(
-            "background-color: #7c3aed; color: white; border: none; padding: 4px 12px; font-weight: bold;"
+            "QPushButton { background-color: #7c3aed; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } ""QPushButton:disabled { background-color: #475569; color: #94a3b8; }"
         )
         self.btn_toplu_secmeli.clicked.connect(self._secmeli_satirlari_sec_ve_uret_diyalogu)
 
@@ -595,9 +600,9 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.btn_toplu_durdur.setEnabled(False)
         bind_tooltip(self.btn_toplu_durdur, "batch.devam_eden_toplu_seslendirme_islemini")
         self.btn_toplu_durdur.setStyleSheet(
-            "background-color: #dc2626; color: white; border: none; padding: 4px 12px; font-weight: bold;"
+            'QPushButton { background-color: #dc2626; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } QPushButton:hover { background-color: #b91c1c; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }'
         )
-        self.btn_toplu_durdur.clicked.connect(self._toplu_islemi_durdur)
+        self.btn_toplu_durdur.clicked.connect(self._toplu_durdur_veya_devam_et)
 
         self.chk_toplu_grup_birlestir = bind_text(QCheckBox(), "batch.grup_cumlelerini_birlestir")
         self.chk_toplu_grup_birlestir.setChecked(
@@ -820,10 +825,29 @@ class TopluSeslendirmeSekmesi(QWidget):
         hedef = alt_klasor if alt_klasor.exists() else ana_kok
         _klasoru_sistemde_ac(hedef)
 
+
+    def sentez_dilini_uygula(self, dil_kodu: str) -> None:
+        ar_mi = sentez_dili_arapca_mi(dil_kodu)
+        rtl_mi = sentez_dili_rtl_mi(dil_kodu)
+        if hasattr(self, 'btn_oto_harekele'):
+            self.btn_oto_harekele.setVisible(ar_mi)
+        if hasattr(self, 'btn_vakif_yenile'):
+            self.btn_vakif_yenile.setVisible(ar_mi)
+        self.tablo_kuyruk.setColumnHidden(2, (not self.uzman_mod) or (not ar_mi))
+        hdr = self.tablo_kuyruk.horizontalHeaderItem(1)
+        if hdr is not None:
+            hdr.setText(tr('batch.col_arabic_text') if ar_mi else tr('phase3.col_text_editable'))
+        hiza = (Qt.AlignRight if rtl_mi else Qt.AlignLeft) | Qt.AlignVCenter
+        for r in range(self.tablo_kuyruk.rowCount()):
+            it = self.tablo_kuyruk.item(r, 1)
+            if it is not None:
+                it.setTextAlignment(hiza)
+
     def uzman_mod_guncelle(self, uzman_mi: bool) -> None:
         self.uzman_mod = uzman_mi
         self.uzman_ayar_kutusu.setVisible(uzman_mi)
-        self.tablo_kuyruk.setColumnHidden(2, not uzman_mi)
+        _ar = sentez_dili_arapca_mi(self.config_manager.user_settings.get("sentez_dili", "ar"))
+        self.tablo_kuyruk.setColumnHidden(2, (not uzman_mi) or (not _ar))
 
     def _toplu_cift_secimi_degisti(self, cift_mi: bool) -> None:
         self.lbl_toplu_kadin.setVisible(cift_mi)
@@ -863,7 +887,7 @@ class TopluSeslendirmeSekmesi(QWidget):
 
     def _satir_ses_secici_olustur(self, secili_deger: str = "otomatik") -> QComboBox:
         cmb = QComboBox()
-        _kompakt_combobox_ayarla(cmb, 130)
+        _kompakt_combobox_ayarla(cmb, 145)
         add_combo_item(cmb, "batch.otomatik_ust_ayar", "otomatik")
         add_combo_item(cmb, "batch.ikisi_cift_uretim", "IKISI")
         add_combo_item(cmb, "batch.direkt_hizli_tts", "_varsayilan_sentetik_ref")
@@ -1163,7 +1187,14 @@ class TopluSeslendirmeSekmesi(QWidget):
 
     def _gomulu_demo_setini_yukle(self) -> None:
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
-        ham_ornekler = OrnekSablonOlusturucu.ORNEK_VERILER.get(mod_kodu, OrnekSablonOlusturucu.ORNEK_VERILER["cumle"])
+        _dil = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+        if sentez_dili_arapca_mi(_dil):
+            ham_ornekler = OrnekSablonOlusturucu.ORNEK_VERILER.get(mod_kodu, OrnekSablonOlusturucu.ORNEK_VERILER["cumle"])
+        else:
+            ham_ornekler = [
+                {"id": f"{_dil}_{i+1:04d}", "arapca": dil_ornek_metin_getir(_dil, m), "turkce": m, "referans_ses": "otomatik"}
+                for i, m in enumerate(("tek_kelime", "cumle", "atasozu", "diyalog", "uzun_metin"))
+            ]
         self.yuklu_kayitlar = VeriIceAktarici._duz_sozluk_listesini_normallestir(ham_ornekler, mod_kodu)
         self.aktif_kaynak_dosya = f"demo_{mod_kodu}"
         self.secili_satir_indisleri.clear()
@@ -1284,7 +1315,8 @@ class TopluSeslendirmeSekmesi(QWidget):
                 btn_tek_uret.clicked.connect(lambda checked=False, row=r_idx: self.toplu_islemi_baslat(sadece_secili_indisler=[row]))
                 self.tablo_kuyruk.setCellWidget(r_idx, 7, btn_tek_uret)
 
-            self.tablo_kuyruk.setColumnHidden(2, not self.uzman_mod)
+            _ar = sentez_dili_arapca_mi(self.config_manager.user_settings.get("sentez_dili", "ar"))
+            self.tablo_kuyruk.setColumnHidden(2, (not self.uzman_mod) or (not _ar))
             self._kuyruk_filtresini_uygula()
         finally:
             self._tablo_yukleniyor = False
@@ -1375,7 +1407,7 @@ class TopluSeslendirmeSekmesi(QWidget):
 
     def _tabloyu_temizle(self) -> None:
         if self.batch_worker and self.batch_worker.isRunning():
-            self._toplu_islemi_durdur()
+            self._toplu_islemi_durdur(sifirla_mi=True)
         self.yuklu_kayitlar.clear()
         self.secili_satir_indisleri.clear()
         self.aktif_okunan_satir = -1
@@ -1499,7 +1531,7 @@ class TopluSeslendirmeSekmesi(QWidget):
             if sadece_secili_indisler is not None
             else list(range(len(self.yuklu_kayitlar)))
         )
-        if secilen_motor_tipi == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
+        if sentez_dili_arapca_mi(self.config_manager.user_settings.get("sentez_dili", "ar")) and secilen_motor_tipi == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
             harekesiz_satirlar = [
                 i for i in hedef_indisler
                 if i < len(self.yuklu_kayitlar)
@@ -1520,10 +1552,11 @@ class TopluSeslendirmeSekmesi(QWidget):
 
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
 
+        self._son_hedef_indisler = list(hedef_indisler)
         self.btn_toplu_baslat.setEnabled(False)
         self.btn_toplu_secmeli.setEnabled(False)
         self.btn_toplu_duraklat.setEnabled(True)
-        self.btn_toplu_durdur.setEnabled(True)
+        self._durdur_butonu_modu_ayarla("durdur")
 
         # İlk tıklamada satırda ve ilerleme çubuğunda anında bildirim göster (Arayüz asla donmaz!)
         ilk_hedef_idx = hedef_indisler[0] if hedef_indisler else 0
@@ -1579,7 +1612,8 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.btn_toplu_baslat.setEnabled(True)
         self.btn_toplu_secmeli.setEnabled(True)
         self.btn_toplu_duraklat.setEnabled(False)
-        self.btn_toplu_durdur.setEnabled(False)
+        if not getattr(self, '_durdur_devam_modu', False):
+            self._durdur_butonu_modu_ayarla('pasif')
 
     def _toplu_ilerleme_guncelle(self, tamamlanan: int, toplam: int, yuzde_metni: str, kaynak_worker: Optional[QThread] = None) -> None:
         if kaynak_worker is not None and kaynak_worker is not self.batch_worker:
@@ -1589,7 +1623,9 @@ class TopluSeslendirmeSekmesi(QWidget):
             yuzde = int(m_yuzde.group(1))
             aciklama = _ilerleme_aciklamasini_yerellestir(m_yuzde.group(2).strip())
             self.progress_toplu.setValue(yuzde)
-            bind_format(self.progress_toplu, "batch.p", tamamlanan=tamamlanan, toplam=toplam, aciklama=aciklama)
+            self.progress_toplu.setToolTip(f"[{tamamlanan}/{toplam}] {aciklama}")
+            kisa_aciklama = (aciklama[:24] + "…") if len(aciklama) > 25 else aciklama
+            bind_format(self.progress_toplu, "batch.p", tamamlanan=tamamlanan, toplam=toplam, aciklama=kisa_aciklama)
         else:
             yuzde = int(round((tamamlanan / max(1, toplam)) * 100))
             self.progress_toplu.setValue(yuzde)
@@ -1655,17 +1691,60 @@ class TopluSeslendirmeSekmesi(QWidget):
             self.batch_worker.duraklat()
             bind_text(self.btn_toplu_duraklat, "common.resume")
 
-    def _toplu_islemi_durdur(self) -> None:
+    def _durdur_butonu_modu_ayarla(self, mod: str) -> None:
+        if mod == "durdur":
+            self._durdur_devam_modu = False
+            bind_text(self.btn_toplu_durdur, "common.stop")
+            self.btn_toplu_durdur.setStyleSheet('QPushButton { background-color: #dc2626; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } QPushButton:hover { background-color: #b91c1c; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }')
+            self.btn_toplu_durdur.setEnabled(True)
+        elif mod == "devam":
+            self._durdur_devam_modu = True
+            bind_text(self.btn_toplu_durdur, "common.resume_stopped")
+            self.btn_toplu_durdur.setStyleSheet('QPushButton { background-color: #d97706; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } QPushButton:hover { background-color: #b45309; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }')
+            self.btn_toplu_durdur.setEnabled(True)
+        else:
+            self._durdur_devam_modu = False
+            bind_text(self.btn_toplu_durdur, "common.stop")
+            self.btn_toplu_durdur.setStyleSheet('QPushButton { background-color: #dc2626; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } QPushButton:hover { background-color: #b91c1c; } QPushButton:disabled { background-color: #475569; color: #94a3b8; }')
+            self.btn_toplu_durdur.setEnabled(False)
+
+    def _kalan_tamamlanmamis_indisler(self) -> List[int]:
+        havuz = self._son_hedef_indisler if self._son_hedef_indisler else list(range(self.tablo_kuyruk.rowCount()))
+        kalan: List[int] = []
+        for r in havuz:
+            if 0 <= r < self.tablo_kuyruk.rowCount():
+                if not status_is_ok(item_status_code(self.tablo_kuyruk.item(r, 5))):
+                    kalan.append(r)
+        return kalan
+
+    def _toplu_durdur_veya_devam_et(self) -> None:
+        if getattr(self, "_durdur_devam_modu", False):
+            kalan = self._kalan_tamamlanmamis_indisler()
+            if not kalan:
+                self._durdur_butonu_modu_ayarla("pasif")
+                return
+            self.toplu_islemi_baslat(sadece_secili_indisler=kalan)
+        else:
+            self._toplu_islemi_durdur(sifirla_mi=False)
+
+    def _toplu_islemi_durdur(self, sifirla_mi: bool = False) -> None:
         if self.batch_worker is not None:
             self.batch_worker.durdur()
 
         self._asili_uretim_satirlarini_sifirla()
-        self.btn_toplu_durdur.setEnabled(False)
         self.btn_toplu_duraklat.setEnabled(False)
         bind_text(self.btn_toplu_duraklat, "common.pause")
         self.btn_toplu_baslat.setEnabled(True)
         self.btn_toplu_secmeli.setEnabled(True)
-        bind_format(self.progress_toplu, "common.stopped_ready")
+
+        kalan = [] if sifirla_mi else self._kalan_tamamlanmamis_indisler()
+        if kalan and self.yuklu_kayitlar:
+            self._durdur_butonu_modu_ayarla("devam")
+            bind_format(self.progress_toplu, "common.stopped_can_resume")
+        else:
+            self._durdur_butonu_modu_ayarla("pasif")
+            bind_format(self.progress_toplu, "common.stopped_ready")
+
         self.oturum_durumunu_kaydet()
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()
@@ -1697,14 +1776,19 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.btn_toplu_secmeli.setEnabled(True)
         self.btn_toplu_duraklat.setEnabled(False)
         bind_text(self.btn_toplu_duraklat, "common.pause")
-        self.btn_toplu_durdur.setEnabled(False)
         self.oturum_durumunu_kaydet()
         if hasattr(self.ana_pencere, "_aktif_uretim_kilidini_guncelle"):
             self.ana_pencere._aktif_uretim_kilidini_guncelle()
 
         if ozet.get("durduruldu_mu"):
-            bind_format(self.progress_toplu, "common.stopped_ready")
+            if self._kalan_tamamlanmamis_indisler():
+                self._durdur_butonu_modu_ayarla("devam")
+                bind_format(self.progress_toplu, "common.stopped_can_resume")
+            else:
+                self._durdur_butonu_modu_ayarla("pasif")
+                bind_format(self.progress_toplu, "common.stopped_ready")
             return
+        self._durdur_butonu_modu_ayarla("pasif")
 
         self.progress_toplu.setValue(100)
         birlestirilen_not = tr("batch.birlesen_grup", v1=ozet.get('birlestirilen_grup')) if ozet.get("birlestirilen_grup") else ""

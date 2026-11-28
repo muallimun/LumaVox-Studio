@@ -49,3 +49,8 @@ config/user_settings.json
 lumavox_mimari_rapor.txt
 faz1_*.py
 faz2_*.py
+LumaVox_Studio.zip
+config/_lumavox_i18n_cache.json
+_yedek_*/
+yama_*.py
+lumavox_tam_yerellestirme.py

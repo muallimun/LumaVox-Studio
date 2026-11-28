@@ -1,0 +1,2 @@
+cd E:\python_denemeleri\LumaVox_Studio
+& "C:\Users\TAT\AppData\Local\Programs\Python\Python312\python.exe" main.py
