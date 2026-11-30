@@ -2008,7 +2008,7 @@ def referans_sesi_on_temizle(orijinal_wav_yolu: str | Path, metin_var_mi: Option
 
     orijinal_yol = orijinal_yol.resolve()
     yerlesik_mi = yerlesik_ref_ses_mi(orijinal_yol)
-    etkin_metin_var = bool(referans_ses_metnini_cozumle(orijinal_yol).strip()) if metin_var_mi is None else bool(metin_var_mi)
+    etkin_metin_var = bool(referans_metni_getir(str(orijinal_yol)).strip()) if metin_var_mi is None else bool(metin_var_mi)
     stat = orijinal_yol.stat()
     kimlik_imzasi = f"{orijinal_yol}|{stat.st_mtime_ns}|{stat.st_size}|v11_smart|{int(yerlesik_mi)}|{int(etkin_metin_var)}"
     kisa_hash = hashlib.sha1(kimlik_imzasi.encode("utf-8")).hexdigest()[:12]
@@ -4022,6 +4022,7 @@ class MuallimunStudyoSesMotoru:
         konusma_sayisi = max(1, len(konusma_indisler))
         son_konusma_idx = konusma_indisler[-1] if konusma_indisler else -1
         konusma_sayac = 0
+        uretilen_konusma_sayisi = 0
         son_ses_np = np.zeros(0, dtype=np.float32)
         chunk0_ov_capa: Optional[Tuple[str, str]] = None
         saved_ov_inst = getattr(self, "_aktif_omnivoice_instruct", None)
@@ -4097,11 +4098,15 @@ class MuallimunStudyoSesMotoru:
                     self._aktif_omnivoice_gecici_ref = None
 
                 if not ok_seg or not gecici_wav.exists():
-                    continue
+                    if not self.son_hata_mesaji:
+                        self.son_hata_mesaji = f"Bölüm {konusma_sayac}/{konusma_sayisi} seslendirilemedi."
+                    return False
 
                 seg_veri = _ses_dosyasini_guvenli_oku_np(str(gecici_wav), hedef_sr=24000)
                 if seg_veri.size < 200:
-                    continue
+                    if not self.son_hata_mesaji:
+                        self.son_hata_mesaji = f"Bölüm {konusma_sayac}/{konusma_sayisi} boş ses üretti."
+                    return False
 
                 # Sıfır-referans OmniVoice için ilk konuşma parçasını (1.0sn - 14.0sn) sonraki parçalara ses çapası yap!
                 if (
@@ -4134,9 +4139,10 @@ class MuallimunStudyoSesMotoru:
                     seg_veri[-fade_n:] *= 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
 
                 son_ses_np = seg_veri
+                uretilen_konusma_sayisi += 1
                 birlesik_parcalar.append((seg_veri, float(getattr(seg, "gain_db", 0.0) or 0.0)))
 
-            if not any(arr.size > 400 for arr, _ in birlesik_parcalar):
+            if uretilen_konusma_sayisi == 0 or not any(arr.size > 400 for arr, _ in birlesik_parcalar):
                 return False
 
             dizi_listesi: List[np.ndarray] = []

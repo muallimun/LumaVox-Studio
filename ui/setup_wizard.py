@@ -325,7 +325,7 @@ class TekilKurulumWorker(QThread):
 
     def run(self) -> None:
         try:
-            py_exe = _python_yorumlayici_bul()
+            py_exe = _python_yorumlayici_bul() if self.gorev_tipi in ("omnivoice_kur", "torch_cu121", "torchaudio_cu121", "pip") else ""
 
             if self.gorev_tipi == "omnivoice_kur":
                 from core.omnivoice_sidecar import omnivoice_ortamini_kur
@@ -1076,6 +1076,9 @@ class SetupWizardDialog(QDialog):
                     break
             self._gorev_baslat("model_indir", hf_repo_id=model_bilgi["hf_repo"])
         elif kod in ("CHATTERBOX_MULTI", "KOKORO_82M"):
+            if getattr(sys, "frozen", False) and not model_yerelde_hazir_mi(kod):
+                QMessageBox.information(self, tr("wizard.opsiyonel_motor_bilgilendirmesi"), tr("ux18.frozen_optional_pkg_msg"))
+                return
             if model_yerelde_hazir_mi(kod):
                 for btn in self.model_radio_grup.buttons():
                     if btn.property("model_kodu") == kod:

@@ -12,7 +12,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+import sys
+PROJECT_ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
 DEFAULT_LEXICON_PATH = PROJECT_ROOT / "config" / "pronunciation_lexicon.json"
 
 ENGINE_EXPRESSION_CAPS: Dict[str, Dict[str, Any]] = {

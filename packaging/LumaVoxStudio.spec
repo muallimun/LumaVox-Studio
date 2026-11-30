@@ -114,7 +114,7 @@ coll = COLLECT(
 DIST_APP_DIR = Path(DISTPATH) / "LumaVoxStudio"
 if DIST_APP_DIR.exists():
     print("\n[PACK] Copying LumaVox Studio v2.0 runtime assets...")
-    for sub in ("assets/voices", "locales", "config", "tools", "cikti_sesler", "referans_sesler_ozel"):
+    for sub in ("assets/voices", "locales", "config", "core", "tools", "cikti_sesler", "referans_sesler_ozel"):
         (DIST_APP_DIR / sub).mkdir(parents=True, exist_ok=True)
     if icon_path.exists():
         shutil.copy2(icon_path, DIST_APP_DIR / "assets" / "app_icon.ico")
@@ -132,4 +132,5 @@ if DIST_APP_DIR.exists():
     for cfg_f in ("factory_presets.json", "voice_pool.json", "tashkeel_sozluk.json", "pronunciation_lexicon.json"):
         if (PROJECT_DIR / "config" / cfg_f).exists():
             shutil.copy2(PROJECT_DIR / "config" / cfg_f, DIST_APP_DIR / "config" / cfg_f)
+    shutil.copy2(PROJECT_DIR / "core" / "omnivoice_sidecar.py", DIST_APP_DIR / "core" / "omnivoice_sidecar.py")
     print("[DONE] dist/LumaVoxStudio is ready for Inno Setup!\n")

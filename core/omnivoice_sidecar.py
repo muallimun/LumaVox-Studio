@@ -17,7 +17,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
 OMNIVOICE_VENV_DIR = PROJECT_ROOT / ".venvs" / "omnivoice_env"
 OMNIVOICE_HF_REPO = "k2-fsa/OmniVoice"
 
@@ -430,7 +430,7 @@ class OmniVoiceSidecarManager:
             env = dict(os.environ, PYTHONIOENCODING="utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING="1", TRANSFORMERS_NO_TORCHVISION="1")
             cflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
             self._proc = subprocess.Popen(
-                [str(venv_py), "-u", str(Path(__file__).resolve()), "--worker", "--device", device],
+                [str(venv_py), "-u", str((PROJECT_ROOT / "core" / "omnivoice_sidecar.py") if getattr(sys, "frozen", False) else Path(__file__).resolve()), "--worker", "--device", device],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, encoding="utf-8", errors="replace", bufsize=1, env=env, creationflags=cflags,
             )

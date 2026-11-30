@@ -1778,5 +1778,10 @@
   "ux17.p_elder": "🧓 حكيم مسنّ",
   "ux17.p_whisper": "🤫 همس هادئ",
   "ux17.live_text_counter": "📝 {words} كلمة • {chars} حرفًا (~{sec} ث)",
-  "ux17.design_voice_default": "تصميم {role} ({lang})"
+  "ux17.design_voice_default": "تصميم {role} ({lang})",
+  "ux18.engine_not_ready_title": "المحرك الصوتي المحدد غير مثبّت بعد",
+  "ux18.engine_not_ready_body": "ملفات المحرك الصوتي «{engine}» غير محمّلة أو غير مثبّتة على هذا الحاسوب بعد.\n\n• انقر على «⚙️ فتح النماذج والإعداد» لتحميل المحرك وتثبيته الآن.\n• أو اختر «☁️ التوليد الفوري عبر Direct TTS» لإنتاج الصوت مباشرة دون انتظار.",
+  "ux18.btn_open_setup": "⚙️ فتح النماذج والإعداد",
+  "ux18.btn_use_direct_tts": "☁️ التوليد الفوري عبر Direct TTS",
+  "ux18.frozen_optional_pkg_msg": "ℹ️ هذه الحزمة الاختيارية غير مدمجة في نسخة EXE المستقلة (تُثبّت في بيئة Python 3.12 فقط).\n\nيمكنك استخدام محركات «🎨 OmniVoice 0.6B» و«⭐ Spark-TTS» و«🇮🇷 Meta MMS-TTS» و«☁️ Direct Neural TTS» مباشرة."
 }

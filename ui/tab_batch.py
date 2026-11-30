@@ -1612,6 +1612,10 @@ class TopluSeslendirmeSekmesi(QWidget):
             if sadece_secili_indisler is not None
             else list(range(len(self.yuklu_kayitlar)))
         )
+        if hasattr(self.ana_pencere, "motor_hazirlik_kontrol_et"):
+            secilen_motor_tipi = self.ana_pencere.motor_hazirlik_kontrol_et(secilen_motor_tipi)
+            if not secilen_motor_tipi:
+                return
         if sentez_dili_arapca_mi(self.config_manager.user_settings.get("sentez_dili", "ar")) and secilen_motor_tipi == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
             harekesiz_satirlar = [
                 i for i in hedef_indisler

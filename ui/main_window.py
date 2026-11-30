@@ -1644,6 +1644,41 @@ class MuallimunStudyoMainWindow(QMainWindow):
         dlg.exec()
         self.gpu_durumunu_guncelle()
 
+    def motor_hazirlik_kontrol_et(self, motor_kodu: str) -> Optional[str]:
+        from core.language_phonetics import GLOBAL_MODEL_SPECS, model_yerelde_hazir_mi
+        kod = str(motor_kodu or "SPARK_ARABIC").strip()
+        if kod == "FAST_DIRECT_TTS" or model_yerelde_hazir_mi(kod):
+            return kod
+
+        spec = next((m for m in GLOBAL_MODEL_SPECS if m["kod"] == kod), None)
+        motor_ad = tr(spec["title_key"]) if spec and spec.get("title_key") else kod
+
+        kutusu = QMessageBox(self)
+        kutusu.setIcon(QMessageBox.Warning)
+        kutusu.setWindowTitle(tr("ux18.engine_not_ready_title"))
+        kutusu.setText(tr("ux18.engine_not_ready_body", engine=motor_ad))
+        btn_kur = kutusu.addButton(tr("ux18.btn_open_setup"), QMessageBox.AcceptRole)
+        btn_direkt = kutusu.addButton(tr("ux18.btn_use_direct_tts"), QMessageBox.ActionRole)
+        kutusu.addButton(tr("common.cancel"), QMessageBox.RejectRole)
+        kutusu.setDefaultButton(btn_kur)
+        kutusu.exec()
+
+        tiklanan = kutusu.clickedButton()
+        if tiklanan == btn_kur:
+            self._kurulum_sihirbazini_ac()
+            secili_sonra = str(self.config_manager.user_settings.get("aktif_motor_tercihi", kod))
+            if secili_sonra == "FAST_DIRECT_TTS" or model_yerelde_hazir_mi(secili_sonra):
+                return secili_sonra
+            if model_yerelde_hazir_mi(kod):
+                return kod
+            return None
+        if tiklanan == btn_direkt:
+            self.config_manager.user_settings["aktif_motor_tercihi"] = "FAST_DIRECT_TTS"
+            self.config_manager.save_user_settings()
+            self._motor_secimini_tum_sekmelere_senkronize_et("FAST_DIRECT_TTS")
+            return "FAST_DIRECT_TTS"
+        return None
+
     def _kurulum_sihirbazini_ac(self) -> None:
         dlg = SetupWizardDialog(self.config_manager, parent=self)
         if dlg.exec() == QDialog.Accepted:
@@ -2357,7 +2392,9 @@ class MuallimunStudyoMainWindow(QMainWindow):
                 QMessageBox.information(self, tr('auto.main_window_cbf1ba6dae'), tr('auto.main_window_f97109d0d3'))
                 return
 
-        secilen_motor = self.cmb_tekli_motor.currentData() or "SPARK_ARABIC"
+        secilen_motor = self.motor_hazirlik_kontrol_et(self.cmb_tekli_motor.currentData() or "SPARK_ARABIC")
+        if not secilen_motor:
+            return
         referans_kullan = self.chk_referans_kullan.isChecked()
 
         sentez_dili = self._aktif_sentez_dilini_getir()

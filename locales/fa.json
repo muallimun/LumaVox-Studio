@@ -1778,5 +1778,10 @@
   "ux17.p_elder": "🧓 سالمند خردمند",
   "ux17.p_whisper": "🤫 نجوای آرام",
   "ux17.live_text_counter": "📝 {words} واژه • {chars} نویسه (~{sec} ثانیه)",
-  "ux17.design_voice_default": "طراحی {role} ({lang})"
+  "ux17.design_voice_default": "طراحی {role} ({lang})",
+  "ux18.engine_not_ready_title": "موتور صوتی انتخاب‌شده هنوز نصب نشده است",
+  "ux18.engine_not_ready_body": "فایل‌های موتور صوتی «{engine}» هنوز روی این رایانه دانلود یا نصب نشده است.\n\n• برای دانلود و نصب تک‌کلیکی روی «⚙️ باز کردن مدل‌ها و نصب» کلیک کنید.\n• یا برای تولید فوری صدا بدون نصب، گزینه «☁️ گویندگی فوری با Direct TTS» را انتخاب نمایید.",
+  "ux18.btn_open_setup": "⚙️ باز کردن مدل‌ها و نصب",
+  "ux18.btn_use_direct_tts": "☁️ گویندگی فوری با Direct TTS",
+  "ux18.frozen_optional_pkg_msg": "ℹ️ این بسته اختیاری در نسخه مستقل EXE گنجانده نشده است (فقط در محیط Python 3.12 قابل نصب است).\n\nدر نسخه EXE می‌توانید مستقیماً از موتورهای «🎨 OmniVoice 0.6B»، «⭐ Spark-TTS»، «🇮🇷 Meta MMS-TTS» و «☁️ Direct Neural TTS» استفاده کنید."
 }

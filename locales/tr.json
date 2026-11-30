@@ -1778,5 +1778,10 @@
   "ux17.p_elder": "🧓 Bilge Yaşlı",
   "ux17.p_whisper": "🤫 Sakin Fısıltı",
   "ux17.live_text_counter": "📝 {words} kelime • {chars} krk (~{sec} sn)",
-  "ux17.design_voice_default": "Tasarım {role} ({lang})"
+  "ux17.design_voice_default": "Tasarım {role} ({lang})",
+  "ux18.engine_not_ready_title": "Seçili Ses Motoru Henüz Kurulu Değil",
+  "ux18.engine_not_ready_body": "Seçtiğiniz «{engine}» motorunun model dosyaları bu bilgisayarda henüz indirilmemiş veya kurulmamış.\n\n• Modeli şimdi tek tıkla indirmek/kurmak için «⚙️ Modeller & Kurulum'u Aç» butonuna tıklayın.\n• Kurulum beklemeden anında ses üretmek için «☁️ Hızlı Direkt TTS ile Seslendir» seçeneğini kullanabilirsiniz.",
+  "ux18.btn_open_setup": "⚙️ Modeller & Kurulum'u Aç",
+  "ux18.btn_use_direct_tts": "☁️ Hızlı Direkt TTS ile Seslendir",
+  "ux18.frozen_optional_pkg_msg": "ℹ️ Bu opsiyonel kütüphane hazır EXE paketine dahil değildir; yalnızca Python 3.12 geliştirici ortamında kurulabilir.\n\nKurulu EXE sürümünde «🎨 OmniVoice 0.6B», «⭐ Spark-TTS (Arapça)», «🇮🇷 Meta MMS-TTS (Farsça)» ve «☁️ Hızlı Direkt TTS» motorlarını doğrudan kullanabilirsiniz."
 }

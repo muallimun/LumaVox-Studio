@@ -1778,5 +1778,10 @@
   "ux17.p_elder": "🧓 Voz Mayor Serena",
   "ux17.p_whisper": "🤫 Susurro Suave",
   "ux17.live_text_counter": "📝 {words} palabras • {chars} car. (~{sec} s)",
-  "ux17.design_voice_default": "Diseño {role} ({lang})"
+  "ux17.design_voice_default": "Diseño {role} ({lang})",
+  "ux18.engine_not_ready_title": "El Motor de Voz Seleccionado Aún No Está Instalado",
+  "ux18.engine_not_ready_body": "Los archivos del motor «{engine}» aún no se han descargado o instalado en este equipo.\n\n• Haga clic en «⚙️ Abrir Modelos e Instalación» para instalarlo ahora.\n• O elija «☁️ Sintetizar con Direct TTS» para generar audio al instante sin esperas.",
+  "ux18.btn_open_setup": "⚙️ Abrir Modelos e Instalación",
+  "ux18.btn_use_direct_tts": "☁️ Sintetizar con Direct TTS",
+  "ux18.frozen_optional_pkg_msg": "ℹ️ Este paquete opcional no está incluido en la edición EXE independiente (solo instalable en entorno Python 3.12).\n\nPuede usar directamente «🎨 OmniVoice 0.6B», «⭐ Spark-TTS», «🇮🇷 Meta MMS-TTS» y «☁️ Direct Neural TTS»."
 }

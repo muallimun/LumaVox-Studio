@@ -992,6 +992,10 @@ class UzunMetinAltSekmeMixin:
 
         anlatici_id = self.cmb_metin_anlatici.currentData() or "ref_erkek_1"
         secilen_motor = self.cmb_metin_motor.currentData() or "SPARK_ARABIC"
+        if hasattr(self.ana_pencere, 'motor_hazirlik_kontrol_et'):
+            secilen_motor = self.ana_pencere.motor_hazirlik_kontrol_et(secilen_motor)
+            if not secilen_motor:
+                return
         kontrol_satirlari = sadece_satirlar if sadece_satirlar is not None else list(range(self.tablo_metin_cumleler.rowCount()))
 
         if sentez_dili_arapca_mi(self.config_manager.user_settings.get("sentez_dili", "ar")) and secilen_motor == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
@@ -1107,6 +1111,10 @@ class UzunMetinAltSekmeMixin:
 
         secilenler = [self.metin_listesi[i] for i in dlg.secilen_indisler]
         secilen_motor = self.cmb_metin_motor.currentData() or "SPARK_ARABIC"
+        if hasattr(self.ana_pencere, 'motor_hazirlik_kontrol_et'):
+            secilen_motor = self.ana_pencere.motor_hazirlik_kontrol_et(secilen_motor)
+            if not secilen_motor:
+                return
         if sentez_dili_arapca_mi(self.config_manager.user_settings.get("sentez_dili", "ar")) and secilen_motor == "SPARK_ARABIC" and oturumda_hareke_uyarisi_aktif_mi():
             toplam_s = sum(len(g.get("satirlar", [])) for g in secilenler)
             harekesiz_s = sum(

@@ -1778,5 +1778,10 @@
   "ux17.p_elder": "🧓 Wise Elder",
   "ux17.p_whisper": "🤫 Soft Whisper",
   "ux17.live_text_counter": "📝 {words} words • {chars} chars (~{sec}s)",
-  "ux17.design_voice_default": "Designed {role} ({lang})"
+  "ux17.design_voice_default": "Designed {role} ({lang})",
+  "ux18.engine_not_ready_title": "Selected Voice Engine Not Installed Yet",
+  "ux18.engine_not_ready_body": "The model files for «{engine}» have not been downloaded or installed on this computer yet.\n\n• Click «⚙️ Open Models & Setup» to download and install this engine now.\n• Or click «☁️ Synthesize with Fast Direct TTS» to generate audio immediately with zero setup.",
+  "ux18.btn_open_setup": "⚙️ Open Models & Setup",
+  "ux18.btn_use_direct_tts": "☁️ Synthesize with Fast Direct TTS",
+  "ux18.frozen_optional_pkg_msg": "ℹ️ This optional package is not bundled inside the standalone EXE build and can only be installed in a Python 3.12 environment.\n\nIn the standalone EXE edition, you can directly use «🎨 OmniVoice 0.6B», «⭐ Spark-TTS (Arabic)», «🇮🇷 Meta MMS-TTS (Persian)», and «☁️ Fast Direct TTS»."
 }
