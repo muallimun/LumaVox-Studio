@@ -602,6 +602,12 @@ def model_yerelde_hazir_mi(model_kod: str) -> bool:
     if model_kod == "MMS_TTS_FA":
         hf_dir = Path.home() / ".cache" / "huggingface" / "hub" / "models--facebook--mms-tts-fas"
         return hf_dir.exists()
+    if model_kod == "XTTS_STUDIO":
+        _sp_x = importlib.util.find_spec("TTS")
+        if _sp_x is None or not _sp_x.origin:
+            return False
+        if not (Path(_sp_x.origin).resolve().parent / "vocoder" / "configs").exists():
+            return False
     return True
 
 

@@ -331,6 +331,20 @@ import soundfile as sf
 from scipy import signal
 
 
+def _chatterbox_guvenli_filigran_hazirla() -> None:
+    try:
+        import perth  # type: ignore
+        if getattr(perth, 'PerthImplicitWatermarker', None) is None:
+            class _DummyWatermarker:
+                def __init__(self, *args, **kwargs):
+                    pass
+                def apply_watermark(self, wav, sample_rate=None, *args, **kwargs):
+                    return wav
+            perth.PerthImplicitWatermarker = _DummyWatermarker  # type: ignore
+    except Exception:
+        pass
+
+
 def _yuksek_kalite_resample(veri: np.ndarray, orig_sr: int, target_sr: int) -> np.ndarray:
     """Anti-aliasing filtreli yüksek kaliteli yeniden örnekleme (soxr / resample_poly)."""
     if orig_sr == target_sr or veri.size == 0:
@@ -2563,18 +2577,40 @@ class MuallimunStudyoSesMotoru:
             self.motor_tipi = "CHATTERBOX_MULTI"
             self.bosalt(sadece_pasif_modelleri=True)
             try:
+                import importlib.util as _ilu
+                if _ilu.find_spec("chatterbox") is None:
+                    self.son_hata_mesaji = (
+                        "Chatterbox Multilingual bu ortamda kurulu değil. "
+                        "Lütfen 'Modeller & Kurulum' ekranından kontrol edin veya 'Hızlı Direkt TTS' seçin."
+                    )
+                    return False
                 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
                 self._log(f"🎭 Chatterbox Multilingual ({self.device.upper()}) yükleniyor...")
-                self.chatterbox_model = ChatterboxMultilingualTTS.from_pretrained(device=self.device)
+                try:
+                    self.chatterbox_model = ChatterboxMultilingualTTS.from_pretrained(device=self.device)
+                except TypeError:
+                    self.chatterbox_model = ChatterboxMultilingualTTS.from_pretrained(self.device)
                 return True
-            except ImportError:
+            except ImportError as ie:
+                detay = str(ie).strip() or "chatterbox paketi bulunamadı"
                 self.son_hata_mesaji = (
-                    "Chatterbox Multilingual için 'chatterbox-tts' kurulu değil. "
-                    "Lütfen 'Modeller & Kurulum' ekranından tek tıkla kurun."
+                    f"Chatterbox Multilingual yüklenemedi ({detay}). "
+                    "Lütfen 'Modeller & Kurulum' ekranından kontrol edin veya 'Hızlı Direkt TTS' seçin."
                 )
                 return False
             except Exception as e:
-                self.son_hata_mesaji = f"Chatterbox Multilingual yükleme hatası: {e}"
+                zincir: list[str] = []
+                cur: BaseException | None = e
+                gorulen: set[int] = set()
+                while cur is not None and id(cur) not in gorulen:
+                    gorulen.add(id(cur))
+                    t = str(cur).strip()
+                    if t:
+                        zincir.append(t)
+                    cur = cur.__cause__ or cur.__context__
+                ozet = " | ".join(zincir) if zincir else type(e).__name__
+                self.son_hata_mesaji = f"Chatterbox Multilingual yükleme hatası: {ozet}"
+                self._log(f"⚠️ {self.son_hata_mesaji}")
                 return False
 
     def _kokoro_pipeline_getir(self, dil_kodu: str):
@@ -2716,6 +2752,23 @@ class MuallimunStudyoSesMotoru:
             self.bosalt(sadece_pasif_modelleri=True)
 
             try:
+                import importlib.util as _ilu
+                spec_tts = _ilu.find_spec("TTS")
+                if spec_tts is None or not spec_tts.origin:
+                    self.son_hata_mesaji = (
+                        "Coqui XTTS v2 bu pakette kurulu değil. "
+                        "Lütfen 'OmniVoice 0.6B', 'Spark-TTS' veya 'Hızlı Direkt TTS' seçin."
+                    )
+                    return False
+                tts_pkg_dir = Path(spec_tts.origin).resolve().parent
+                if not (tts_pkg_dir / "vocoder" / "configs").exists():
+                    self.son_hata_mesaji = (
+                        "Coqui XTTS v2 paket dosyaları (vocoder/configs) bu kurulumda eksik. "
+                        "Lütfen 'OmniVoice 0.6B', 'Spark-TTS' veya 'Hızlı Direkt TTS' seçin."
+                    )
+                    self._log(f"⚠️ {self.son_hata_mesaji}")
+                    return False
+
                 from TTS.api import TTS
                 self._log("📥 Coqui XTTS v2 Stüdyo Modeli yükleniyor...")
 
@@ -2731,8 +2784,18 @@ class MuallimunStudyoSesMotoru:
                 self._log("✅ Coqui XTTS v2 Hazır!")
                 return True
             except Exception as e:
-                self.son_hata_mesaji = f"Coqui XTTS v2 yüklenemedi: {e}"
-                self._log(f"⚠️ Coqui XTTS v2 yüklenemedi ({e})")
+                zincir: list[str] = []
+                cur: BaseException | None = e
+                gorulen: set[int] = set()
+                while cur is not None and id(cur) not in gorulen:
+                    gorulen.add(id(cur))
+                    t = str(cur).strip()
+                    if t:
+                        zincir.append(t)
+                    cur = cur.__cause__ or cur.__context__
+                ozet = " | ".join(zincir) if zincir else type(e).__name__
+                self.son_hata_mesaji = f"Coqui XTTS v2 yüklenemedi: {ozet}"
+                self._log(f"⚠️ {self.son_hata_mesaji}")
                 return False
 
     def _xtts_gpt_inference_yamasi_uygula(self) -> None:
