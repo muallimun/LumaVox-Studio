@@ -84,14 +84,15 @@ def oturum_arapca_font_boyutu_ayarla(yeni_boyut: int) -> int:
 
 def profesyonel_arapca_font_ailesi_bul() -> str:
     """
-    Sistemde yüklü olan en net, harekeleri birbirine karıştırmayan Mushaf / Amiri / Naskh
-    kalitesindeki Arapça font ailesini tespit eder.
+    Sistemde yüklü olan en net, harekeleri birbirine karıştırmayan ve bitişik yazımı (ligature)
+    tam destekleyen Arapça Naskh / Mushaf font ailesini tespit eder.
     """
     global _SECILEN_ARAPCA_FONT_AILESI
     if _SECILEN_ARAPCA_FONT_AILESI:
         return _SECILEN_ARAPCA_FONT_AILESI
 
     oncelikli_fontlar = [
+        "Arakom",
         "Amiri",
         "Amiri Quran",
         "Scheherazade New",
@@ -100,11 +101,12 @@ def profesyonel_arapca_font_ailesi_bul() -> str:
         "KFGQPC Uthman Taha Naskh",
         "UthmanicHafs",
         "Sakkal Majalla",
+        "Traditional Arabic",
         "Arabic Typesetting",
         "Simplified Arabic",
         "Dubai",
+        "Tahoma",
         "Segoe UI",
-        "Traditional Arabic",
     ]
     try:
         mevcut_aileler = {f.lower(): f for f in QFontDatabase.families()}
@@ -115,23 +117,80 @@ def profesyonel_arapca_font_ailesi_bul() -> str:
     except Exception:
         pass
 
-    _SECILEN_ARAPCA_FONT_AILESI = "Simplified Arabic"
+    _SECILEN_ARAPCA_FONT_AILESI = "Traditional Arabic"
     return _SECILEN_ARAPCA_FONT_AILESI
 
 
 def profesyonel_arapca_font_olustur(punto: Optional[int] = None, kalin: bool = False) -> QFont:
     """
-    Harekeli Arapça metinlerde harflerin ve harekelerin çakışmaması için
-    yüksek okunabilirlikli ve anti-alias destekli QFont nesnesi oluşturur.
+    Qt6 / HarfBuzz üzerinde Arapça harflerin kopmaması için %100 doğal harf aralığı (PercentageSpacing=100.0)
+    ve tam OpenType ligature (kerning) desteğiyle QFont nesnesi oluşturur.
     """
     aile = profesyonel_arapca_font_ailesi_bul()
     boyut = int(punto) if punto is not None else _OTURUM_ARAPCA_FONT_BOYUTU
     font = QFont(aile, boyut)
     if kalin:
         font.setBold(True)
+    font.setKerning(True)
     font.setStyleStrategy(QFont.PreferAntialias | QFont.PreferQuality)
-    font.setLetterSpacing(QFont.PercentageSpacing, 103.0)
+    font.setLetterSpacing(QFont.PercentageSpacing, 100.0)
     return font
+
+
+def qtextedit_yon_ve_hiza_uygula(editor: QTextEdit, rtl_mi: bool = True, font: Optional[QFont] = None) -> None:
+    # Qt6 QTextEdit bileşeninde RTL diller (Arapça/Farsça) için metni kesin olarak SAĞA (Qt.AlignRight | Qt.AlignAbsolute),
+    # LTR diller için kesin olarak SOLA (Qt.AlignLeft | Qt.AlignAbsolute) yaslar; harf birleşimini (%100 kerning) korur.
+    if editor is None:
+        return
+    from PySide6.QtGui import QTextBlockFormat, QTextCursor, QTextOption
+
+    yon = Qt.RightToLeft if rtl_mi else Qt.LeftToRight
+    mutlak_hiza = (Qt.AlignRight | Qt.AlignAbsolute) if rtl_mi else (Qt.AlignLeft | Qt.AlignAbsolute)
+
+    editor.blockSignals(True)
+    try:
+        editor.setLayoutDirection(yon)
+        if editor.viewport() is not None:
+            editor.viewport().setLayoutDirection(yon)
+        if font is not None:
+            editor.setFont(font)
+
+        doc = editor.document()
+        if font is not None:
+            doc.setDefaultFont(font)
+
+        opt = QTextOption(mutlak_hiza)
+        opt.setTextDirection(yon)
+        doc.setDefaultTextOption(opt)
+
+        eski_cur = editor.textCursor()
+        eski_pos = eski_cur.position()
+        eski_anc = eski_cur.anchor()
+
+        cur = QTextCursor(doc)
+        cur.select(QTextCursor.Document)
+        bf = QTextBlockFormat()
+        bf.setAlignment(mutlak_hiza)
+        bf.setLayoutDirection(yon)
+        cur.mergeBlockFormat(bf)
+
+        if font is not None:
+            cf = cur.charFormat()
+            cf.setFont(font)
+            cf.setFontLetterSpacingType(QFont.PercentageSpacing)
+            cf.setFontLetterSpacing(100.0)
+            cur.mergeCharFormat(cf)
+
+        editor.setAlignment(mutlak_hiza)
+
+        geri_cur = editor.textCursor()
+        belge_uz = max(0, doc.characterCount() - 1)
+        geri_cur.setPosition(min(eski_anc, belge_uz))
+        if eski_pos != eski_anc:
+            geri_cur.setPosition(min(eski_pos, belge_uz), QTextCursor.KeepAnchor)
+        editor.setTextCursor(geri_cur)
+    finally:
+        editor.blockSignals(False)
 
 
 # ==============================================================================
@@ -380,6 +439,24 @@ DSP_VE_PRESET_PARAMETRE_REHBERI: Dict[str, Dict[str, str]] = {
         "azaltilirsa": lazy_tr("params.genel_ses_yuksekligi_daha_sakin"),
         "onerilen": lazy_tr("params.standart_studyo_degeri_0_891"),
     },
+    "hedef_lufs": {
+        "baslik": lazy_tr("faza.param_lufs_title"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("faza.param_lufs_summary"),
+        "ne_ise_yarar": lazy_tr("faza.param_lufs_what"),
+        "artirilirsa": lazy_tr("faza.param_lufs_inc"),
+        "azaltilirsa": lazy_tr("faza.param_lufs_dec"),
+        "onerilen": lazy_tr("faza.param_lufs_rec"),
+    },
+    "ic_bosluk_sikistir": {
+        "baslik": lazy_tr("faza.param_post_title"),
+        "kategori": lazy_tr("params.2_5_katmanli_studyo_dsp"),
+        "ozet": lazy_tr("faza.param_post_summary"),
+        "ne_ise_yarar": lazy_tr("faza.param_post_summary"),
+        "artirilirsa": lazy_tr("faza.param_post_summary"),
+        "azaltilirsa": lazy_tr("faza.param_post_rec"),
+        "onerilen": lazy_tr("faza.param_post_rec"),
+    },
     "varsayilan_cikti_klasoru": {
         "baslik": lazy_tr("params.varsayilan_cikti_klasoru_ve_otomatik"),
         "kategori": lazy_tr("params.3_genel_klasor_ve_oynatma"),
@@ -417,7 +494,7 @@ class ParametreBilgiDialog(QDialog):
 
         self.cmb_parametre = QComboBox()
         for k, v in DSP_VE_PRESET_PARAMETRE_REHBERI.items():
-            add_combo_item(self.cmb_parametre, "params.text", k, baslik=v['baslik'], kategori=v['kategori'])
+            self.cmb_parametre.addItem(f"{v['baslik']}  —  [{v['kategori']}]", k)
         idx = self.cmb_parametre.findData(secili_anahtar)
         if idx >= 0:
             self.cmb_parametre.setCurrentIndex(idx)
@@ -447,6 +524,11 @@ class ParametreBilgiDialog(QDialog):
         on_language_changed(self, self._icerigi_guncelle)
 
     def _icerigi_guncelle(self) -> None:
+        for _i_p in range(self.cmb_parametre.count()):
+            _k_p = self.cmb_parametre.itemData(_i_p)
+            if _k_p in DSP_VE_PRESET_PARAMETRE_REHBERI:
+                _v_p = DSP_VE_PRESET_PARAMETRE_REHBERI[_k_p]
+                self.cmb_parametre.setItemText(_i_p, f"{_v_p['baslik']}  —  [{_v_p['kategori']}]")
         anahtar = self.cmb_parametre.currentData() or "hiz"
         bilgi = DSP_VE_PRESET_PARAMETRE_REHBERI.get(anahtar, DSP_VE_PRESET_PARAMETRE_REHBERI["hiz"])
 
@@ -459,7 +541,24 @@ class ParametreBilgiDialog(QDialog):
         oneri_bg = "#451a03" if self.koyu_tema else "#fef3c7"
         oneri_fg = "#fde68a" if self.koyu_tema else "#92400e"
 
-        html = tr("params.kisaca_ne_ise_yarar_degeri", kategori=bilgi['kategori'], baslik=bilgi['baslik'], kart_bg=kart_bg, kart_border=kart_border, ozet=bilgi['ozet'], ne_ise_yarar=bilgi['ne_ise_yarar'], artir_bg=artir_bg, artir_fg=artir_fg, artirilirsa=bilgi['artirilirsa'], azalt_bg=azalt_bg, azalt_fg=azalt_fg, azaltilirsa=bilgi['azaltilirsa'], oneri_bg=oneri_bg, oneri_fg=oneri_fg, onerilen=bilgi['onerilen'])
+        html = tr(
+            "params.kisaca_ne_ise_yarar_degeri",
+            kategori=str(bilgi['kategori']),
+            baslik=str(bilgi['baslik']),
+            kart_bg=kart_bg,
+            kart_border=kart_border,
+            ozet=str(bilgi['ozet']),
+            ne_ise_yarar=str(bilgi['ne_ise_yarar']),
+            artir_bg=artir_bg,
+            artir_fg=artir_fg,
+            artirilirsa=str(bilgi['artirilirsa']),
+            azalt_bg=azalt_bg,
+            azalt_fg=azalt_fg,
+            azaltilirsa=str(bilgi['azaltilirsa']),
+            oneri_bg=oneri_bg,
+            oneri_fg=oneri_fg,
+            onerilen=str(bilgi['onerilen']),
+        )
         self.tarayici.setHtml(html)
 
 def studyo_tema_qss_olustur(tema_kodu: str = "koyu") -> str:
@@ -550,7 +649,11 @@ def studyo_tema_qss_olustur(tema_kodu: str = "koyu") -> str:
                 color: #94a3b8;
                 border-color: #cbd5e1;
             }
+            QGroupBox QLabel, QGroupBox QCheckBox, QGroupBox QRadioButton, QWidget#infoEtiketKapsayici {
+                background-color: transparent;
+            }
             QCheckBox {
+                background-color: transparent;
                 spacing: 6px;
                 color: #0f172a;
             }
@@ -577,7 +680,11 @@ def studyo_tema_qss_olustur(tema_kodu: str = "koyu") -> str:
                 background-color: #10b981;
                 border-radius: 5px;
             }
-            QToolTip {
+            QPushButton#btnParamInfo { background-color: transparent; color: #38bdf8; border: none; border-radius: 4px; font-size: 9.5pt; padding: 0px; }
+            QPushButton#btnParamInfo:hover { background-color: rgba(56, 189, 248, 0.18); }
+            QPushButton#btnParamInfo { background-color: transparent; color: #38bdf8; border: none; border-radius: 4px; font-size: 9.5pt; padding: 0px; }
+        QPushButton#btnParamInfo:hover { background-color: rgba(56, 189, 248, 0.18); }
+        QToolTip {
                 background-color: #ffffff;
                 color: #0f172a;
                 border: 1px solid #0284c7;
@@ -617,6 +724,9 @@ def studyo_tema_qss_olustur(tema_kodu: str = "koyu") -> str:
             left: 12px;
             padding: 0 6px;
             color: #38bdf8;
+        }
+        QGroupBox QLabel, QGroupBox QCheckBox, QGroupBox QRadioButton, QWidget#infoEtiketKapsayici {
+            background-color: transparent;
         }
         QTabWidget::pane {
             border: 1px solid #1e293b;

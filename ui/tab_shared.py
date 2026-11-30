@@ -121,9 +121,16 @@ def _kompakt_combobox_ayarla(cmb: QComboBox, min_genislik: int = 115) -> None:
 
 
 def _rtl_gorunum_metni(metin: str) -> str:
-    """Arapça tablo hücrelerinde cümle sonundaki nokta (.) ve ünlemin (!) sağa (cümle başına) kaymasını önler."""
+    # RTL metinlerde noktanın sağa, LTR metinlerde (RTL arayüzde) noktanın sola kaymasını önler.
+    from core.i18n import contains_rtl_script, i18n
     temiz = str(metin or "").replace("\u200f", "").replace("\u200e", "").strip()
-    return f"\u200f{temiz}\u200f" if temiz else ""
+    if not temiz:
+        return ""
+    if contains_rtl_script(temiz):
+        return f"\u200f{temiz}\u200f"
+    if i18n.is_rtl():
+        return f"\u200e{temiz}\u200e"
+    return temiz
 
 
 def _rtl_temiz_metin(metin: str) -> str:
@@ -143,23 +150,53 @@ def _klasoru_sistemde_ac(klasor_yolu: Path) -> None:
         print(f"Klasör açma hatası: {e}")
 
 
-def _motor_secici_doldur(cmb: QComboBox, varsayilan_kod: str = "SPARK_ARABIC") -> None:
-    """Tüm sekmelerde Spark-TTS'i birinci ve önerilen motor olarak doldurur."""
+def _motor_secici_doldur(cmb: QComboBox, varsayilan_kod: str = "SPARK_ARABIC", dil_kodu: Optional[str] = None) -> None:
+    # Yalnızca seçili sentez dilini gerçekten destekleyen ses motorlarını listeler.
+    from core.language_phonetics import dil_icin_en_uygun_motor_oner, dil_uyumlu_motorlar
+    etkin_dil = str(dil_kodu or "ar").strip().lower()
+    uyumlu = dil_uyumlu_motorlar(etkin_dil)
+    uyumlu_kodlar = [k for k, _ in uyumlu]
+    hedef_kod = varsayilan_kod if varsayilan_kod in uyumlu_kodlar else dil_icin_en_uygun_motor_oner(etkin_dil, varsayilan_kod)
+
     cmb.blockSignals(True)
     try:
         cmb.clear()
-        add_combo_item(cmb, "shared.spark_tts_onerilen_klonlama", "SPARK_ARABIC")
-        add_combo_item(cmb, "shared.hizli_direkt_tts_cevrimici_hazir", "FAST_DIRECT_TTS")
-        add_combo_item(cmb, "shared.coqui_xtts_v2_alternatif_dusuk", "XTTS_STUDIO")
-        add_combo_item(cmb, "phase3.engine_chatterbox_combo", "CHATTERBOX_MULTI")
-        add_combo_item(cmb, "phase3.engine_kokoro_combo", "KOKORO_82M")
+        for m_kod, i18n_key in uyumlu:
+            add_combo_item(cmb, i18n_key, m_kod)
         bind_tooltip(cmb, "shared.spark_tts_onerilen_tam_harekeli")
-        idx = cmb.findData(
-            varsayilan_kod if varsayilan_kod in ("SPARK_ARABIC", "FAST_DIRECT_TTS", "XTTS_STUDIO", "CHATTERBOX_MULTI", "KOKORO_82M") else "SPARK_ARABIC"
-        )
+        idx = cmb.findData(hedef_kod)
         cmb.setCurrentIndex(idx if idx >= 0 else 0)
     finally:
         cmb.blockSignals(False)
+
+
+def _sentez_dili_secici_olustur(ana_pencere: Any, nesne_adi: str, min_genislik: int = 168) -> Tuple[QLabel, QComboBox]:
+    # Sekmeler arası çift yönlü senkronize Sentez Dili seçicisi üretir.
+    from core.language_phonetics import SUPPORTED_TTS_LANGUAGES
+    lbl = bind_text(QLabel(), "phase3.lbl_tts_lang")
+    cmb = QComboBox()
+    cmb.setObjectName(nesne_adi)
+    cmb.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+    cmb.setMinimumWidth(max(168, int(min_genislik)))
+    if cmb.view() is not None:
+        cmb.view().setMinimumWidth(215)
+    fix_direction(cmb, "ltr")
+    for ld in SUPPORTED_TTS_LANGUAGES:
+        cmb.addItem(ld["label"], ld["code"])
+    aktif_dil = "ar"
+    if ana_pencere is not None and hasattr(ana_pencere, "config_manager"):
+        aktif_dil = str(ana_pencere.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+    idx = cmb.findData(aktif_dil)
+    if idx >= 0:
+        cmb.setCurrentIndex(idx)
+    bind_tooltip(cmb, "phase3.tts_lang_tip")
+    if ana_pencere is not None:
+        cmb.currentIndexChanged.connect(
+            lambda _i=0, c=cmb, w=ana_pencere: w.sentez_dilini_merkezi_degistir(str(c.currentData() or "ar"))
+            if hasattr(w, "sentez_dilini_merkezi_degistir")
+            else None
+        )
+    return lbl, cmb
 
 
 def _toplu_harekesiz_satir_onayi_al(parent: QWidget, harekesiz_adet: int, toplam_adet: int) -> str:
@@ -234,7 +271,23 @@ def diyalog_icin_otomatik_rol_haritasi_olustur(
         kadin_mi = cinsiyet_str.startswith("K")
         isim_kucuk = tr_kucult(konusmaci)
 
-        kesin_cocuk = any(r in isim_kucuk for r in COCUK_ROLLER) and not any(r in isim_kucuk for r in YETISKIN_ROLLER)
+        _cok_dilli_cocuk = (
+            *COCUK_ROLLER,
+            "boy", "girl", "child", "kid", "son", "daughter",
+            "niño", "nino", "niña", "nina", "hijo", "hija",
+            "garçon", "garcon", "fille", "enfant",
+            "junge", "mädchen", "madchen", "kind",
+            "پسر", "دختر", "کودک", "بچه", "طفل", "طفلة", "ولد", "بنت",
+        )
+        _cok_dilli_yetiskin = (
+            *YETISKIN_ROLLER,
+            "father", "mother", "teacher", "dad", "mom", "padre", "madre", "profesor",
+            "père", "pere", "mère", "mere", "vater", "mutter", "lehrer", "پدر", "مادر", "معلم",
+        )
+        kesin_cocuk = (
+            str(s.get("yas_grubu", "")).strip().lower() == "cocuk"
+            or (any(r in isim_kucuk for r in _cok_dilli_cocuk) and not any(r in isim_kucuk for r in _cok_dilli_yetiskin))
+        )
 
         if kadin_mi:
             if kesin_cocuk and kadin_cocuk:
@@ -314,8 +367,7 @@ ISLEM_SONU_GUC_SECENEKLERI: List[Tuple[str, str]] = [
 
 def _guc_secici_kombo_olustur() -> QComboBox:
     cmb = QComboBox()
-    cmb.setMinimumWidth(195)
-    cmb.setMaximumWidth(240)
+    cmb.setMinimumWidth(185)
     cmb.setSizeAdjustPolicy(QComboBox.AdjustToContents)
     for etiket, kod in ISLEM_SONU_GUC_SECENEKLERI:
         if isinstance(etiket, LazyText):
@@ -566,7 +618,19 @@ class CokluKayitSecimDialog(QDialog):
 
         ust_bar = QHBoxLayout()
         self.edt_ara = QLineEdit()
-        bind_placeholder(self.edt_ara, "shared.sira_no_id_dosya_adi")
+        _ust_p = parent
+        while _ust_p is not None and not hasattr(_ust_p, 'config_manager'):
+            _ust_p = _ust_p.parent()
+        _aktif_tts_dil = (
+            str(_ust_p.config_manager.user_settings.get('sentez_dili', 'ar')).strip().lower()
+            if (_ust_p is not None and hasattr(_ust_p, 'config_manager'))
+            else 'ar'
+        )
+        _ar_sentez_mi = (_aktif_tts_dil == 'ar')
+        bind_placeholder(
+            self.edt_ara,
+            "shared.sira_no_id_dosya_adi" if _ar_sentez_mi else "phase3.multi_search_placeholder",
+        )
         self.edt_ara.textChanged.connect(self._filtrele)
         ust_bar.addWidget(self.edt_ara, stretch=1)
 
@@ -615,7 +679,12 @@ class CokluKayitSecimDialog(QDialog):
         self.tablo.verticalHeader().setDefaultSectionSize(42)
         self.tablo.setSelectionMode(QAbstractItemView.NoSelection)
         self.tablo.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        bind_header_labels(self.tablo, ["shared.durum", "shared.sira_id_dosya_adi", "shared.arapca_metin_diyalog_basligi", "shared.turkce_anlami_detay"])
+        bind_header_labels(
+            self.tablo,
+            ["shared.durum", "shared.sira_id_dosya_adi", "shared.arapca_metin_diyalog_basligi", "shared.turkce_anlami_detay"]
+            if _ar_sentez_mi
+            else ["shared.durum", "shared.sira_id_dosya_adi", "phase3.multi_col_text_or_title", "phase3.multi_col_notes_or_details"],
+        )
         self.tablo.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tablo.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.tablo.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
@@ -628,14 +697,17 @@ class CokluKayitSecimDialog(QDialog):
             ozel_dosya = str(k.get("ses_dosyasi", "")).strip()
             etiket_id = f"#{idx + 1}  [{k_id}]" + (f" ({ozel_dosya})" if ozel_dosya else "")
 
+            from core.i18n import contains_rtl_script
+            from ui.i18n_bridge import _lv_translate_combo_or_cell_text
             if "satirlar" in k and isinstance(k["satirlar"], list):
-                ana_metin = str(k.get("baslik_tr", k_id))
+                _ham_b = str(k.get("baslik_tr", k_id))
+                ana_metin = _lv_translate_combo_or_cell_text(_ham_b) or _ham_b
                 detay_metin = tr("shared.satirlik_coklu_kayit", v1=len(k['satirlar']))
-                ar_mi = False
+                ar_mi = contains_rtl_script(ana_metin)
             else:
-                ana_metin = _rtl_temiz_metin(str(k.get("arapca", "")))
-                detay_metin = str(k.get("turkce", "")).strip()
-                ar_mi = True
+                ana_metin = _rtl_temiz_metin(str(k.get("arapca") or k.get("metin") or k.get("text") or ""))
+                detay_metin = str(k.get("turkce") or k.get("not") or "").strip()
+                ar_mi = contains_rtl_script(ana_metin)
 
             durum_item = QTableWidgetItem()
             durum_item.setTextAlignment(Qt.AlignCenter)

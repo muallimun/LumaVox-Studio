@@ -584,10 +584,14 @@ def arapca_hareke_analizi_yap(metin: str) -> Dict[str, Any]:
     "bos"/"tam"/"kismi"/"harekesiz"), ``etiket`` (yerelleştirilmiş görünen metin),
     ``etiket_anahtari`` + ``etiket_args`` (canlı dil değişimi için), ``renk``, ``spark_uygun``.
     """
-    temiz = str(metin or "").strip()
+    temiz = re.sub(r"\[\[([^\[\]]+)\]\]", r"\1", str(metin or ""))
+    temiz = re.sub(r"\[[^\[\]]*\]", " ", temiz).strip()
     if not temiz:
         return _analiz_sonucu(0, 0, "bos", "tashkeel.analysis_empty", "#64748b", False)
 
+    from core.arabic_phonetics import arapca_tek_harf_mi
+    if arapca_tek_harf_mi(temiz):
+        return _analiz_sonucu(100, 0, "tam", "tashkeel.analysis_full", "#10b981", True, percent=100)
     kelimeler = [k for k in temiz.split() if ARAPCA_HARF_REGEX.search(k)]
     if not kelimeler:
         return _analiz_sonucu(0, 0, "bos", "tashkeel.analysis_no_arabic", "#64748b", False)
@@ -992,10 +996,11 @@ class HarekeUyariVeOnayDialog(QDialog):
             ust_arac.addWidget(b)
         layout.addLayout(ust_arac)
 
+        from ui.theme_and_params import qtextedit_yon_ve_hiza_uygula
         self.txt_harekeli = QTextEdit()
         fix_direction(self.txt_harekeli, "rtl")
-        self.txt_harekeli.setFont(profesyonel_arapca_font_olustur())
         self.txt_harekeli.setPlainText(oto_metin)
+        qtextedit_yon_ve_hiza_uygula(self.txt_harekeli, rtl_mi=True, font=profesyonel_arapca_font_olustur())
         layout.addWidget(self.txt_harekeli, stretch=1)
 
         ipucu_ve_oturum_bar = QHBoxLayout()

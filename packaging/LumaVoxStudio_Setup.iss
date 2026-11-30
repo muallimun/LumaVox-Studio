@@ -67,6 +67,7 @@ Source: "{#MyDistDir}\*"; DestDir: "{app}"; Excludes: "config\*,\.lumavox_ref_ca
 Source: "{#MyDistDir}\config\factory_presets.json"; DestDir: "{app}\config"; Flags: ignoreversion
 Source: "{#MyDistDir}\config\voice_pool.json"; DestDir: "{app}\config"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "{#MyDistDir}\config\tashkeel_sozluk.json"; DestDir: "{app}\config"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "{#MyDistDir}\config\pronunciation_lexicon.json"; DestDir: "{app}\config"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\assets\app_icon.ico"

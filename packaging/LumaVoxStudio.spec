@@ -1,87 +1,32 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""
-LumaVox Studio (v2.0) - PyInstaller 6.x (--onedir / --noconsole) Build Configuration
-Usage from project root:
-  py -3.12 -m PyInstaller packaging/LumaVoxStudio.spec --noconfirm
-"""
+# LumaVox Studio (v2.0) - PyInstaller 6.x (--onedir / --noconsole) Build Configuration
+# Usage from project root: py -3.12 -m PyInstaller packaging/LumaVoxStudio.spec --noconfirm
 
 import shutil
 from pathlib import Path
-from PyInstaller.utils.hooks import (
-    collect_all,
-    collect_data_files,
-    collect_submodules,
-    copy_metadata,
-)
+from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules, copy_metadata
 
 PROJECT_DIR = Path(SPECPATH).resolve().parent
 
 datas = []
 binaries = []
 hiddenimports = [
-    "core",
-    "core.i18n",
-    "core.arabic_phonetics",
-    "core.config_manager",
-    "core.studyo_motoru",
-    "core.batch_worker",
-    "ui",
-    "ui.i18n_bridge",
-    "ui.studio_widgets",
-    "ui.main_window",
-    "ui.tab_shared",
-    "ui.dialogue_workers",
-    "ui.tab_batch",
-    "ui.tab_dialogue_mixin",
-    "ui.tab_longtext_mixin",
-    "ui.tab_dialogue_text",
-    "ui.studyo_sekmeler_b",
-    "ui.setup_wizard",
-    "ui.theme_and_params",
-    "ui.arabic_tashkeel",
-    "ui.guide_and_updater",
-    "ui.rehber_ve_guncelleyici",
-    "torch",
-    "torchaudio",
-    "transformers",
-    "accelerate",
-    "huggingface_hub",
-    "safetensors",
-    "safetensors.torch",
-    "tokenizers",
-    "einops",
-    "einops.layers",
-    "einops.layers.torch",
-    "einx",
-    "omegaconf",
-    "soxr",
-    "soundfile",
-    "_soundfile_data",
-    "scipy",
-    "scipy.signal",
-    "scipy.fft",
-    "scipy.special",
-    "scipy.ndimage",
-    "scipy.linalg",
-    "librosa",
-    "librosa.filters",
-    "librosa.core",
-    "edge_tts",
-    "aiohttp",
-    "aiosignal",
-    "frozenlist",
-    "multidict",
-    "yarl",
-    "certifi",
-    "openpyxl",
-    "openpyxl.styles",
-    "openpyxl.worksheet.datavalidation",
-    "openpyxl.utils",
-    "sqlite3",
-    "winsound",
-    "unicodedata",
-    "ctypes",
-    "ctypes.wintypes",
+    "core", "core.i18n", "core.arabic_phonetics", "core.language_phonetics",
+    "core.multilingual_datasets", "core.expressive_parser", "core.omnivoice_sidecar",
+    "core.config_manager", "core.studyo_motoru", "core.batch_worker",
+    "ui", "ui.i18n_bridge", "ui.studio_widgets", "ui.expressive_widgets",
+    "ui.main_window", "ui.tab_shared", "ui.dialogue_workers", "ui.tab_batch",
+    "ui.tab_dialogue_mixin", "ui.tab_longtext_mixin", "ui.tab_dialogue_text",
+    "ui.studyo_sekmeler_b", "ui.setup_wizard", "ui.theme_and_params",
+    "ui.arabic_tashkeel", "ui.guide_and_updater", "ui.rehber_ve_guncelleyici",
+    "torch", "torchaudio", "transformers", "accelerate", "huggingface_hub",
+    "safetensors", "safetensors.torch", "tokenizers", "einops", "einops.layers",
+    "einops.layers.torch", "einx", "omegaconf", "soxr", "soundfile", "_soundfile_data",
+    "scipy", "scipy.signal", "scipy.fft", "scipy.special", "scipy.ndimage", "scipy.linalg",
+    "librosa", "librosa.filters", "librosa.core", "edge_tts", "aiohttp", "aiosignal",
+    "frozenlist", "multidict", "yarl", "certifi", "openpyxl", "openpyxl.styles",
+    "openpyxl.worksheet.datavalidation", "openpyxl.utils", "sqlite3", "winsound",
+    "unicodedata", "ctypes", "ctypes.wintypes", "xml.etree.ElementTree",
 ]
 
 for pkg in ("soxr", "soundfile", "_soundfile_data", "einx", "einops", "omegaconf", "edge_tts", "openpyxl"):
@@ -105,6 +50,7 @@ for dist_name in [
     "safetensors", "tokenizers", "tqdm", "regex", "requests", "packaging",
     "filelock", "numpy", "scipy", "soundfile", "librosa", "soxr", "einops",
     "einx", "omegaconf", "edge-tts", "openpyxl", "coqui-tts", "TTS",
+    "chatterbox-tts", "kokoro",
 ]:
     try:
         datas += copy_metadata(dist_name)
@@ -167,35 +113,23 @@ coll = COLLECT(
 
 DIST_APP_DIR = Path(DISTPATH) / "LumaVoxStudio"
 if DIST_APP_DIR.exists():
-    print("
-[PACK] Copying LumaVox Studio runtime assets...")
-    (DIST_APP_DIR / "assets" / "voices").mkdir(parents=True, exist_ok=True)
-    (DIST_APP_DIR / "locales").mkdir(parents=True, exist_ok=True)
-    (DIST_APP_DIR / "config").mkdir(parents=True, exist_ok=True)
-    (DIST_APP_DIR / "tools").mkdir(parents=True, exist_ok=True)
-
+    print("\n[PACK] Copying LumaVox Studio v2.0 runtime assets...")
+    for sub in ("assets/voices", "locales", "config", "tools", "cikti_sesler", "referans_sesler_ozel"):
+        (DIST_APP_DIR / sub).mkdir(parents=True, exist_ok=True)
     if icon_path.exists():
         shutil.copy2(icon_path, DIST_APP_DIR / "assets" / "app_icon.ico")
-
     ffmpeg_src = PROJECT_DIR / "tools" / "ffmpeg.exe"
     if ffmpeg_src.exists():
         shutil.copy2(ffmpeg_src, DIST_APP_DIR / "tools" / "ffmpeg.exe")
-
-    for wav_p in (PROJECT_DIR / "assets" / "voices").glob("ref_*.wav"):
-        shutil.copy2(wav_p, DIST_APP_DIR / "assets" / "voices" / wav_p.name)
-
+    if (PROJECT_DIR / "assets" / "voices").exists():
+        for wav_p in (PROJECT_DIR / "assets" / "voices").glob("ref_*.wav"):
+            shutil.copy2(wav_p, DIST_APP_DIR / "assets" / "voices" / wav_p.name)
     for loc_p in (PROJECT_DIR / "locales").glob("*.json"):
         shutil.copy2(loc_p, DIST_APP_DIR / "locales" / loc_p.name)
-
-    for kok_f in ("version.json", "README.md", "LICENSE"):
+    for kok_f in ("version.json", "README.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md"):
         if (PROJECT_DIR / kok_f).exists():
             shutil.copy2(PROJECT_DIR / kok_f, DIST_APP_DIR / kok_f)
-
-    for cfg_f in ("factory_presets.json", "voice_pool.json", "tashkeel_sozluk.json"):
+    for cfg_f in ("factory_presets.json", "voice_pool.json", "tashkeel_sozluk.json", "pronunciation_lexicon.json"):
         if (PROJECT_DIR / "config" / cfg_f).exists():
             shutil.copy2(PROJECT_DIR / "config" / cfg_f, DIST_APP_DIR / "config" / cfg_f)
-
-    (DIST_APP_DIR / "cikti_sesler").mkdir(parents=True, exist_ok=True)
-    (DIST_APP_DIR / "referans_sesler_ozel").mkdir(parents=True, exist_ok=True)
-    print("[DONE] dist\LumaVoxStudio is ready for Inno Setup!
-")
+    print("[DONE] dist/LumaVoxStudio is ready for Inno Setup!\n")

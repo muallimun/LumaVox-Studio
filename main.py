@@ -7,23 +7,32 @@ Developed by Muallimun EdTech (https://www.muallimun.com)
 from core.i18n import tr
 
 import os
+import shutil
+import subprocess
 import sys
 import warnings
 import importlib.util
 import importlib.machinery
 from pathlib import Path
 
-if sys.stdout is None:
-    sys.stdout = open(os.devnull, "w", encoding="utf-8")
-if sys.stderr is None:
-    sys.stderr = open(os.devnull, "w", encoding="utf-8")
+def _sessiz_konsol_bagla() -> None:
+    import atexit as _ax
+    if sys.stdout is None:
+        _fo = open(os.devnull, "w", encoding="utf-8")
+        _ax.register(_fo.close)
+        sys.stdout = _fo
+    if sys.stderr is None:
+        _fe = open(os.devnull, "w", encoding="utf-8")
+        _ax.register(_fe.close)
+        sys.stderr = _fe
 
 APP_VERSION = "2.0.0"
 GITHUB_REPO_DEFAULT = "muallimun/LumaVox-Studio"
 
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 os.environ["TRANSFORMERS_NO_TORCHVISION"] = "1"
-os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+if sys.platform != "win32":
+    os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 sys.modules["torchvision"] = None
 _orig_find_spec = importlib.util.find_spec
@@ -97,7 +106,45 @@ def temel_ortam_kontrolu() -> bool:
     return True
 
 
+
+def _cuda_python312_varsa_otomatik_gec() -> None:
+    if getattr(sys, "frozen", False) or os.environ.get("LUMAVOX_NO_REEXEC") == "1":
+        return
+    if not shutil.which("nvidia-smi"):
+        return
+    try:
+        import torch
+        if torch.cuda.is_available():
+            return
+    except Exception:
+        pass
+
+    adaylar = [
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Python" / "Python312" / "python.exe",
+        Path(sys.executable).resolve().parent.parent / "Python312" / "python.exe",
+        Path("C:/Python312/python.exe"),
+    ]
+    mevcut_exe = Path(sys.executable).resolve()
+    for aday in adaylar:
+        if aday.is_file() and aday.resolve() != mevcut_exe:
+            try:
+                r = subprocess.run(
+                    [str(aday), "-c", "import torch, PySide6, sys; sys.exit(0 if torch.cuda.is_available() else 1)"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=8,
+                )
+                if r.returncode == 0:
+                    env = dict(os.environ)
+                    env["LUMAVOX_NO_REEXEC"] = "1"
+                    sys.exit(subprocess.call([str(aday), str(Path(__file__).resolve()), *sys.argv[1:]], env=env))
+            except Exception:
+                continue
+
+
 def main() -> int:
+    _cuda_python312_varsa_otomatik_gec()
+    _sessiz_konsol_bagla()
     if not temel_ortam_kontrolu():
         return 1
 

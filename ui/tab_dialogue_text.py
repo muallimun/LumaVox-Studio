@@ -143,6 +143,20 @@ def _durum_tipi_aktifsiz(item: Optional[QTableWidgetItem]) -> str:
     return "normal"
 
 
+
+def _liste_gomulu_demo_mu(liste: List[Dict[str, Any]]) -> Tuple[bool, str]:
+    # Listenin gömülü demo verisi olup olmadığını ve hangi dile ait olduğunu döndürür.
+    if not liste or not isinstance(liste[0], dict):
+        return True, ""
+    ilk_id = str(liste[0].get("id", "")).strip().lower()
+    for pfx in ("tr_", "en_", "es_", "fa_", "fr_", "de_"):
+        if ilk_id.startswith(pfx):
+            return True, pfx[:2]
+    if ilk_id.startswith(("dlg_00", "metin_00")):
+        return True, "ar"
+    return False, ""
+
+
 class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMixin):
     def __init__(self, ana_pencere):
         super().__init__(ana_pencere)
@@ -186,20 +200,60 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
         idx_b = add_tab(self.alt_tabs, self._alt_sekme_uzun_metin_olustur(), "tabs.tab5_longtext")
         del idx_a, idx_b
 
-    def sentez_dilini_uygula(self, dil_kodu: str) -> None:
+    def sentez_dilini_uygula(self, dil_kodu: str, ornek_guncelle: bool = False) -> None:
         from core.language_phonetics import sentez_dili_arapca_mi, sentez_dili_rtl_mi
         ar_mi = sentez_dili_arapca_mi(dil_kodu)
         rtl_mi = sentez_dili_rtl_mi(dil_kodu)
-        for ad in ('btn_dlg_vakif', 'btn_dlg_harekele', 'btn_metin_vakif', 'btn_metin_harekele'):
+        for cmb_d in (getattr(self, "cmb_diyalog_sentez_dili", None), getattr(self, "cmb_metin_sentez_dili", None)):
+            if isinstance(cmb_d, QComboBox):
+                idx_d = cmb_d.findData(dil_kodu)
+                if idx_d >= 0 and cmb_d.currentData() != dil_kodu:
+                    cmb_d.blockSignals(True)
+                    cmb_d.setCurrentIndex(idx_d)
+                    cmb_d.blockSignals(False)
+
+        aktif_m = self.config_manager.user_settings.get("aktif_motor_tercihi", "SPARK_ARABIC")
+        if hasattr(self, "cmb_diyalog_motor"):
+            _motor_secici_doldur(self.cmb_diyalog_motor, aktif_m, dil_kodu=dil_kodu)
+        if hasattr(self, "cmb_metin_motor"):
+            _motor_secici_doldur(self.cmb_metin_motor, aktif_m, dil_kodu=dil_kodu)
+
+        for ad in ("btn_dlg_vakif", "btn_dlg_harekele", "btn_metin_vakif", "btn_metin_harekele"):
             w = getattr(self, ad, None)
             if w is not None:
                 w.setVisible(ar_mi)
-        if hasattr(self, 'tablo_diyalog'):
+
+        hiza = (Qt.AlignRight if rtl_mi else Qt.AlignLeft) | Qt.AlignVCenter
+        satir_font = profesyonel_arapca_font_olustur(16) if rtl_mi else QFont("Segoe UI", 10)
+        if hasattr(self, "tablo_diyalog"):
             self.tablo_diyalog.setColumnHidden(5, not ar_mi)
-        if hasattr(self, 'tablo_metin_cumleler'):
+            hdr_d = self.tablo_diyalog.horizontalHeaderItem(4)
+            if hdr_d is not None:
+                hdr_d.setText(tr("dialogue.col_arabic") if ar_mi else tr("phase3.col_dialogue_line"))
+            for r in range(self.tablo_diyalog.rowCount()):
+                it = self.tablo_diyalog.item(r, 4)
+                if it is not None:
+                    it.setFont(satir_font)
+                    it.setTextAlignment(hiza)
+        if hasattr(self, "tablo_metin_cumleler"):
             self.tablo_metin_cumleler.setColumnHidden(2, not ar_mi)
-        if hasattr(self, 'txt_uzun_paragraf'):
-            self.txt_uzun_paragraf.setLayoutDirection(Qt.RightToLeft if rtl_mi else Qt.LeftToRight)
+            for r in range(self.tablo_metin_cumleler.rowCount()):
+                it = self.tablo_metin_cumleler.item(r, 1)
+                if it is not None:
+                    it.setFont(satir_font)
+                    it.setTextAlignment(hiza)
+        if hasattr(self, "txt_uzun_paragraf"):
+            from ui.theme_and_params import qtextedit_yon_ve_hiza_uygula
+            qtextedit_yon_ve_hiza_uygula(self.txt_uzun_paragraf, rtl_mi=rtl_mi, font=satir_font)
+
+        _d_dm, _d_lg = _liste_gomulu_demo_mu(getattr(self, "diyalog_listesi", []))
+        if (_d_dm and _d_lg != dil_kodu) or (ornek_guncelle and getattr(self, "_diyalog_demo_aktif_mi", False)):
+            if hasattr(self, "_diyalog_demo_yukle"):
+                self._diyalog_demo_yukle()
+        _m_dm, _m_lg = _liste_gomulu_demo_mu(getattr(self, "metin_listesi", []))
+        if (_m_dm and _m_lg != dil_kodu) or (ornek_guncelle and getattr(self, "_metin_demo_aktif_mi", False)):
+            if hasattr(self, "_metin_demo_yukle"):
+                self._metin_demo_yukle()
 
     def uzman_mod_guncelle(self, uzman_mi: bool) -> None:
         self.uzman_mod = uzman_mi
@@ -226,7 +280,7 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
             eski_anlatici = self.cmb_metin_anlatici.currentData()
             self.cmb_metin_anlatici.clear()
             for ses in self.config_manager.voice_pool:
-                self.cmb_metin_anlatici.addItem(f"{ses.get('ad')}", ses["id"])
+                self.cmb_metin_anlatici.addItem(tr(f"voice.{ses['id']}.name", default=ses.get("ad", ses["id"])) if self.config_manager.is_builtin_voice(ses["id"]) else ses.get("ad", ses["id"]), ses["id"])
             if eski_anlatici:
                 idx_a = self.cmb_metin_anlatici.findData(eski_anlatici)
                 if idx_a >= 0:
@@ -239,7 +293,7 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
                     eski_secim = cmb.currentData()
                     cmb.clear()
                     for ses in self.config_manager.voice_pool:
-                        cmb.addItem(f"{ses.get('ad')}", ses["id"])
+                        cmb.addItem(tr(f"voice.{ses['id']}.name", default=ses.get("ad", ses["id"])) if self.config_manager.is_builtin_voice(ses["id"]) else ses.get("ad", ses["id"]), ses["id"])
                     if eski_secim:
                         idx_s = cmb.findData(eski_secim)
                         if idx_s >= 0:
@@ -265,10 +319,23 @@ class DiyalogUzunMetinSekmesi(QWidget, DiyalogAltSekmeMixin, UzunMetinAltSekmeMi
     def _oturum_veya_demo_yukle(self) -> None:
         """Açılışta 5. sekmenin son yüklenen diyalog ve metin listelerini geri yükler."""
         oturum = self.config_manager.oturum_durumu_yukle().get("sekme_5_diyalog", {})
-        if isinstance(oturum.get("diyalog_listesi"), list) and len(oturum["diyalog_listesi"]) > 0:
-            self.diyalog_listesi = oturum["diyalog_listesi"]
-        if isinstance(oturum.get("metin_listesi"), list) and len(oturum["metin_listesi"]) > 0:
-            self.metin_listesi = oturum["metin_listesi"]
+        from core.multilingual_datasets import get_dialogues_for_lang, get_passages_for_lang
+        _cur_dil = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+        _k_dlg = oturum.get("diyalog_listesi") if isinstance(oturum.get("diyalog_listesi"), list) else []
+        _d_demo, _d_dil = _liste_gomulu_demo_mu(_k_dlg)
+        self._diyalog_demo_aktif_mi = _d_demo
+        if _k_dlg and not (_d_demo and _d_dil != _cur_dil):
+            self.diyalog_listesi = _k_dlg
+        else:
+            self.diyalog_listesi = get_dialogues_for_lang(_cur_dil, GOMULU_DEMO_DIYALOGLAR)
+
+        _k_mtn = oturum.get("metin_listesi") if isinstance(oturum.get("metin_listesi"), list) else []
+        _m_demo, _m_dil = _liste_gomulu_demo_mu(_k_mtn)
+        self._metin_demo_aktif_mi = _m_demo
+        if _k_mtn and not (_m_demo and _m_dil != _cur_dil):
+            self.metin_listesi = _k_mtn
+        else:
+            self.metin_listesi = get_passages_for_lang(_cur_dil, GOMULU_DEMO_METINLER)
 
         if oturum.get("diyalog_ust_cikti"):
             self.edt_diyalog_ust_cikti.setText(str(oturum["diyalog_ust_cikti"]))

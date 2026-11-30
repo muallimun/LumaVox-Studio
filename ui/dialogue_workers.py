@@ -264,16 +264,21 @@ class DiyalogVeMetinOzelWorker(QThread):
                         )
                         continue
 
+                _yerlesik_ov = (self.secilen_motor_tipi == "OMNIVOICE_DESIGN" and cfg.is_builtin_voice(ref_id))
                 satir_ref_kullan = (
                     self.referans_ses_kullan
                     and (ref_id != "REFERANSSIZ")
-                    and (self.secilen_motor_tipi != "FAST_DIRECT_TTS")
+                    and (self.secilen_motor_tipi not in ("FAST_DIRECT_TTS", "KOKORO_82M", "MMS_TTS_FA"))
+                    and (not _yerlesik_ov)
                 )
+                _konusmaci_imza = f"{satir.get('konusmaci', '')}|{ref_id}"
+                _satir_tohum = (int(hashlib.sha1(_konusmaci_imza.encode("utf-8")).hexdigest()[:7], 16) % 900_000 + 100_000) if (self.secilen_motor_tipi == "OMNIVOICE_DESIGN" and not satir_ref_kullan) else None
                 ref_yol = str(cfg.resolve_voice_path(ref_id if ref_id != "REFERANSSIZ" else "ref_erkek_1"))
                 ref_metin = cfg.get_voice_prompt_text(ref_id if ref_id != "REFERANSSIZ" else "ref_erkek_1")
 
                 ton_detay = duygu_ve_tonlama_detayli_hesapla(arapca, preset, varsayilan_duygu)
-                satir_hiz = ton_detay["hiz"]
+                from core.language_phonetics import motor_duyarli_oransal_hiz
+                satir_hiz = motor_duyarli_oransal_hiz(ton_detay["hiz"], preset, str(self.ana_pencere.config_manager.user_settings.get("sentez_dili", "ar")), self.secilen_motor_tipi)
                 satir_temp = ton_detay["temp"]
                 if ton_detay["hikmetli_durak"] and "،" not in akustik:
                     akustik = arapca_akustik_metin_hazirla(
@@ -291,7 +296,7 @@ class DiyalogVeMetinOzelWorker(QThread):
                     if not self._durdur and not self.cancel_token.is_cancelled:
                         genel_tamam = int(((s_sayac + (p_yuzde / 100.0)) / float(toplam)) * 100)
                         self.ilerleme_sinyali.emit(
-                            genel_tamam, 100, tr("workers.row_sub_progress", row=s_idx + 1, message=str(p_mesaj))
+                            genel_tamam, 100, tr("workers.row_sub_progress", row=s_idx + 1, message=_motor_mesajini_yerellestir(str(p_mesaj)))
                         )
 
                 ok = motor.uret_ve_kaydet(
@@ -310,11 +315,14 @@ class DiyalogVeMetinOzelWorker(QThread):
                     max_tokens_override=preset.get("max_tokens"),
                     dsp_ayar=ton_detay["dsp"],
                     referans_ses_kullan=satir_ref_kullan,
+                    tohum=_satir_tohum,
+                    oturum_capasi_kullan=True,
                     ilerleme_callback=_alt_ilerleme,
                     cancel_token=self.cancel_token,
                     top_p_override=ton_detay["top_p"],
                     top_k_override=ton_detay["top_k"],
                     sentez_dili=str(self.ana_pencere.config_manager.user_settings.get("sentez_dili", "ar")),
+                    wav_hassasiyeti=str(self.ana_pencere.config_manager.user_settings.get("wav_hassasiyeti", "PCM_16")),
                 )
 
                 if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
@@ -328,7 +336,7 @@ class DiyalogVeMetinOzelWorker(QThread):
                 if not ok:
                     hatali_sayisi += 1
                     detay = str(getattr(motor, "son_hata_mesaji", "") or tr("workers.err_synthesis_default"))
-                    self.satir_durum_sinyali.emit(idx, _durum_kodu(STATUS_ERROR, detay[:22]), "")
+                    self.satir_durum_sinyali.emit(idx, _durum_kodu(STATUS_ERROR, _motor_mesajini_yerellestir(detay)[:26]), "")
                     continue
 
                 son_uretilen_satir_yolu = str(satir_hedef)
@@ -368,6 +376,7 @@ class DiyalogVeMetinOzelWorker(QThread):
                     bosluk_ms=self.bosluk_ms,
                     mikro_fade_ms=25,
                     birlestirilmis_seviye_dengele=True,
+                    wav_hassasiyeti=str(self.ana_pencere.config_manager.user_settings.get("wav_hassasiyeti", "PCM_16")),
                 )
                 if birlesim_ok:
                     self.ilerleme_sinyali.emit(100, 100, tr("workers.completed"))
@@ -592,6 +601,9 @@ class CokluGrupSentezWorker(QThread):
                     self.satir_durum_sinyali.emit(s_idx, STATUS_GENERATING, "")
                     ref_yol = str(cfg.resolve_voice_path(ref_id))
                     ref_metin = cfg.get_voice_prompt_text(ref_id)
+                    _ov_yerlesik_g = (self.secilen_motor_tipi == "OMNIVOICE_DESIGN" and cfg.is_builtin_voice(ref_id))
+                    _etkin_ref_g = ref_kullan and (self.secilen_motor_tipi not in ("FAST_DIRECT_TTS", "KOKORO_82M", "MMS_TTS_FA")) and (not _ov_yerlesik_g)
+                    _g_tohum = (int(hashlib.sha1(f"{s.get('konusmaci', '')}|{ref_id}".encode("utf-8")).hexdigest()[:7], 16) % 900_000 + 100_000) if (self.secilen_motor_tipi == "OMNIVOICE_DESIGN" and not _etkin_ref_g) else None
 
                     genel_yuzde = int(((g_idx + (s_idx / float(satir_toplam))) / float(toplam_grup)) * 100)
                     self.ilerleme_sinyali.emit(
@@ -607,7 +619,7 @@ class CokluGrupSentezWorker(QThread):
                         arapca_metin=arapca,
                         ref_wav_yolu=ref_yol,
                         cikti_yolu=satir_hedef,
-                        hiz=ton_detay["hiz"],
+                        hiz=__import__("core.language_phonetics", fromlist=["motor_duyarli_oransal_hiz"]).motor_duyarli_oransal_hiz(ton_detay["hiz"], preset, str(self.ana_pencere.config_manager.user_settings.get("sentez_dili", "ar")), self.secilen_motor_tipi),
                         temperature=ton_detay["temp"],
                         kelime_turu=str(preset.get("kelime_turu", "genel")),
                         tek_kelime_mi=False,
@@ -618,11 +630,14 @@ class CokluGrupSentezWorker(QThread):
                         min_tokens_override=preset.get("min_tokens"),
                         max_tokens_override=preset.get("max_tokens"),
                         dsp_ayar=ton_detay["dsp"],
-                        referans_ses_kullan=ref_kullan,
+                        referans_ses_kullan=_etkin_ref_g,
+                        tohum=_g_tohum,
+                        oturum_capasi_kullan=True,
                         cancel_token=self.cancel_token,
                         top_p_override=ton_detay["top_p"],
                         top_k_override=ton_detay["top_k"],
                         sentez_dili=str(self.ana_pencere.config_manager.user_settings.get("sentez_dili", "ar")),
+                        wav_hassasiyeti=str(self.ana_pencere.config_manager.user_settings.get("wav_hassasiyeti", "PCM_16")),
                     )
                     if self._durdur or self.cancel_token.is_cancelled or motor.durdur_istegi:
                         self.satir_durum_sinyali.emit(s_idx, STATUS_STOPPED, "")
@@ -641,7 +656,7 @@ class CokluGrupSentezWorker(QThread):
                         _ortak_termal_mola_kontrolu(self, cfg, self.secilen_motor_tipi, self._aktif_uretilen_sayac, g_idx, toplam_grup, self.ilerleme_sinyali)
                     else:
                         detay = str(getattr(motor, "son_hata_mesaji", "") or "")
-                        self.satir_durum_sinyali.emit(s_idx, _durum_kodu(STATUS_NOT_GENERATED, detay[:20]), "")
+                        self.satir_durum_sinyali.emit(s_idx, _durum_kodu(STATUS_NOT_GENERATED, _motor_mesajini_yerellestir(detay)[:24]), "")
 
                 if uretilen_dosyalar:
                     if self.birlestir_aktif:
@@ -652,6 +667,7 @@ class CokluGrupSentezWorker(QThread):
                             bosluk_ms=self.bosluk_ms,
                             mikro_fade_ms=25,
                             birlestirilmis_seviye_dengele=True,
+                            wav_hassasiyeti=str(self.ana_pencere.config_manager.user_settings.get("wav_hassasiyeti", "PCM_16")),
                         ):
                             basarili_grup += 1
                             son_ses_yolu = str(birlesik_hedef)

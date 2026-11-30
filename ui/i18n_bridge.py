@@ -225,6 +225,9 @@ def _uygula_metin(w: Any, metin: str) -> None:
         w.setTitle(_qt_amp(metin))
     elif isinstance(w, QAbstractButton):
         w.setText(_qt_amp(metin))
+        if w.maximumWidth() > 1000:
+            w.setSizePolicy(QSizePolicy.Minimum, w.sizePolicy().verticalPolicy())
+        w.updateGeometry()
     elif isinstance(w, (QLabel, QLineEdit)):
         w.setText(metin)
     elif isinstance(w, (QTextEdit, QPlainTextEdit)):
@@ -791,6 +794,8 @@ class LumaVoxI18nMixin:
 
         for cls in (QTextEdit, QLineEdit):
             for w in self.findChildren(cls):
+                if w is getattr(self, "txt_arapca_girdi", None) or w is getattr(getattr(self, "sekme_5_diyalog", None), "txt_uzun_paragraf", None):
+                    continue
                 if w.layoutDirection() == Qt.RightToLeft and not w.property(_P_FIXED_DIR):
                     self._lv_always_rtl_widgets.append(w)
 
@@ -1068,7 +1073,7 @@ def _lv_translate_any_widget(w: QWidget) -> None:
             w.setProperty(_P_WTITLE_ARGS, _args_json(wkw))
             w.setWindowTitle(tr_raw(wk, **wkw))
 
-    if isinstance(w, QComboBox) and w.objectName() not in ("cmb_arayuz_dili", "cmb_sentez_dili"):
+    if isinstance(w, QComboBox) and w.objectName() != "cmb_arayuz_dili" and not w.objectName().endswith("sentez_dili"):
         was_blk = w.blockSignals(True)
         try:
             for i in range(w.count()):
@@ -1237,4 +1242,13 @@ def _lumavox_live_refresh_main_window(win: Any) -> None:
             _lv_translate_any_widget(w)
         except Exception:
             continue
+    try:
+        if hasattr(win, '_sentez_dili_arayuzunu_uygula'):
+            win._sentez_dili_arayuzunu_uygula(ornek_guncelle=False)
+        if hasattr(win, '_sekme3_info_ipuclarini_yenile'):
+            win._sekme3_info_ipuclarini_yenile()
+        if hasattr(win, '_sekme_3_dil_ve_motor_uyumu_guncelle'):
+            win._sekme_3_dil_ve_motor_uyumu_guncelle()
+    except Exception:
+        pass
 

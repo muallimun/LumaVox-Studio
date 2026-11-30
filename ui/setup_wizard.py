@@ -235,6 +235,15 @@ MODUL_KONTROL_LISTESI: List[Dict[str, Any]] = [
         "zorunlu": True,
     },
     {
+        "id": "omnivoice_iso",
+        "ad": lazy_tr("ux11.mod_omnivoice_title"),
+        "import_adi": "omnivoice_sidecar",
+        "dist_adi": "omnivoice",
+        "aciklama": lazy_tr("ux11.mod_omnivoice_desc"),
+        "kurulum_tipi": "omnivoice_kur",
+        "zorunlu": False,
+    },
+    {
         "id": "coqui_tts",
         "ad": lazy_tr("wizard.coqui_tts_opsiyonel_xtts_v2"),
         "import_adi": "TTS",
@@ -318,6 +327,17 @@ class TekilKurulumWorker(QThread):
         try:
             py_exe = _python_yorumlayici_bul()
 
+            if self.gorev_tipi == "omnivoice_kur":
+                from core.omnivoice_sidecar import omnivoice_ortamini_kur
+                basarili_ov, mesaj_ov = omnivoice_ortamini_kur(
+                    ana_python=py_exe,
+                    ilerleme_fn=self.ilerleme_sinyali.emit,
+                    log_fn=self.log_sinyali.emit,
+                    iptal_kontrol_fn=lambda: self._durdur_istegi,
+                )
+                self.tamamlandi_sinyali.emit(basarili_ov, mesaj_ov)
+                return
+
             if self.gorev_tipi == "torch_cu121":
                 self.ilerleme_sinyali.emit(20, tr("wizard.pytorch_cuda_2_5_1"))
                 self.log_sinyali.emit(tr("wizard.cakisan_torchvision_kaldirilip_torch_2"))
@@ -353,16 +373,25 @@ class TekilKurulumWorker(QThread):
                 paket_metni = ", ".join(self.pip_paketler)
                 self.ilerleme_sinyali.emit(25, tr("wizard.paketler_kuruluyor", paket_metni=paket_metni))
                 self.log_sinyali.emit(tr("wizard.pip_ile_kuruluyor", paket_metni=paket_metni))
-                self._komut_calistir([py_exe, "-m", "pip", "install", *self.pip_paketler])
+                pip_komut = [py_exe, "-m", "pip", "install", *self.pip_paketler]
+                if shutil.which("nvidia-smi"):
+                    pip_komut += ["--extra-index-url", "https://download.pytorch.org/whl/cu121"]
+                self._komut_calistir(pip_komut)
 
-                import torch
-                if shutil.which("nvidia-smi") and not torch.cuda.is_available():
-                    self.log_sinyali.emit(tr("wizard.cuda_pytorch_kilidi_korunuyor_torch"))
-                    self._komut_calistir([
-                        py_exe, "-m", "pip", "install",
-                        "torch==2.5.1+cu121", "torchaudio==2.5.1+cu121", "--no-deps",
-                        "--index-url", "https://download.pytorch.org/whl/cu121"
-                    ])
+                if shutil.which("nvidia-smi"):
+                    _cuda_test = subprocess.run(
+                        [py_exe, "-c", "import sys, torch; sys.exit(0 if torch.cuda.is_available() else 1)"],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    if _cuda_test.returncode != 0:
+                        self.log_sinyali.emit(tr("wizard.cuda_pytorch_kilidi_korunuyor_torch"))
+                        self._komut_calistir([
+                            py_exe, "-m", "pip", "install",
+                            "torch==2.5.1+cu121", "torchaudio==2.5.1+cu121",
+                            "--no-deps", "--force-reinstall",
+                            "--index-url", "https://download.pytorch.org/whl/cu121"
+                        ])
 
                 self.ilerleme_sinyali.emit(100, tr("wizard.paket_kurulumu_tamamlandi"))
                 self.tamamlandi_sinyali.emit(True, tr("wizard.kurulum_basariyla_tamamlandi", paket_metni=paket_metni))
@@ -587,8 +616,9 @@ class SetupWizardDialog(QDialog):
         self.btn_yenile = bind_text(QPushButton(), "wizard.tum_durumlari_yenile")
         self.btn_yenile.clicked.connect(self.sistem_durumunu_yenile)
 
-        self.btn_varsayilan_spark = bind_text(QPushButton(), "wizard.onerilen_spark_tts_modelini_varsayilan")
-        self.btn_varsayilan_spark.setStyleSheet("background-color: #0284c7; padding: 7px 14px;")
+        _ak_dil = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().upper()
+        self.btn_varsayilan_spark = bind_text(QPushButton(), "phase3.btn_set_best_for_lang", lang=_ak_dil)
+        self.btn_varsayilan_spark.setStyleSheet("background-color: #0284c7; color: white; padding: 7px 14px; font-weight: bold;")
         self.btn_varsayilan_spark.clicked.connect(self._spark_varsayilan_sec)
 
         self.btn_kapat = bind_text(QPushButton(), "wizard.secimi_kaydet_ve_studyoya_don")
@@ -602,13 +632,27 @@ class SetupWizardDialog(QDialog):
         ana_layout.addLayout(btn_layout)
 
     def _spark_varsayilan_sec(self) -> None:
+        from core.language_phonetics import dil_icin_en_uygun_motor_oner
+        aktif_dil = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+        gpu_var = bool(gpu_vram_durumu_getir().get("aktif", False))
+        if not gpu_var:
+            if aktif_dil == "fa" and model_yerelde_hazir_mi("MMS_TTS_FA"):
+                hedef_kod = "MMS_TTS_FA"
+            elif aktif_dil in ("en", "es", "fr") and model_yerelde_hazir_mi("KOKORO_82M"):
+                hedef_kod = "KOKORO_82M"
+            else:
+                hedef_kod = "FAST_DIRECT_TTS"
+        else:
+            hedef_kod = dil_icin_en_uygun_motor_oner(aktif_dil, "")
+        secilen_baslik = hedef_kod
         for btn in self.model_radio_grup.buttons():
-            if btn.property("model_kodu") == "SPARK_ARABIC":
+            if btn.property("model_kodu") == hedef_kod:
                 btn.setChecked(True)
+                secilen_baslik = btn.text()
                 break
-        self.config_manager.user_settings["aktif_motor_tercihi"] = "SPARK_ARABIC"
+        self.config_manager.user_settings["aktif_motor_tercihi"] = hedef_kod
         self.config_manager.save_user_settings()
-        self.txt_log.append(tr("wizard.ibrahimsalah_arabic_tts_spark_ana"))
+        self.txt_log.append(tr("phase3.log_best_engine_selected", lang=aktif_dil.upper(), engine=secilen_baslik))
 
     def _sekme_1_model_secim_merkezi(self) -> QWidget:
         sayfa = QWidget()
@@ -639,7 +683,9 @@ class SetupWizardDialog(QDialog):
 
         for idx, m in enumerate(GLOBAL_MODEL_SPECS):
             kart = QFrame()
-            kart.setObjectName("modelKartOnerilen" if m["kod"] == "SPARK_ARABIC" else "modelKart")
+            from core.language_phonetics import dil_icin_en_uygun_motor_oner as _oner_m
+            _onerilen_kod = _oner_m(str(self.config_manager.user_settings.get("sentez_dili", "ar")), "")
+            kart.setObjectName("modelKartOnerilen" if m["kod"] == _onerilen_kod else "modelKart")
             bind_tooltip(kart, m["tooltip_key"])
             k_v = QVBoxLayout(kart)
             k_v.setContentsMargins(12, 8, 12, 8)
@@ -692,6 +738,14 @@ class SetupWizardDialog(QDialog):
                 "padding: 2px 7px; border-radius: 4px; font-size: 7.8pt; font-weight: bold;"
             )
             rozet_satir.addWidget(lbl_hw)
+            if m.get("license_key"):
+                _l_col = m.get("license_color", "#059669")
+                lbl_lic = bind_text(QLabel(), m["license_key"])
+                lbl_lic.setStyleSheet(
+                    f"background-color: #0f172a; color: {_l_col}; border: 1px solid {_l_col}; "
+                    "padding: 2px 7px; border-radius: 4px; font-size: 7.6pt; font-weight: bold;"
+                )
+                rozet_satir.addWidget(lbl_lic)
             rozet_satir.addStretch()
             k_v.addLayout(rozet_satir)
 
@@ -810,6 +864,11 @@ class SetupWizardDialog(QDialog):
     def _modul_durum_kodu_sorgula(self, m: Dict[str, Any]) -> tuple[bool, str, str]:
         imp = m["import_adi"]
         dist_adi = m.get("dist_adi", imp)
+
+        if imp == "omnivoice_sidecar":
+            from core.omnivoice_sidecar import omnivoice_kurulu_mu
+            hazir = omnivoice_kurulu_mu()
+            return (True, "ok", tr("phase3.status_installed")) if hazir else (False, "warn", tr("phase3.status_not_installed"))
 
         if imp == "ffmpeg_bin":
             yol = shutil.which("ffmpeg")
@@ -931,7 +990,7 @@ class SetupWizardDialog(QDialog):
             var_mi = yol.exists() and yol.stat().st_size > 1000
             dosya_adi_str = str(ses.get("dosya") or ses.get("dosya_adi") or yol.name)
 
-            self.tablo_ref.setItem(row_idx, 0, QTableWidgetItem(ses.get("ad", ses["id"])))
+            self.tablo_ref.setItem(row_idx, 0, QTableWidgetItem(tr(f"voice.{ses['id']}.name", default=ses.get("ad", ses["id"])) if self.config_manager.is_builtin_voice(ses["id"]) else ses.get("ad", ses["id"])))
             self.tablo_ref.setItem(row_idx, 1, QTableWidgetItem(dosya_adi_str))
 
             durum_item = set_status_item(QTableWidgetItem(), STATUS_EXISTING if var_mi else STATUS_MISSING)
@@ -1004,6 +1063,18 @@ class SetupWizardDialog(QDialog):
                     tr("wizard.opsiyonel_motor_bilgilendirmesi"),
                     tr("wizard.3_siradaki_coqui_xtts_v2"),
                 )
+        elif kod == "OMNIVOICE_DESIGN":
+            for btn in self.model_radio_grup.buttons():
+                if btn.property("model_kodu") == "OMNIVOICE_DESIGN":
+                    btn.setChecked(True)
+                    break
+            self._gorev_baslat("omnivoice_kur")
+        elif kod == "MMS_TTS_FA":
+            for btn in self.model_radio_grup.buttons():
+                if btn.property("model_kodu") == "MMS_TTS_FA":
+                    btn.setChecked(True)
+                    break
+            self._gorev_baslat("model_indir", hf_repo_id=model_bilgi["hf_repo"])
         elif kod in ("CHATTERBOX_MULTI", "KOKORO_82M"):
             if model_yerelde_hazir_mi(kod):
                 for btn in self.model_radio_grup.buttons():

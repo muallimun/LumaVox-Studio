@@ -304,7 +304,7 @@ def duygu_ve_tonlama_detayli_hesapla(
     # Yalnızca 'otomatik' seçiliyken cümle yapısına göre profil ata; özel seçilen profilleri ezme!
     if dinamik_mi and secilen_duygu_kodu == "otomatik":
         if kelime_sayisi == 1:
-            hiz = max(0.88, baz_hiz * 0.92)
+            hiz = max(0.60, baz_hiz * 0.92)
             temp = 0.50
             top_p, top_k = 0.80, 22
             algilanan_kip = "🔤 Tek Kelime / Sözlük Tonu"
@@ -327,7 +327,7 @@ def duygu_ve_tonlama_detayli_hesapla(
             top_p, top_k = 0.86, 30
             algilanan_kip = "❗ Ünlem / Vurgulu Tonlama"
         elif kelime_sayisi >= 12:
-            hiz = max(0.88, baz_hiz * 0.96)
+            hiz = max(0.60, baz_hiz * 0.96)
             temp = 0.52
             top_p, top_k = 0.84, 26
             hikmetli_durak = True
@@ -343,7 +343,7 @@ def duygu_ve_tonlama_detayli_hesapla(
         top_p = min(0.83, top_p)
         top_k = min(25, top_k)
 
-    hiz = round(max(0.75, min(1.25, hiz)), 2)
+    hiz = round(max(0.60, min(1.25, hiz)), 2)
     temp = round(max(0.48, min(0.62, temp)), 2)
     top_p = round(max(0.78, min(0.92, top_p)), 2)
     top_k = max(18, min(42, int(top_k)))
@@ -488,7 +488,7 @@ ORNEK_COKLU_METINLER_JSON: List[Dict[str, Any]] = [
         "id": "metin_001",
         "baslik_tr": "1. Okuma Metni: İlim ve Hikmet",
         "satirlar": [
-            {"sira": 1, "arapca": "اَلْعِلْمُ نُورٌ يُضِيءُ طَرِيقَ الْإِنْسَانِ فِي الْحَيَاةِ."},
+            {"sira": 1, "arapca": "اَلْعِلْمُ نُورٌ [pause 350ms] يُضِيءُ [emphasis]طَرِيقَ الْإِنْسَانِ دَائِمًا[/emphasis] فِي الْحَيَاةِ."},
             {"sira": 2, "arapca": "وَالْقِرَاءَةُ الْمُسْتَمِرَّةُ تَفْتَحُ لَنَا أَبْوَابَ الْمَعْرِفَةِ وَالْحِكْمَةِ كُلَّ يَوْمٍ."},
             {"sira": 3, "arapca": "فَمَنْ جَدَّ وَجَدَ، وَمَنْ زَرَعَ حَصَدَ، وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ."},
         ],
@@ -523,6 +523,79 @@ ORNEK_COKLU_METINLER_JSON: List[Dict[str, Any]] = [
 ]
 
 
+EXCEL_REHBER_VERILERI: Dict[str, Dict[str, Any]] = {
+    "tr": {
+        "sheet": "Ifade_ve_Ses_Rehberi",
+        "rows": [
+            ("Etiket / Ses Kodu", "Nereye Yazılır?", "Açıklama ve Örnek Kullanım"),
+            ("[pause] / [pause 500ms] / [pause 1s]", "İki kelime veya cümle arasına", "Belirtilen süre kadar doğal nefes durağı ekler: Merhaba, [pause 450ms] dersimize hoş geldiniz."),
+            ("[emphasis]...[/emphasis]", "3+ kelimelik önemli ifadenin çevresine", "Vurgulu (+2 dB, hafif yavaş) okutur: Bu kural [emphasis]hepimiz için çok önemlidir[/emphasis]."),
+            ("[slow]...[/slow] / [fast]...[/fast]", "Hızı değişecek ifadenin çevresine", "Tane tane (0.84x) veya akıcı (1.16x) okutur: [slow]Adım adım ilerleyelim.[/slow]"),
+            ("[spell]...[/spell]", "Kısaltmanın çevresine", "Harf harf okutur: [spell]MEB[/spell] ve [spell]TÜBİTAK[/spell]"),
+            ("[[özel okunuş]]", "Kelimenin yerine", "Doğrudan fonetik okunuş verir: [[Luma-Voks]] Stüdyo"),
+            ("Tek Harf / Elifbâ (Ç, Ğ, ض, بَ)", "'metin' / 'arapca' hücresine tek başına", "Harf adını veya harekeli heceyi okur (1. Tek Kelime modu önerilir)."),
+            ("[emotion:excited] / [emotion:calm]", "Satırın EN BAŞINA (Chatterbox & Direkt TTS)", "Duygu tonu verir: [emotion:excited] Harika bir haberimiz var!"),
+            ("[laughter] / [sigh]", "Cümle içine (OmniVoice 0.6B)", "Doğal gülümseme veya iç çekme tepkisi ekler."),
+            ("otomatik, IKISI, E1..KC2, DIREKT", "'ses_secimi' sütununa", "Yetişkin Erkek (E1-E2), Kadın (K1-K2), Erkek Çocuk (EC1-EC2), Kız Çocuk (KC1-KC2) veya Çift (IKISI)."),
+        ],
+    },
+    "en": {
+        "sheet": "Expression_Voice_Guide",
+        "rows": [
+            ("Tag / Voice Code", "Where to Place", "Purpose & Example"),
+            ("[pause] / [pause 500ms] / [pause 1s]", "Between words or clauses", "Inserts a natural breath pause: Welcome everyone, [pause 450ms] let us begin."),
+            ("[emphasis]...[/emphasis]", "Around a 3+ word key phrase", "Adds prosodic emphasis (+2 dB): This rule is [emphasis]essential for every student[/emphasis]."),
+            ("[slow]...[/slow] / [fast]...[/fast]", "Around a phrase", "Reads slowly (0.84x) or briskly (1.16x): [slow]Read each step carefully.[/slow]"),
+            ("[spell]...[/spell]", "Around an acronym", "Spells out letters: [spell]AI[/spell] and [spell]STEM[/spell]"),
+            ("[[custom reading]]", "In place of a word", "Forces exact pronunciation: [[Luma-Vox]] Studio"),
+            ("Single Letter (A, H, ض, بَ)", "Alone in the text cell", "Reads the alphabet letter name or vowelized Arabic syllable (Mode 1 recommended)."),
+            ("[emotion:excited] / [emotion:calm]", "At the VERY START of a line (Chatterbox & Direct)", "Steers emotion: [emotion:excited] Great news today!"),
+            ("[laughter] / [sigh]", "Inline (OmniVoice 0.6B)", "Produces natural non-verbal laughter or sigh."),
+            ("otomatik, IKISI, E1..KC2, DIREKT", "In 'ses_secimi' column", "Adult Male (E1-E2), Female (K1-K2), Boy (EC1-EC2), Girl (KC1-KC2), or Dual M+F (IKISI)."),
+        ],
+    },
+    "ar": {
+        "sheet": "دليل_التعبير_والأصوات",
+        "rows": [
+            ("الوسم / رمز الصوت", "موضع الكتابة", "الوظيفة ومثال تطبيقي"),
+            ("[pause] / [pause 500ms] / [pause 1s]", "بين الكلمات أو الجمل", "إضافة وقفة تنفس طبيعية: السَّلَامُ عَلَيْكُمْ، [pause 450ms] أَهْلًا بِكُمْ."),
+            ("[emphasis]...[/emphasis]", "حول عبارة مهمة (3 كلمات فأكثر)", "إبراز المعنى وتوضيحه: هَذِهِ [emphasis]قَاعِدَةٌ مُهِمَّةٌ لِكُلِّ طَالِبٍ[/emphasis]."),
+            ("[slow]...[/slow] / [fast]...[/fast]", "حول العبارة", "قراءة متأنية (0.84x) أو سريعة (1.16x): [slow]لِنَقْرَأْ بِتَأَنٍّ وَوُضُوحٍ.[/slow]"),
+            ("[spell]...[/spell]", "حول الاختصار", "تهجئة الحروف منفصلة: [spell]AI[/spell]"),
+            ("[[نطق مخصص]]", "بدل الكلمة", "تحديد النطق الصوتي المباشر: استوديو [[لُومَا فُوكْس]]"),
+            ("حرف مفرد (ض، ع، بَ، بِ، بُ، بًا)", "مفردًا في خلية النص", "نطق اسم الحرف الهجائي أو الحرف مع حركته بدقة (يُفضّل وضع الكلمة المفردة)."),
+            ("[emotion:excited] / [emotion:calm]", "في بداية السطر (Chatterbox & Direct)", "توجيه المشاعر الصوتية في المحركات الداعمة."),
+            ("otomatik, IKISI, E1..KC2, DIREKT", "في عمود 'ses_secimi'", "رجل (E1-E2)، امرأة (K1-K2)، فتى (EC1-EC2)، فتاة (KC1-KC2)، أو مزدوج رجل+امرأة (IKISI)."),
+        ],
+    },
+    "es": {
+        "sheet": "Guia_Expresion_Voces",
+        "rows": [
+            ("Etiqueta / Código", "Dónde Escribir", "Función y Ejemplo"),
+            ("[pause] / [pause 500ms] / [pause 1s]", "Entre palabras u oraciones", "Pausa respiratoria natural: Bienvenidos, [pause 450ms] comencemos la clase."),
+            ("[emphasis]...[/emphasis]", "Alrededor de 3+ palabras clave", "Resalta la frase (+2 dB): Esta regla es [emphasis]muy importante para todos[/emphasis]."),
+            ("[slow]...[/slow] / [fast]...[/fast]", "Alrededor de una frase", "Lectura pausada (0.84x) o ágil (1.16x): [slow]Avancemos paso a paso.[/slow]"),
+            ("[spell]...[/spell]", "Alrededor de siglas", "Deletrea letra por letra: [spell]ONU[/spell]"),
+            ("[[lectura fonética]]", "En lugar de la palabra", "Pronunciación exacta: [[Luma-Vox]] Studio"),
+            ("Letra Suelta (A, Ñ, ض, بَ)", "Sola en la celda de texto", "Pronuncia el nombre de la letra del alfabeto."),
+            ("otomatik, IKISI, E1..KC2, DIREKT", "En columna 'ses_secimi'", "Hombre (E1-E2), Mujer (K1-K2), Niño (EC1-EC2), Niña (KC1-KC2) o Doble (IKISI)."),
+        ],
+    },
+    "fa": {
+        "sheet": "راهنمای_بیان_و_صدا",
+        "rows": [
+            ("برچسب / کد صدا", "محل نوشتن", "کاربرد و نمونه"),
+            ("[pause] / [pause 500ms] / [pause 1s]", "میان واژه‌ها یا جملات", "مکث تنفسی طبیعی: سلام و درود، [pause 450ms] خوش آمدید."),
+            ("[emphasis]...[/emphasis]", "پیرامون عبارت مهم (۳+ واژه)", "تأکید معنایی (+2 dB): این نکته [emphasis]برای همه دانش‌آموزان مهم است[/emphasis]."),
+            ("[slow]...[/slow] / [fast]...[/fast]", "پیرامون عبارت", "شمرده‌خوانی (0.84x) یا تندخوانی: [slow]گام‌به‌گام پیش برویم.[/slow]"),
+            ("[[تلفظ سفارشی]]", "به‌جای واژه", "تلفظ دقیق آوایی: استودیو [[لوما-واکس]]"),
+            ("تک‌حرف الفبا (گ، چ، ض، بَ)", "به‌تنهایی در سلول متن", "خوانش نام حرف الفبا (حالت تک‌واژه توصیه می‌شود)."),
+            ("otomatik, IKISI, E1..KC2, DIREKT", "در ستون 'ses_secimi'", "مرد (E1-E2)، زن (K1-K2)، پسر (EC1-EC2)، دختر (KC1-KC2) یا دوگانه (IKISI)."),
+        ],
+    },
+}
+
+
 class OrnekSablonOlusturucu:
     ORNEK_VERILER: Dict[str, List[Dict[str, Any]]] = {
         "tek_kelime": [
@@ -532,6 +605,8 @@ class OrnekSablonOlusturucu:
             {"id": "kelime_0004", "arapca": "مَكْتَبَةٌ", "turkce": "Kütüphane", "kelime_turu": "isim", "ses_secimi": "K1", "ses_dosyasi": ""},
             {"id": "kelime_0005", "arapca": "يَكْتُبُ", "turkce": "Yazıyor", "kelime_turu": "fiil", "ses_secimi": "E1", "ses_dosyasi": ""},
             {"id": "kelime_0006", "arapca": "يَقْرَأُ", "turkce": "Okuyor", "kelime_turu": "fiil", "ses_secimi": "K1", "ses_dosyasi": ""},
+            {"id": "harf_0007", "arapca": "ض", "turkce": "Elifbâ • Dâd harfi", "kelime_turu": "isim", "ses_secimi": "E1", "ses_dosyasi": ""},
+            {"id": "harf_0008", "arapca": "بَ", "turkce": "Hareke • Fethalı Bâ", "kelime_turu": "isim", "ses_secimi": "K1", "ses_dosyasi": ""},
         ],
         "cumle": [
             {
@@ -564,7 +639,7 @@ class OrnekSablonOlusturucu:
             },
             {
                 "id": "cumle_0005",
-                "arapca": "ذَهَبَ الطُّلَّابُ فِي الصَّبَاحِ الْبَاكِرِ إِلَى الْمَكْتَبَةِ الْكَبِيرَةِ.",
+                "arapca": "ذَهَبَ الطُّلَّابُ فِي الصَّبَاحِ الْبَاكِرِ، [pause 350ms] إِلَى [emphasis]الْمَكْتَبَةِ الْعِلْمِيَّةِ الْكَبِيرَةِ[/emphasis].",
                 "turkce": "Öğrenciler sabah erkenden büyük kütüphaneye gittiler.",
                 "ses_secimi": "IKISI",
                 "ses_dosyasi": "",
@@ -631,17 +706,26 @@ class OrnekSablonOlusturucu:
     }
 
     @classmethod
-    def sablon_kaydet(cls, mod_kodu: str, hedef_yol: str | Path) -> str:
+    def sablon_kaydet(cls, mod_kodu: str, hedef_yol: str | Path, dil_kodu: str = "ar") -> str:
+        from core.language_phonetics import sentez_dili_rtl_mi
+        from core.multilingual_datasets import (
+            get_batch_examples_for_lang,
+            get_dialogues_for_lang,
+            get_passages_for_lang,
+        )
+
+        dil = str(dil_kodu or "ar").strip().lower()
+        rtl_mi = sentez_dili_rtl_mi(dil)
         hedef = Path(hedef_yol).resolve()
         hedef.parent.mkdir(parents=True, exist_ok=True)
-        ornekler = cls.ORNEK_VERILER.get(mod_kodu, cls.ORNEK_VERILER["cumle"])
+        ornekler = get_batch_examples_for_lang(dil, mod_kodu, cls.ORNEK_VERILER)
         uzanti = hedef.suffix.lower()
 
         if uzanti == ".json":
             if mod_kodu == "diyalog":
-                json_veri = ORNEK_COKLU_DIYALOGLAR_JSON
+                json_veri = get_dialogues_for_lang(dil, ORNEK_COKLU_DIYALOGLAR_JSON)
             elif mod_kodu == "uzun_metin":
-                json_veri = ORNEK_COKLU_METINLER_JSON
+                json_veri = get_passages_for_lang(dil, ORNEK_COKLU_METINLER_JSON)
             else:
                 json_veri = ornekler
             with open(hedef, "w", encoding="utf-8") as f:
@@ -651,7 +735,9 @@ class OrnekSablonOlusturucu:
         if uzanti == ".txt":
             with open(hedef, "w", encoding="utf-8") as f:
                 for k in ornekler:
-                    f.write(f"{k['arapca']}\n")
+                    satir_m = k.get("metin") or k.get("arapca") or ""
+                    if satir_m:
+                        f.write(f"{satir_m}\n")
             return str(hedef)
 
         if uzanti == ".csv":
@@ -664,12 +750,12 @@ class OrnekSablonOlusturucu:
             return str(hedef)
 
         import openpyxl
-        from openpyxl.styles import Font, PatternFill, Alignment
+        from openpyxl.styles import Alignment, Font, PatternFill
         from openpyxl.worksheet.datavalidation import DataValidation
 
         wb = openpyxl.Workbook()
         ws = wb.active
-        ws.title = f"Muallimun_{mod_kodu}"
+        ws.title = f"LumaVox_{dil}_{mod_kodu}"[:31]
 
         alanlar = list(ornekler[0].keys())
         ws.append(alanlar)
@@ -683,15 +769,17 @@ class OrnekSablonOlusturucu:
             cell.font = baslik_font
             cell.alignment = Alignment(horizontal="center", vertical="center")
 
-        arapca_font = Font(name="Traditional Arabic", size=16)
+        if rtl_mi:
+            ws.sheet_view.rightToLeft = True
+        rtl_font = Font(name=("Tahoma" if dil == "fa" else "Traditional Arabic"), size=(13 if dil == "fa" else 16))
         normal_font = Font(name="Segoe UI", size=11)
 
         for r_idx, kayit in enumerate(ornekler, start=2):
             for c_idx, alan in enumerate(alanlar, start=1):
                 deger = kayit.get(alan, "")
                 hucre = ws.cell(row=r_idx, column=c_idx, value=deger)
-                if alan == "arapca":
-                    hucre.font = arapca_font
+                if alan in ("arapca", "metin") and rtl_mi:
+                    hucre.font = rtl_font
                     hucre.alignment = Alignment(horizontal="right", vertical="center")
                 else:
                     hucre.font = normal_font
@@ -712,6 +800,24 @@ class OrnekSablonOlusturucu:
             en_uzun = max(len(str(cell.value or "")) for cell in col)
             harf = openpyxl.utils.get_column_letter(col[0].column)
             ws.column_dimensions[harf].width = max(16, min(55, en_uzun + 6))
+
+        _rehber_paket = EXCEL_REHBER_VERILERI.get(dil, EXCEL_REHBER_VERILERI["en"])
+        ws_rehber = wb.create_sheet(title=str(_rehber_paket["sheet"])[:31])
+        if rtl_mi:
+            ws_rehber.sheet_view.rightToLeft = True
+        rehber_satirlar = _rehber_paket["rows"]
+        for r_i, (s1, s2, s3) in enumerate(rehber_satirlar, start=1):
+            ws_rehber.append([s1, s2, s3])
+            for c_i in range(1, 4):
+                hc = ws_rehber.cell(row=r_i, column=c_i)
+                if r_i == 1:
+                    hc.fill = baslik_fill
+                    hc.font = baslik_font
+                else:
+                    hc.font = normal_font
+        ws_rehber.column_dimensions["A"].width = 36
+        ws_rehber.column_dimensions["B"].width = 36
+        ws_rehber.column_dimensions["C"].width = 72
 
         wb.save(str(hedef))
         return str(hedef)
@@ -750,15 +856,15 @@ class VeriIceAktarici:
     @staticmethod
     def _dosya_adindan_mod_tahmin_et(dosya_stem: str, varsayilan: str) -> str:
         ad = tr_kucult(dosya_stem)
-        if any(k in ad for k in ["kelime", "sozluk", "sözlük", "vocab", "word"]):
+        if any(k in ad for k in ["kelime", "sozluk", "sözlük", "vocab", "word", "palabra", "mot", "wort"]):
             return "tek_kelime"
-        if any(k in ad for k in ["atasoz", "atasöz", "hikmet", "vecize", "proverb"]):
+        if any(k in ad for k in ["atasoz", "atasöz", "hikmet", "vecize", "proverb", "refran", "sprichwort"]):
             return "atasozu"
-        if any(k in ad for k in ["diyalog", "dialogue", "konusma", "konuşma"]):
+        if any(k in ad for k in ["diyalog", "dialogue", "dialog", "dialogo", "konusma", "konuşma"]):
             return "diyalog"
-        if any(k in ad for k in ["metin", "paragraf", "hikaye", "okuma"]):
+        if any(k in ad for k in ["metin", "paragraf", "hikaye", "okuma", "passage", "lectura", "texte", "lesetext"]):
             return "uzun_metin"
-        if any(k in ad for k in ["cumle", "cümle", "sentence"]):
+        if any(k in ad for k in ["cumle", "cümle", "sentence", "oracion", "phrase", "satz"]):
             return "cumle"
         return varsayilan
 
@@ -793,7 +899,7 @@ class VeriIceAktarici:
                 for s_idx, satir in enumerate(grup.get("satirlar", []), start=1):
                     if not isinstance(satir, dict):
                         continue
-                    arapca = str(satir.get("arapca", "")).strip()
+                    arapca = str(satir.get("arapca") or satir.get("metin") or satir.get("text") or "").strip()
                     if not arapca:
                         continue
                     cins = str(satir.get("cinsiyet", "E")).strip().upper()
@@ -832,7 +938,7 @@ class VeriIceAktarici:
         ilk = [k.lower() for k in tum_satirlar[0]]
         baslik_var = any(
             k in ilk
-            for k in ("id", "arapca", "arabic", "metin", "kelime", "turkce", "anlam", "ses_dosyasi", "dosya_adi")
+            for k in ("id", "arapca", "arabic", "metin", "text", "kelime", "turkce", "anlam", "not", "ses_dosyasi", "dosya_adi")
         )
 
         ham_kayitlar: List[Dict[str, Any]] = []
@@ -910,7 +1016,8 @@ class VeriIceAktarici:
             if not arapca:
                 continue
             # Kaynak dosyadaki 'تَمَامِاً' gibi çakışan hareke hatalarını ve 'اَل' yazımlarını yükleme anında temizle
-            arapca = hareke_siralamasini_normallestir(arapca)
+            if re.search(r"[\u0600-\u06FF]", arapca) and not re.search(r"[پچژگک\u200c]", arapca):
+                arapca = hareke_siralamasini_normallestir(arapca)
 
             turkce = str(
                 k.get("turkce")
@@ -1081,9 +1188,11 @@ class CheckpointYoneticisi:
         erkek_ref: str = "ref_erkek_1",
         kadin_ref: str = "ref_kadin_1",
         cift_uretim: bool = True,
+        sentez_dili: str = "ar",
+        ayar_imzasi: str = "",
     ) -> str:
         temiz_kaynak = os.path.basename(str(kaynak_dosya_adi or "liste"))
-        ham = f"{temiz_kaynak}|{mod_kodu}|{kayit_sayisi}|{motor_tipi}|{erkek_ref}|{kadin_ref}|{int(cift_uretim)}|v2"
+        ham = f"{temiz_kaynak}|{mod_kodu}|{kayit_sayisi}|{motor_tipi}|{erkek_ref}|{kadin_ref}|{int(cift_uretim)}|{sentez_dili}|{ayar_imzasi}|v2"
         return hashlib.sha1(ham.encode("utf-8")).hexdigest()[:20]
 
     @staticmethod
@@ -1482,6 +1591,8 @@ class StudyoBatchWorker(QThread):
 
             cp = CheckpointYoneticisi()
             cp.eski_isleri_temizle(gun=30)
+            _aktif_dil_j = str(self.config_manager.user_settings.get("sentez_dili", "ar"))
+            _p_imza = json.dumps(self.config_manager.get_preset(self.mod_kodu), sort_keys=True, ensure_ascii=False)
             job_hash = cp.is_ozeti_olustur(
                 kaynak_dosya_adi=self.kaynak_dosya_adi,
                 mod_kodu=self.mod_kodu,
@@ -1490,6 +1601,8 @@ class StudyoBatchWorker(QThread):
                 erkek_ref=self.secilen_erkek_ref_id,
                 kadin_ref=self.secilen_kadin_ref_id,
                 cift_uretim=self.cift_uretim_erkek_kadin,
+                sentez_dili=_aktif_dil_j,
+                ayar_imzasi=hashlib.sha1(_p_imza.encode("utf-8")).hexdigest()[:10],
             )
             onceden_tamamlananlar = cp.tamamlananlari_getir(job_hash) if self.mevcut_sesleri_atla else {}
 
@@ -1526,7 +1639,8 @@ class StudyoBatchWorker(QThread):
                         continue
 
                     ton_detay = duygu_ve_tonlama_detayli_hesapla(arapca, preset, self.secilen_duygu_tonu)
-                    satir_hiz = ton_detay["hiz"]
+                    from core.language_phonetics import motor_duyarli_oransal_hiz
+                    satir_hiz = motor_duyarli_oransal_hiz(ton_detay["hiz"], preset, str(self.config_manager.user_settings.get("sentez_dili", "ar")), self.motor.motor_tipi)
                     satir_temp = ton_detay["temp"]
                     satir_top_p = ton_detay["top_p"]
                     satir_top_k = ton_detay["top_k"]
@@ -1609,7 +1723,8 @@ class StudyoBatchWorker(QThread):
                             continue
 
                         self.satir_durum_sinyali.emit(idx, "🎙️ Çift Ses Üretiliyor...", akustik, "", "")
-                        ref_kullan = (self.motor.motor_tipi != "FAST_DIRECT_TTS")
+                        ref_kullan_e = (self.motor.motor_tipi not in ("FAST_DIRECT_TTS", "KOKORO_82M", "MMS_TTS_FA")) and not (self.motor.motor_tipi == "OMNIVOICE_DESIGN" and self.config_manager.is_builtin_voice(self.secilen_erkek_ref_id))
+                        ref_kullan_k = (self.motor.motor_tipi not in ("FAST_DIRECT_TTS", "KOKORO_82M", "MMS_TTS_FA")) and not (self.motor.motor_tipi == "OMNIVOICE_DESIGN" and self.config_manager.is_builtin_voice(self.secilen_kadin_ref_id))
 
                         e_yol = str(self.config_manager.resolve_voice_path(self.secilen_erkek_ref_id))
                         e_metin = self.config_manager.get_voice_prompt_text(self.secilen_erkek_ref_id)
@@ -1628,12 +1743,15 @@ class StudyoBatchWorker(QThread):
                             min_tokens_override=min_tok_ovr,
                             max_tokens_override=max_tok_ovr,
                             dsp_ayar=dsp_ayar,
-                            referans_ses_kullan=ref_kullan,
+                            referans_ses_kullan=ref_kullan_e,
+                            tohum=(__import__('core.omnivoice_sidecar', fromlist=['omnivoice_rol_varsayilan_tohumu']).omnivoice_rol_varsayilan_tohumu(self.secilen_erkek_ref_id) if self.motor.motor_tipi == 'OMNIVOICE_DESIGN' and not ref_kullan_e else None),
+                            oturum_capasi_kullan=True,
                             ilerleme_callback=lambda y, m: _satir_alt_ilerleme(int(y * 0.5), m, " • Erkek"),
                             cancel_token=self.cancel_token,
                             top_p_override=satir_top_p,
                             top_k_override=satir_top_k,
                             sentez_dili=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
+                            wav_hassasiyeti=str(self.config_manager.user_settings.get("wav_hassasiyeti", "PCM_16")),
                         )
 
                         if self._durdur_istegi or self.cancel_token.is_cancelled or self.motor.durdur_istegi:
@@ -1657,12 +1775,15 @@ class StudyoBatchWorker(QThread):
                             min_tokens_override=min_tok_ovr,
                             max_tokens_override=max_tok_ovr,
                             dsp_ayar=dsp_ayar,
-                            referans_ses_kullan=ref_kullan,
+                            referans_ses_kullan=ref_kullan_k,
+                            tohum=(__import__('core.omnivoice_sidecar', fromlist=['omnivoice_rol_varsayilan_tohumu']).omnivoice_rol_varsayilan_tohumu(self.secilen_kadin_ref_id) if self.motor.motor_tipi == 'OMNIVOICE_DESIGN' and not ref_kullan_k else None),
+                            oturum_capasi_kullan=True,
                             ilerleme_callback=lambda y, m: _satir_alt_ilerleme(50 + int(y * 0.5), m, " • Kadın"),
                             cancel_token=self.cancel_token,
                             top_p_override=satir_top_p,
                             top_k_override=satir_top_k,
                             sentez_dili=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
+                            wav_hassasiyeti=str(self.config_manager.user_settings.get("wav_hassasiyeti", "PCM_16")),
                         )
 
                         if self._durdur_istegi or self.cancel_token.is_cancelled or self.motor.durdur_istegi:
@@ -1724,11 +1845,13 @@ class StudyoBatchWorker(QThread):
                             continue
 
                         self.satir_durum_sinyali.emit(idx, "🎙️ Üretiliyor...", akustik, "", "")
-                        ref_kullan = (
-                            self.motor.motor_tipi != "FAST_DIRECT_TTS"
-                            and hedef_ref_id != "_varsayilan_sentetik_ref"
-                        )
                         cozulen_ref = hedef_ref_id if hedef_ref_id != "_varsayilan_sentetik_ref" else self.secilen_erkek_ref_id
+                        ref_kullan = (
+                            self.motor.motor_tipi not in ("FAST_DIRECT_TTS", "KOKORO_82M", "MMS_TTS_FA")
+                            and hedef_ref_id != "_varsayilan_sentetik_ref"
+                            and not (self.motor.motor_tipi == "OMNIVOICE_DESIGN" and self.config_manager.is_builtin_voice(cozulen_ref))
+                        )
+                        _bw_tohum = (int(hashlib.sha1(cozulen_ref.encode("utf-8")).hexdigest()[:7], 16) % 900_000 + 100_000) if (self.motor.motor_tipi == "OMNIVOICE_DESIGN" and not ref_kullan) else None
                         ref_yol = str(self.config_manager.resolve_voice_path(cozulen_ref))
                         ref_metin = self.config_manager.get_voice_prompt_text(cozulen_ref)
 
@@ -1748,11 +1871,14 @@ class StudyoBatchWorker(QThread):
                             max_tokens_override=max_tok_ovr,
                             dsp_ayar=dsp_ayar,
                             referans_ses_kullan=ref_kullan,
+                            tohum=_bw_tohum,
+                            oturum_capasi_kullan=True,
                             ilerleme_callback=lambda y, m: _satir_alt_ilerleme(y, m, ""),
                             cancel_token=self.cancel_token,
                             top_p_override=satir_top_p,
                             top_k_override=satir_top_k,
                             sentez_dili=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
+                            wav_hassasiyeti=str(self.config_manager.user_settings.get("wav_hassasiyeti", "PCM_16")),
                         )
 
                         if self._durdur_istegi or self.cancel_token.is_cancelled or self.motor.durdur_istegi:
@@ -1831,6 +1957,7 @@ class StudyoBatchWorker(QThread):
                             bosluk_ms=bosluk_ms,
                             mikro_fade_ms=25,
                             birlestirilmis_seviye_dengele=True,
+                            wav_hassasiyeti=str(self.config_manager.user_settings.get("wav_hassasiyeti", "PCM_16")),
                         ):
                             birlestirilen_grup_sayac += 1
 

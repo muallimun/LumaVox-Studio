@@ -16,6 +16,7 @@ import sys
 import time
 import uuid
 import math
+import random
 import types
 import shutil
 import asyncio
@@ -115,10 +116,10 @@ DIREKT_TTS_SES_HARITASI: Dict[str, Dict[str, str]] = {
     "ref_erkek_2":       {"voice": "ar-EG-ShakirNeural",  "pitch": "-2Hz",  "rate": "-4%"},
     "ref_kadin_1":       {"voice": "ar-SA-ZariyahNeural", "pitch": "+0Hz",  "rate": "-5%"},
     "ref_kadin_2":       {"voice": "ar-EG-SalmaNeural",   "pitch": "+0Hz",  "rate": "-4%"},
-    "ref_erkek_cocuk_1": {"voice": "ar-SA-HamedNeural",   "pitch": "+26Hz", "rate": "+2%"},
-    "ref_erkek_cocuk_2": {"voice": "ar-EG-ShakirNeural",  "pitch": "+22Hz", "rate": "+0%"},
-    "ref_kiz_cocuk_1":   {"voice": "ar-SA-ZariyahNeural", "pitch": "+24Hz", "rate": "+2%"},
-    "ref_kiz_cocuk_2":   {"voice": "ar-EG-SalmaNeural",   "pitch": "+20Hz", "rate": "+0%"},
+    "ref_erkek_cocuk_1": {"voice": "ar-EG-ShakirNeural",  "pitch": "+8Hz",  "rate": "+3%"},
+    "ref_erkek_cocuk_2": {"voice": "ar-SA-HamedNeural",   "pitch": "+7Hz",  "rate": "+2%"},
+    "ref_kiz_cocuk_1":   {"voice": "ar-EG-SalmaNeural",   "pitch": "+8Hz",  "rate": "+3%"},
+    "ref_kiz_cocuk_2":   {"voice": "ar-SA-ZariyahNeural", "pitch": "+6Hz",  "rate": "+2%"},
 }
 
 YETISKIN_ROLLER = [
@@ -137,11 +138,16 @@ COCUK_ROLLER = [
     "torun", "küçük", "kucuk", "bebek", "kardeş", "kardes", "yavrum"
 ]
 
+from core.expressive_parser import hazirla_ifade_plani
+from core.omnivoice_sidecar import OmniVoiceSidecarManager, omnivoice_duygu_instruct_uyarla, omnivoice_instruct_olustur, omnivoice_rol_varsayilan_tohumu
 from core.language_phonetics import (
     GLOBAL_ENGINE_IDS,
     dil_akustik_metin_hazirla,
     dil_cumlelere_bol,
     edge_ses_sec,
+    model_yerelde_hazir_mi,
+    LOCAL_ROLE_PROFILES,
+    rol_anahtari_cozumle,
     sentez_dili_bilgisi,
 )
 from core.arabic_phonetics import (
@@ -775,6 +781,7 @@ def _ozel_referans_ses_ic_bosluk_sikistir(
     maks_ic_bosluk_ms: float = 420.0,
     hedef_ic_bosluk_ms: float = 220.0,
     maks_toplam_sure_sn: float = 12.0,
+    metin_var_mi: bool = False,
 ) -> np.ndarray:
     """
     Kullanıcının eklediği özel referans seslerde doğal nefes ve konuşma ritmini koruyarak
@@ -851,20 +858,62 @@ def _ozel_referans_ses_ic_bosluk_sikistir(
 
     sikistirilmis = np.concatenate(parcalar).astype(np.float32)
 
-    maks_ornek = int(sample_rate * maks_toplam_sure_sn)
+    etkin_maks_sn = max(float(maks_toplam_sure_sn), 20.0) if metin_var_mi else float(maks_toplam_sure_sn)
+    maks_ornek = int(sample_rate * etkin_maks_sn)
     if sikistirilmis.size > maks_ornek:
-        # Kelime ortasından kesmek yerine son 600 ms içindeki en düşük enerjili 5 ms'lik çerçeveden kes
-        arama_ornek = min(int(sample_rate * 0.600), maks_ornek // 3)
-        alt_sinir = max(1, maks_ornek - arama_ornek)
         cerceve = max(1, int(sample_rate * 0.005))
-        dilim = sikistirilmis[alt_sinir:maks_ornek]
-        tam_boy = (dilim.size // cerceve) * cerceve
-        kesim_noktasi = maks_ornek
-        if tam_boy >= cerceve * 3:
-            enerji = np.sqrt(np.mean(dilim[:tam_boy].reshape(-1, cerceve) ** 2, axis=1) + 1e-12)
-            kesim_noktasi = alt_sinir + int(np.argmin(enerji)) * cerceve
-        kesim_noktasi = max(int(sample_rate * 3.0), min(maks_ornek, kesim_noktasi))
-        sikistirilmis = sikistirilmis[:kesim_noktasi].copy()
+        if (not metin_var_mi) and sikistirilmis.size >= int(maks_ornek * 1.12):
+            # Metinsiz uzun referanslarda en yoğun ve kırpılmasız (clipping'siz) 12 sn konuşma penceresini seç
+            adim_ornek = max(cerceve, int(sample_rate * 0.250))
+            en_iyi_bas = 0
+            en_iyi_skor = -1.0
+            for bas_aday in range(0, sikistirilmis.size - maks_ornek + 1, adim_ornek):
+                penc = sikistirilmis[bas_aday : bas_aday + maks_ornek]
+                p_abs = np.abs(penc)
+                konusma_orani = float(np.mean(p_abs > 0.025))
+                p_rms = float(np.sqrt(np.mean(penc * penc) + 1e-12))
+                kirpilma_cezasi = 0.65 if float(np.max(p_abs)) > 0.97 else 1.0
+                skor = konusma_orani * (0.4 + min(0.6, p_rms * 3.0)) * kirpilma_cezasi
+                if skor > en_iyi_skor:
+                    en_iyi_skor = skor
+                    en_iyi_bas = bas_aday
+
+            # Başlangıç ve bitişi en yakın doğal nefes çukuruna (5 ms min enerji) hizala
+            arama_b = min(int(sample_rate * 0.300), maks_ornek // 6)
+            if en_iyi_bas > arama_b:
+                b_dilim = sikistirilmis[en_iyi_bas - arama_b : en_iyi_bas + arama_b]
+                tb_b = (b_dilim.size // cerceve) * cerceve
+                if tb_b >= cerceve * 3:
+                    en_b = np.sqrt(np.mean(b_dilim[:tb_b].reshape(-1, cerceve) ** 2, axis=1) + 1e-12)
+                    en_iyi_bas = (en_iyi_bas - arama_b) + int(np.argmin(en_b)) * cerceve
+
+            hedef_son = min(sikistirilmis.size, en_iyi_bas + maks_ornek)
+            arama_s = min(int(sample_rate * 0.450), maks_ornek // 4)
+            s_alt = max(en_iyi_bas + int(sample_rate * 3.0), hedef_son - arama_s)
+            s_dilim = sikistirilmis[s_alt:hedef_son]
+            tb_s = (s_dilim.size // cerceve) * cerceve
+            kesim_son = hedef_son
+            if tb_s >= cerceve * 3:
+                en_s = np.sqrt(np.mean(s_dilim[:tb_s].reshape(-1, cerceve) ** 2, axis=1) + 1e-12)
+                kesim_son = s_alt + int(np.argmin(en_s)) * cerceve
+
+            sikistirilmis = sikistirilmis[en_iyi_bas:kesim_son].copy()
+            bas_fade = min(int(sample_rate * 0.025), sikistirilmis.size // 8)
+            if bas_fade > 1:
+                sikistirilmis[:bas_fade] *= 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, bas_fade, dtype=np.float32)))
+        else:
+            # Transkriptli kayıtlarda başlangıcı asla kaydırma; 20 sn sınırında en düşük enerjili noktadan yumuşat
+            arama_ornek = min(int(sample_rate * 0.600), maks_ornek // 3)
+            alt_sinir = max(1, maks_ornek - arama_ornek)
+            dilim = sikistirilmis[alt_sinir:maks_ornek]
+            tam_boy = (dilim.size // cerceve) * cerceve
+            kesim_noktasi = maks_ornek
+            if tam_boy >= cerceve * 3:
+                enerji = np.sqrt(np.mean(dilim[:tam_boy].reshape(-1, cerceve) ** 2, axis=1) + 1e-12)
+                kesim_noktasi = alt_sinir + int(np.argmin(enerji)) * cerceve
+            kesim_noktasi = max(int(sample_rate * 3.0), min(maks_ornek, kesim_noktasi))
+            sikistirilmis = sikistirilmis[:kesim_noktasi].copy()
+
         son_fade = min(int(sample_rate * 0.075), sikistirilmis.size // 4)
         if son_fade > 0:
             son_e = 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, son_fade, dtype=np.float32)))
@@ -884,7 +933,7 @@ def _ses_cizirti_veya_bozuk_mu(
     cızırtı/gürültü/robotik vızıltı olup olmadığını tüm cümle boyunca 4 boyutlu denetler.
     """
     veri = np.asarray(wav_np, dtype=np.float32).flatten()
-    if veri.size < int(sample_rate * 0.16) or not np.all(np.isfinite(veri)):
+    if veri.size < int(sample_rate * (0.10 if kelime_sayisi <= 1 else 0.16)) or not np.all(np.isfinite(veri)):
         return True
 
     veri = veri - float(np.mean(veri))
@@ -895,7 +944,7 @@ def _ses_cizirti_veya_bozuk_mu(
 
     sure_sn = float(veri.size) / float(max(1, sample_rate))
     k_sayisi = max(1, int(kelime_sayisi))
-    min_beklenen_sure = 0.18 if k_sayisi <= 1 else max(0.38, min(2.2, k_sayisi * 0.14))
+    min_beklenen_sure = 0.10 if k_sayisi <= 1 else max(0.38, min(2.2, k_sayisi * 0.14))
     maks_beklenen_sure = 3.2 if k_sayisi <= 1 else max(4.2, min(28.0, k_sayisi * 1.45 + 1.2))
     if sure_sn < min_beklenen_sure or sure_sn > maks_beklenen_sure:
         return True
@@ -906,7 +955,7 @@ def _ses_cizirti_veya_bozuk_mu(
 
     cerceve_boyu = max(1, int(sample_rate * 0.025))
     tam_boy = (veri.size // cerceve_boyu) * cerceve_boyu
-    if tam_boy < cerceve_boyu * 5:
+    if tam_boy < cerceve_boyu * (4 if k_sayisi <= 1 else 5):
         return True
 
     matris = veri[:tam_boy].reshape(-1, cerceve_boyu)
@@ -917,7 +966,7 @@ def _ses_cizirti_veya_bozuk_mu(
 
     aktif_maske = cerceve_rms > (ref_rms * 0.10)
     aktif_rms = cerceve_rms[aktif_maske]
-    min_aktif_cerceve = 3 if k_sayisi <= 1 else max(5, min(24, int(k_sayisi * 2.0)))
+    min_aktif_cerceve = 2 if k_sayisi <= 1 else max(5, min(24, int(k_sayisi * 2.0)))
     if aktif_rms.size < min_aktif_cerceve:
         return True
 
@@ -930,11 +979,11 @@ def _ses_cizirti_veya_bozuk_mu(
     aktif_cerceveler = matris[aktif_maske]
     isaret_degisimi = np.mean(np.diff(np.signbit(aktif_cerceveler), axis=1), axis=1)
     ort_zcr = float(np.mean(isaret_degisimi))
-    if ort_zcr > 0.30:
+    if ort_zcr > 0.45:
         return True
     if isaret_degisimi.size >= 10:
         kuyruk_zcr = float(np.mean(isaret_degisimi[int(isaret_degisimi.size * 0.70) :]))
-        if kuyruk_zcr > 0.35:
+        if kuyruk_zcr > 0.48:
             return True
 
     # 3. Spektral Tıslama Oranı (>5.5 kHz enerji / Toplam enerji)
@@ -944,7 +993,7 @@ def _ses_cizirti_veya_bozuk_mu(
         frekanslar = np.fft.rfftfreq(aktif_tek_dizi.size, d=1.0 / float(sample_rate))
         toplam_guc = float(np.sum(spektrum)) + 1e-12
         tiz_guc = float(np.sum(spektrum[frekanslar >= 5500.0]))
-        if (tiz_guc / toplam_guc) > 0.40:
+        if (tiz_guc / toplam_guc) > 0.58:
             return True
 
     # 4. Tüm Cümleye Yayılı İnsan Sesi Perdesi (80Hz - 420Hz Harmonik Voicing Kontrolü)
@@ -1023,6 +1072,549 @@ def _token_tekrar_dongusu_var_mi(token_dizisi: List[int]) -> bool:
     return False
 
 
+# ==============================================================================
+# FAZ A — ITU-R BS.1770-4 (-18.5 LUFS) SEVİYELEME, ODA NEFESİ (ROOM-TONE)
+# VE SENTEZ SONRASI CÜMLE İÇİ ÖLÜ BOŞLUK SIKIŞTIRICI (POSTPROCESS)
+# ==============================================================================
+def _parcalari_yumusak_birlestir_24k(parcalar: List[np.ndarray], gecis_ms: float = 20.0, sr: int = 24000) -> np.ndarray:
+    temizler = [np.asarray(p, dtype=np.float32).flatten() for p in parcalar if p is not None and np.asarray(p).size > 0]
+    if not temizler:
+        return np.array([], dtype=np.float32)
+    if len(temizler) == 1:
+        return temizler[0]
+    gecis_n = max(16, int(sr * (gecis_ms / 1000.0)))
+    sonuc = temizler[0]
+    for siradaki in temizler[1:]:
+        n_ov = min(gecis_n, sonuc.size // 4, siradaki.size // 4)
+        if n_ov > 4:
+            t_lin = np.linspace(0.0, math.pi, n_ov, dtype=np.float32)
+            ortak = sonuc[-n_ov:] * (0.5 * (1.0 + np.cos(t_lin))) + siradaki[:n_ov] * (0.5 * (1.0 - np.cos(t_lin)))
+            sonuc = np.concatenate([sonuc[:-n_ov], ortak, siradaki[n_ov:]]).astype(np.float32)
+        else:
+            sonuc = np.concatenate([sonuc, siradaki]).astype(np.float32)
+    return sonuc
+
+
+def itu_bs1770_lufs_olc(audio: np.ndarray, sample_rate: int = 24000) -> float:
+    # 24kHz dahil tüm örnekleme hızları için 2 aşamalı K-ağırlıklı entegre LUFS ölçümü.
+    x = np.asarray(audio, dtype=np.float64).flatten()
+    if x.size < max(64, int(sample_rate * 0.05)):
+        return -70.0
+
+    f0 = 1681.974450955533
+    G = 3.999843853973347
+    Q = 0.7071752369554196
+    K = math.tan(math.pi * f0 / float(sample_rate))
+    Vh = 10.0 ** (G / 20.0)
+    Vb = Vh ** 0.4996667741545416
+    a0 = 1.0 + K / Q + K * K
+    b_hs = [(Vh + Vb * K / Q + K * K) / a0, 2.0 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0]
+    a_hs = [1.0, 2.0 * (K * K - 1.0) / a0, (1.0 - K / Q + K * K) / a0]
+    y = signal.lfilter(b_hs, a_hs, x)
+
+    f1 = 38.13547087602444
+    Q1 = 0.5003270373238773
+    K1 = math.tan(math.pi * f1 / float(sample_rate))
+    a0_2 = 1.0 + K1 / Q1 + K1 * K1
+    b_hp = [1.0 / a0_2, -2.0 / a0_2, 1.0 / a0_2]
+    a_hp = [1.0, 2.0 * (K1 * K1 - 1.0) / a0_2, (1.0 - K1 / Q1 + K1 * K1) / a0_2]
+    y = signal.lfilter(b_hp, a_hp, y)
+
+    blok_n = int(round(sample_rate * 0.400))
+    adim_n = int(round(sample_rate * 0.100))
+    if y.size < blok_n + adim_n:
+        win = max(1, int(sample_rate * 0.025))
+        tam = (y.size // win) * win
+        if tam < win:
+            return float(-0.691 + 10.0 * math.log10(max(1e-12, float(np.mean(y * y)))))
+        cerceveler = np.mean(y[:tam].reshape(-1, win) ** 2, axis=1)
+        aktif = cerceveler[cerceveler > max(1e-7, float(np.max(cerceveler)) * 0.10)]
+        ms = float(np.mean(aktif)) if aktif.size > 0 else float(np.mean(cerceveler))
+        return float(-0.691 + 10.0 * math.log10(max(1e-12, ms)))
+
+    bloklar = [float(np.mean(y[b : b + blok_n] ** 2)) for b in range(0, y.size - blok_n + 1, adim_n)]
+    z = np.asarray(bloklar, dtype=np.float64)
+    z_abs = z[z > (10.0 ** ((-70.0 + 0.691) / 10.0))]
+    if z_abs.size == 0:
+        return -70.0
+    rel_esik = float(np.mean(z_abs)) * 0.1
+    z_rel = z_abs[z_abs >= rel_esik]
+    ort = float(np.mean(z_rel)) if z_rel.size > 0 else float(np.mean(z_abs))
+    return float(-0.691 + 10.0 * math.log10(max(1e-12, ort)))
+
+
+# ==============================================================================
+# VOICESTUDIO SAF STÜDYO DSP: KONUŞMA-KAPILI SEVİYELEME VE TAVAN KORUYUCU
+# VE SPEKTRAL ODA NEFESİ — SIFIR DİSTORSİYON / SIFIR METALİK TIRMALAMA
+# ==============================================================================
+def _vs_box_mean_np(values: np.ndarray, width: int) -> np.ndarray:
+    n = values.shape[0]
+    csum = np.concatenate(([0.0], np.cumsum(values, dtype=np.float64)))
+    lo = np.clip(np.arange(n) - width // 2, 0, n)
+    hi = np.clip(np.arange(n) + width - width // 2, 0, n)
+    return (csum[hi] - csum[lo]) / np.maximum(hi - lo, 1)
+
+
+def _vs_window_min_np(values: np.ndarray, before: int, after: int) -> np.ndarray:
+    width = before + after + 1
+    n = values.shape[0]
+    tail = (-(n + width - 1)) % width
+    padded = np.pad(values, (before, after + tail), constant_values=np.inf)
+    blocks = padded.reshape(-1, width)
+    prefix = np.minimum.accumulate(blocks, axis=1).ravel()
+    suffix = np.minimum.accumulate(blocks[:, ::-1], axis=1)[:, ::-1].ravel()
+    start = np.arange(n)
+    return np.minimum(suffix[start], prefix[start + width - 1])
+
+
+def _vs_level_speech_np(
+    audio: np.ndarray,
+    sample_rate: int = 24000,
+    window_ms: float = 400.0,
+    amount: float = 0.65,
+    max_gain_db: float = 6.0,
+    smooth_ms: float = 200.0,
+) -> np.ndarray:
+    x = np.asarray(audio, dtype=np.float64).flatten()
+    n = x.size
+    if n < int(sample_rate * 0.14):
+        return x.astype(np.float32)
+
+    hop = max(1, int(sample_rate * 0.010))
+    frames = -(-n // hop)
+    padded = np.zeros(frames * hop, dtype=np.float64)
+    padded[:n] = x * x
+    frame_power = padded.reshape(frames, hop).mean(axis=1)
+
+    short_power = _vs_box_mean_np(frame_power, 5)
+    short_db = 10.0 * np.log10(short_power + 1e-20)
+    if not (float(short_db.max()) > -50.0):
+        return x.astype(np.float32)
+
+    floor_db = max(-70.0, float(short_db.max()) - 40.0)
+    ust = short_power[short_db > floor_db]
+    if ust.size == 0:
+        return x.astype(np.float32)
+    avg_db = 10.0 * np.log10(float(ust.mean()) + 1e-20)
+    speech = short_db > max(floor_db, avg_db - 25.0)
+    if not np.any(speech):
+        return x.astype(np.float32)
+
+    speech_db = 10.0 * np.log10(float(frame_power[speech].mean()) + 1e-20)
+    win = max(1, round(window_ms / 10.0))
+    speech_power = _vs_box_mean_np(np.where(speech, frame_power, 0.0), win)
+    speech_share = _vs_box_mean_np(speech.astype(np.float64), win)
+    level_db = 10.0 * np.log10(speech_power / np.maximum(speech_share, 1e-12) + 1e-20)
+
+    gain_db = np.clip(amount * (speech_db - level_db), -max_gain_db, max_gain_db)
+    idx = np.where(speech, np.arange(frames), -1)
+    idx = np.maximum.accumulate(idx)
+    idx[idx < 0] = int(np.argmax(speech))
+    gain_db = gain_db[idx]
+
+    alpha = math.exp(-1.0 / max(1.0, smooth_ms / 10.0))
+    for sl in (slice(None), slice(None, None, -1)):
+        g = gain_db[sl]
+        gain_db[sl] = signal.lfilter([1.0 - alpha], [1.0, -alpha], g, zi=[g[0] * alpha])[0]
+
+    centers = np.arange(frames) * hop + hop / 2.0
+    sample_gain = 10.0 ** (np.interp(np.arange(n), centers, gain_db) / 20.0)
+    return (x * sample_gain).astype(np.float32)
+
+
+def _vs_peak_limit_np(
+    audio: np.ndarray,
+    sample_rate: int = 24000,
+    tavan_genlik: float = 0.891,
+    lookahead_ms: float = 5.0,
+    release_ms: float = 40.0,
+) -> np.ndarray:
+    x = np.asarray(audio, dtype=np.float64).flatten()
+    if x.size == 0:
+        return x.astype(np.float32)
+    ceiling = max(0.50, min(0.98, float(tavan_genlik)))
+    if float(np.max(np.abs(x))) <= ceiling:
+        return x.astype(np.float32)
+
+    ramp = max(1, int(sample_rate * lookahead_ms / 2000.0))
+    hold = max(0, int(sample_rate * release_ms / 1000.0))
+    gain = np.minimum(1.0, ceiling / np.maximum(np.abs(x), 1e-12))
+    held = _vs_window_min_np(gain, ramp + hold, ramp)
+    csum = np.concatenate(([0.0], np.cumsum(np.pad(held, ramp, mode="edge"))))
+    smooth = (csum[2 * ramp + 1 :] - csum[: -(2 * ramp + 1)]) / float(2 * ramp + 1)
+    applied = np.minimum(smooth, gain)
+    return (x * applied).astype(np.float32)
+
+
+def _lufs_ve_tavan_dengele(
+    audio: np.ndarray,
+    sample_rate: int = 24000,
+    hedef_lufs: float = -18.5,
+    tavan_genlik: float = 0.891,
+    lufs_aktif: bool = True,
+) -> np.ndarray:
+    veri = np.asarray(audio, dtype=np.float32).flatten()
+    if veri.size < 200:
+        return veri
+    tepe = float(np.max(np.abs(veri)))
+    if tepe <= 0.00316:
+        return veri
+
+    tavan = max(0.50, min(0.98, float(tavan_genlik)))
+    if not lufs_aktif:
+        return (veri * (0.98 / tepe)).astype(np.float32) if tepe > 0.98 else veri
+
+    kisa_klip_mi = veri.size < int(sample_rate * 0.400)
+    if not kisa_klip_mi:
+        veri = _vs_level_speech_np(veri, sample_rate=sample_rate, window_ms=400.0, amount=0.60, max_gain_db=5.5, smooth_ms=200.0)
+    mevcut_lufs = itu_bs1770_lufs_olc(veri, sample_rate=sample_rate)
+    if mevcut_lufs > -60.0:
+        ust_sinir = 1.45 if kisa_klip_mi else 3.00
+        kazanc = max(0.35, min(ust_sinir, 10.0 ** ((float(hedef_lufs) - mevcut_lufs) / 20.0)))
+        veri = (veri * kazanc).astype(np.float32)
+    else:
+        veri = ((veri / max(1e-6, float(np.max(np.abs(veri))))) * min(tavan, 0.794)).astype(np.float32)
+
+    return _vs_peak_limit_np(veri, sample_rate=sample_rate, tavan_genlik=tavan, lookahead_ms=5.0, release_ms=40.0)
+
+
+def _oda_nefesi_boslugu_uret(
+    kaynak_ses: np.ndarray,
+    ornek_sayisi: int,
+    sample_rate: int = 24000,
+    tohum: int = 3611,
+) -> np.ndarray:
+    n = max(0, int(ornek_sayisi))
+    if n == 0:
+        return np.zeros(0, dtype=np.float32)
+    x = np.asarray(kaynak_ses, dtype=np.float64).flatten()
+    cerceve_boy = 1024
+    c_sayisi = x.size // cerceve_boy
+    if c_sayisi < 4:
+        return np.zeros(n, dtype=np.float32)
+
+    bloklar = x[: c_sayisi * cerceve_boy].reshape(c_sayisi, cerceve_boy)
+    rms_dizi = np.sqrt(np.mean(bloklar * bloklar, axis=1))
+    canli = rms_dizi > (10.0 ** (-90.0 / 20.0))
+    if int(np.sum(canli)) < 4:
+        return np.zeros(n, dtype=np.float32)
+
+    sessiz_dilim = bloklar[canli & (rms_dizi <= np.percentile(rms_dizi[canli], 15))]
+    if sessiz_dilim.shape[0] < 2:
+        return np.zeros(n, dtype=np.float32)
+
+    seviye = float(np.sqrt(np.mean(sessiz_dilim * sessiz_dilim)))
+    if seviye <= 0.0 or seviye > (10.0 ** (-35.0 / 20.0)):
+        return np.zeros(n, dtype=np.float32)
+
+    hedef_seviye = min(0.00075, seviye * 0.85)
+    pencere = np.hanning(cerceve_boy)
+    genlik_spektrumu = np.abs(np.fft.rfft(sessiz_dilim * pencere, axis=1)).mean(axis=0)
+
+    rng = np.random.default_rng(abs(int(tohum)) % (2**31 - 1))
+    spek = np.fft.rfft(rng.standard_normal(n))
+    sekil = np.interp(
+        np.linspace(0.0, 1.0, spek.shape[0]),
+        np.linspace(0.0, 1.0, genlik_spektrumu.shape[0]),
+        genlik_spektrumu,
+    )
+    gurultu = np.fft.irfft(spek * sekil, n)
+    g_rms = float(np.sqrt(np.mean(gurultu * gurultu))) if n else 0.0
+    oda = (gurultu * (hedef_seviye / g_rms) if g_rms > 1e-12 else np.zeros(n)).astype(np.float32)
+
+    fade_n = min(int(sample_rate * 0.040), n // 2)
+    if fade_n > 1:
+        oda[:fade_n] *= 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+        oda[-fade_n:] *= 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+    return oda
+
+
+def _cumle_ici_olu_bosluk_sikistir(
+    audio: np.ndarray,
+    sample_rate: int = 24000,
+    esik_bosluk_ms: float = 410.0,
+    hedef_nefes_ms: float = 205.0,
+) -> np.ndarray:
+    # Otoregresif motorların cümle ortasında bıraktığı aşırı uzun (>410ms) takılma boşluklarını doğal nefese daraltır.
+    veri = np.asarray(audio, dtype=np.float32).flatten()
+    if veri.size < int(sample_rate * 0.90):
+        return veri
+    tepe = float(np.max(np.abs(veri)))
+    if tepe < 0.008:
+        return veri
+
+    win = max(1, int(sample_rate * 0.020))
+    yarim = win // 2
+    kare_pad = np.pad(veri * veri, (yarim, win - 1 - yarim), mode="edge")
+    rms = np.sqrt(np.convolve(kare_pad, np.ones(win, dtype=np.float32) / float(win), mode="valid")[: veri.size] + 1e-12)
+    peak_rms = float(np.max(rms)) if np.max(rms) > 1e-6 else 1.0
+
+    aktif = (rms > (peak_rms * 0.022)) | (np.abs(veri) > (tepe * 0.012))
+    if not np.any(aktif):
+        return veri
+
+    fark = np.diff(aktif.astype(np.int8))
+    baslar = list(np.where(fark == 1)[0] + 1)
+    sonlar = list(np.where(fark == -1)[0] + 1)
+    if aktif[0]:
+        baslar.insert(0, 0)
+    if aktif[-1]:
+        sonlar.append(veri.size)
+
+    min_ada = int(sample_rate * 0.045)
+    adalar = [[b, s] for b, s in zip(baslar, sonlar) if (s - b) >= min_ada]
+    if len(adalar) < 2:
+        return veri
+
+    esik_ornek = int(sample_rate * (esik_bosluk_ms / 1000.0))
+    hedef_ornek = int(sample_rate * (hedef_nefes_ms / 1000.0))
+
+    birlesik: List[List[int]] = [adalar[0]]
+    for b, s in adalar[1:]:
+        if (b - birlesik[-1][1]) <= esik_ornek:
+            birlesik[-1][1] = s
+        else:
+            birlesik.append([b, s])
+
+    if len(birlesik) == 1:
+        return veri
+
+    fade_n = max(2, int(sample_rate * 0.032))
+    g_egri = 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+    c_egri = 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+    cikti_parcalar: List[np.ndarray] = []
+
+    for idx, (b, s) in enumerate(birlesik):
+        b_ind = 0 if idx == 0 else max(0, b - int(sample_rate * 0.035))
+        s_ind = veri.size if idx == len(birlesik) - 1 else min(veri.size, s + int(sample_rate * 0.045))
+        dilim = veri[b_ind:s_ind].copy()
+        if idx > 0 and dilim.size > fade_n * 2:
+            dilim[:fade_n] *= g_egri
+        if idx < len(birlesik) - 1 and dilim.size > fade_n * 2:
+            dilim[-fade_n:] *= c_egri
+        cikti_parcalar.append(dilim)
+        if idx < len(birlesik) - 1:
+            cikti_parcalar.append(_oda_nefesi_boslugu_uret(veri, hedef_ornek, sample_rate=sample_rate, tohum=100 + idx))
+
+    return np.concatenate(cikti_parcalar).astype(np.float32)
+
+
+# ==============================================================================
+# AKUSTİK BERRAKLIK (ANTI-MUFFLE EQ) VE GERÇEK ÇOCUK VOKAL YOLU DÖNÜŞÜMÜ
+# ==============================================================================
+def _studyo_kutu_boguklugu_ve_tiz_eq(
+    audio: np.ndarray,
+    sample_rate: int = 24000,
+    mud_fc: float = 310.0,
+    mud_gain_db: float = -2.8,
+    shelf_fc: float = 3200.0,
+    shelf_gain_db: float = 4.2,
+) -> np.ndarray:
+    x = np.asarray(audio, dtype=np.float64).flatten()
+    if x.size < 64:
+        return x.astype(np.float32)
+
+    if abs(mud_gain_db) >= 0.1:
+        A_m = 10.0 ** (mud_gain_db / 40.0)
+        w0_m = 2.0 * math.pi * mud_fc / float(sample_rate)
+        alpha_m = math.sin(w0_m) / (2.0 * 1.15)
+        cos_m = math.cos(w0_m)
+        b_m = [1.0 + alpha_m * A_m, -2.0 * cos_m, 1.0 - alpha_m * A_m]
+        a_m = [1.0 + alpha_m / A_m, -2.0 * cos_m, 1.0 - alpha_m / A_m]
+        x = signal.lfilter([b / a_m[0] for b in b_m], [a / a_m[0] for a in a_m], x)
+
+    if abs(shelf_gain_db) >= 0.1:
+        A = 10.0 ** (shelf_gain_db / 40.0)
+        w0 = 2.0 * math.pi * min(shelf_fc, sample_rate * 0.42) / float(sample_rate)
+        alpha = math.sin(w0) / (2.0 * 0.707)
+        cos_w0 = math.cos(w0)
+        b0 = A * ((A + 1.0) + (A - 1.0) * cos_w0 + 2.0 * math.sqrt(A) * alpha)
+        b1 = -2.0 * A * ((A - 1.0) + (A + 1.0) * cos_w0)
+        b2 = A * ((A + 1.0) + (A - 1.0) * cos_w0 - 2.0 * math.sqrt(A) * alpha)
+        a0 = (A + 1.0) - (A - 1.0) * cos_w0 + 2.0 * math.sqrt(A) * alpha
+        a1 = 2.0 * ((A - 1.0) - (A + 1.0) * cos_w0)
+        a2 = (A + 1.0) - (A - 1.0) * cos_w0 - 2.0 * math.sqrt(A) * alpha
+        x = signal.lfilter([b0 / a0, b1 / a0, b2 / a0], [1.0, a1 / a0, a2 / a0], x)
+
+    return x.astype(np.float32)
+
+
+COCUK_VOKAL_PROFIL_HARITASI: Dict[str, Tuple[float, float, float, float]] = {
+    # rol_kodu: (formant_orani, gogus_kesim_hz, tiz_parlaklik_db, canlilik_hizi)
+    "ref_erkek_cocuk_1": (1.23, 165.0, 2.0, 1.05),
+    "ref_erkek_cocuk_2": (1.17, 150.0, 1.6, 1.03),
+    "ref_kiz_cocuk_1":   (1.33, 185.0, 2.6, 1.06),
+    "ref_kiz_cocuk_2":   (1.26, 170.0, 2.2, 1.04),
+}
+
+
+def _metin_gercek_dilini_algila(metin: str, varsayilan_dil: str = "ar") -> str:
+    s = str(metin or "").strip()
+    if not s:
+        return varsayilan_dil
+    arap_harf = len(re.findall(r"[\u0600-\u06FF]", s))
+    latin_harf = len(re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşüÁÉÍÓÚÑáéíóúñÄÖÜßäöüÀÂÇÉÈÊËÎÏÔÛÙàâçéèêëîïôûù]", s))
+    if arap_harf > latin_harf:
+        if varsayilan_dil in ("ar", "fa"):
+            return varsayilan_dil
+        return "fa" if re.search(r"[پچژگک]", s) else "ar"
+    if latin_harf > arap_harf and varsayilan_dil in ("ar", "fa"):
+        if re.search(r"[ğĞşŞıİ]", s):
+            return "tr"
+        return "en"
+    return varsayilan_dil
+
+
+# ==============================================================================
+# OMNIVOICE HIZ KALİBRASYONU VE CANLI F0 ÖLÇÜMLÜ ÇOCUK/YETİŞKİN/YAŞLI GARANTİSİ
+# ==============================================================================
+def _hizli_medyan_f0_olc_24k(wav: np.ndarray, sample_rate: int = 24000) -> float:
+    x = np.asarray(wav, dtype=np.float32).flatten()
+    if x.size < int(sample_rate * 0.15):
+        return 0.0
+    try:
+        sos = signal.butter(2, [70.0, 500.0], btype="bandpass", fs=sample_rate, output="sos")
+        xf = signal.sosfilt(sos, x).astype(np.float32)
+    except Exception:
+        xf = x
+
+    win = int(sample_rate * 0.040)
+    hop = int(sample_rate * 0.020)
+    min_lag = max(2, int(sample_rate / 450.0))
+    max_lag = int(sample_rate / 75.0)
+    if xf.size <= win + hop:
+        return 0.0
+
+    cerceveler = [xf[b : b + win] for b in range(0, xf.size - win, hop)]
+    enerjiler = [float(np.mean(c * c)) for c in cerceveler]
+    if not enerjiler:
+        return 0.0
+    esik = max(1e-6, float(np.percentile(enerjiler, 75)) * 0.18)
+    hann = np.hanning(win).astype(np.float32)
+    f0_degerleri = []
+
+    for c, e in zip(cerceveler, enerjiler):
+        if e < esik:
+            continue
+        cw = (c - float(np.mean(c))) * hann
+        r = np.correlate(cw, cw, mode="full")[win - 1 :]
+        if r[0] <= 1e-8:
+            continue
+        r_norm = r / r[0]
+        bolge = r_norm[min_lag : min(max_lag, r_norm.size)]
+        if bolge.size < 4:
+            continue
+        en_iyi = int(np.argmax(bolge)) + min_lag
+        if r_norm[en_iyi] >= 0.32:
+            f0_degerleri.append(float(sample_rate) / float(en_iyi))
+
+    return float(np.median(f0_degerleri)) if f0_degerleri else 0.0
+
+
+def _wsola_hassas_zaman_24k(x: np.ndarray, hiz_carpani: float, sr: int = 24000) -> np.ndarray:
+    x = np.asarray(x, dtype=np.float32).flatten()
+    if x.size < 1200 or abs(hiz_carpani - 1.0) < 0.015:
+        return x
+    win = int(sr * 0.030)
+    hop_s = win // 2
+    hop_a = max(1, int(round(hop_s * hiz_carpani)))
+    tol = int(sr * 0.012)
+    hann = np.hanning(win).astype(np.float32)
+    out_frames = int((x.size - win - tol) / max(1, hop_a))
+    if out_frames < 2:
+        return x
+    y = np.zeros(out_frames * hop_s + win, dtype=np.float32)
+    norm = np.zeros(out_frames * hop_s + win, dtype=np.float32)
+    y[:win] += x[:win] * hann
+    norm[:win] += hann
+    son_pos = 0
+    for m in range(1, out_frames):
+        hedef = m * hop_a
+        dogal = son_pos + hop_s
+        if dogal + win <= x.size:
+            ref = x[dogal : dogal + hop_s]
+            a_bas = max(0, hedef - tol)
+            a_son = min(x.size - win, hedef + tol)
+            if a_son > a_bas and float(np.dot(ref, ref)) > 1e-8:
+                kor = np.correlate(x[a_bas : a_son + hop_s], ref, mode="valid")
+                secilen = a_bas + int(np.argmax(kor))
+            else:
+                secilen = min(max(0, hedef), x.size - win)
+        else:
+            secilen = min(max(0, hedef), x.size - win)
+        son_pos = secilen
+        s_pos = m * hop_s
+        y[s_pos : s_pos + win] += x[secilen : secilen + win] * hann
+        norm[s_pos : s_pos + win] += hann
+    gecerli = norm > 1e-4
+    y[gecerli] /= norm[gecerli]
+    son_ind = int(np.where(gecerli)[0][-1]) + 1 if np.any(gecerli) else y.size
+    return y[:son_ind].astype(np.float32)
+
+
+def _omnivoice_yas_ve_hiz_kalibre_et(
+    wav_24k: np.ndarray,
+    instruct_metni: Optional[str],
+    rol_kodu: str,
+    kullanici_hizi: float = 1.0,
+    dil_kodu: str = "tr",
+) -> np.ndarray:
+    veri = np.asarray(wav_24k, dtype=np.float32).flatten()
+    if veri.size < 1600:
+        return veri
+
+    inst = str(instruct_metni or "").lower()
+    kiz_mi = ("kiz" in rol_kodu) or ("kadin" in rol_kodu and "erkek" not in rol_kodu)
+    hedef_tempo_duzeltme = 0.92 if str(dil_kodu or "").lower() in ("ar", "fa") else 0.95
+
+    if "child" in inst:
+        mevcut_f0 = _hizli_medyan_f0_olc_24k(veri, sample_rate=24000)
+        hedef_f0 = 305.0 if kiz_mi else 272.0
+        if 80.0 < mevcut_f0 < (hedef_f0 - 18.0):
+            f_oran = max(1.18, min(1.48, hedef_f0 / mevcut_f0))
+        elif mevcut_f0 <= 80.0:
+            f_oran = 1.32 if kiz_mi else 1.23
+        else:
+            f_oran = 1.05
+
+        if f_oran > 1.03:
+            veri = _yuksek_kalite_resample(veri, int(round(24000 * f_oran)), 24000)
+            veri = _wsola_hassas_zaman_24k(veri, hiz_carpani=(hedef_tempo_duzeltme * 1.03) / f_oran, sr=24000)
+
+        try:
+            hpf_hz = 190.0 if kiz_mi else 170.0
+            sos_hp = signal.butter(2, hpf_hz, btype="highpass", fs=24000, output="sos")
+            if veri.size > 64:
+                veri = signal.sosfiltfilt(sos_hp, veri).astype(np.float32)
+            sos_hi = signal.butter(1, 3400.0, btype="highpass", fs=24000, output="sos")
+            if veri.size > 64:
+                veri = (veri + (0.22 if kiz_mi else 0.16) * signal.sosfiltfilt(sos_hi, veri)).astype(np.float32)
+        except Exception:
+            pass
+        return veri
+
+    if "teenager" in inst:
+        mevcut_f0 = _hizli_medyan_f0_olc_24k(veri, sample_rate=24000)
+        hedef_f0 = 250.0 if kiz_mi else 168.0
+        if 80.0 < mevcut_f0 < (hedef_f0 - 15.0):
+            f_oran = max(1.09, min(1.25, hedef_f0 / mevcut_f0))
+            veri = _yuksek_kalite_resample(veri, int(round(24000 * f_oran)), 24000)
+            veri = _wsola_hassas_zaman_24k(veri, hiz_carpani=hedef_tempo_duzeltme / f_oran, sr=24000)
+        return veri
+
+    if "elderly" in inst:
+        mevcut_f0 = _hizli_medyan_f0_olc_24k(veri, sample_rate=24000)
+        ust_sinir = 195.0 if kiz_mi else 118.0
+        f_oran = 0.90 if (mevcut_f0 == 0.0 or mevcut_f0 > ust_sinir) else 0.95
+        veri = _yuksek_kalite_resample(veri, int(round(24000 * f_oran)), 24000)
+        veri = _wsola_hassas_zaman_24k(veri, hiz_carpani=(hedef_tempo_duzeltme * 0.93) / f_oran, sr=24000)
+        return veri
+
+    if abs(hedef_tempo_duzeltme - 1.0) >= 0.03:
+        veri = _wsola_hassas_zaman_24k(veri, hiz_carpani=hedef_tempo_duzeltme, sr=24000)
+    return veri
+
+
 def studyo_dsp_mastering(
     wav_np: np.ndarray,
     sample_rate: int = 24000,
@@ -1030,6 +1622,7 @@ def studyo_dsp_mastering(
     referans_on_temizlik_mi: bool = False,
     ozel_referans_mi: bool = False,
     dsp_ayar: Optional[Dict[str, Any]] = None,
+    netlik_koruma_modu: bool = False,
 ) -> np.ndarray:
     """
     5-Katmanlı 24kHz Stüdyo DSP Mastering (Anti-Aliasing Sıralamalı):
@@ -1050,6 +1643,12 @@ def studyo_dsp_mastering(
     if not np.all(np.isfinite(audio)):
         audio = np.nan_to_num(audio, nan=0.0, posinf=0.0, neginf=0.0).astype(np.float32)
 
+    if (not referans_on_temizlik_mi) and isinstance(dsp_ayar, dict) and (not bool(dsp_ayar.get("lufs_dengele", True))):
+        tp_raw = float(np.max(np.abs(audio))) if audio.size else 0.0
+        if tp_raw <= 1e-5:
+            return np.array([], dtype=np.float32)
+        return (audio * (0.98 / tp_raw)).astype(np.float32) if tp_raw > 0.98 else audio
+
     audio = audio - np.mean(audio)
 
     if referans_on_temizlik_mi:
@@ -1066,6 +1665,76 @@ def studyo_dsp_mastering(
         if max_r > 1e-6:
             audio = (audio / max_r) * 0.891
         return audio.astype(np.float32)
+
+    if netlik_koruma_modu:
+        # LumaVox saf 24kHz sinyal hattı: Başlangıca fade uygulanmaz, <EOS> ada silici çalıştırılmaz,
+        # tanh doygunluk eklenmez; yalnızca 60 Hz alt-uğultu kesimi ve -50 dBFS nazik kenar kırpma yapılır.
+        dsp_cfg = dsp_ayar or {}
+        nyq_p = sample_rate * 0.5
+        try:
+            sos_hp60 = signal.butter(2, min(60.0, nyq_p * 0.8), btype="highpass", fs=sample_rate, output="sos")
+            if audio.size > 64:
+                audio = signal.sosfiltfilt(sos_hp60, audio).astype(np.float32)
+        except Exception:
+            pass
+
+        lp_kullanici = float(dsp_cfg.get("lp_freq", 11200.0))
+        if lp_kullanici < 10800.0:
+            try:
+                sos_lp_p = signal.butter(2, min(max(6000.0, lp_kullanici), nyq_p * 0.96), btype="lowpass", fs=sample_rate, output="sos")
+                if audio.size > 64:
+                    audio = signal.sosfiltfilt(sos_lp_p, audio).astype(np.float32)
+            except Exception:
+                pass
+
+        # -50 dBFS (0.00316) sessizlik tabanı: cılız/ölü üretimi yükseltip tıslamaya çevirme
+        sessizlik_tabani = 0.00316
+        zarf = np.abs(audio)
+        tepe_p = float(np.max(zarf)) if zarf.size else 0.0
+        if tepe_p <= sessizlik_tabani:
+            return np.array([], dtype=np.float32)
+
+        sesli_ind = np.where(zarf > sessizlik_tabani)[0]
+        if sesli_ind.size > 0:
+            bas_m = max(0, int(sesli_ind[0]) - int(sample_rate * 0.050))
+            son_m = min(audio.size, int(sesli_ind[-1]) + 1 + int(sample_rate * 0.110))
+            if son_m > bas_m + 200:
+                audio = audio[bas_m:son_m].copy()
+
+        # Yalnızca kuyruk -60 dBFS (0.001) üstündeyse son 25 ms'yi yumuşat (tıklamayı önler, son harfi yutmaz)
+        fade_kuyruk = min(int(sample_rate * 0.025), audio.size // 4)
+        if fade_kuyruk > 2 and float(np.max(np.abs(audio[-fade_kuyruk:]))) > 0.001:
+            audio[-fade_kuyruk:] *= 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fade_kuyruk, dtype=np.float32)))
+
+        audio = (audio - float(np.mean(audio))).astype(np.float32)
+
+        if not tek_kelime_mi and bool(dsp_cfg.get("ic_bosluk_sikistir", False)):
+            audio = _cumle_ici_olu_bosluk_sikistir(audio, sample_rate=sample_rate, esik_bosluk_ms=520.0, hedef_nefes_ms=240.0)
+
+        tavan_p = max(0.50, min(0.98, float(dsp_cfg.get("tepe_normalizasyon", 0.891))))
+        lufs_acik = bool(dsp_cfg.get("lufs_dengele", True))
+        if lufs_acik:
+            # Yalnızca uzun (>6 sn) kayıtlarda çok nazik cümle-arası seviyeleme yap; kısa cümlelerin dinamiğine dokunma!
+            if audio.size > int(sample_rate * 6.0):
+                audio = _vs_level_speech_np(audio, sample_rate=sample_rate, window_ms=450.0, amount=0.35, max_gain_db=3.5, smooth_ms=240.0)
+            mevcut_l = itu_bs1770_lufs_olc(audio, sample_rate=sample_rate)
+            hedef_l = float(dsp_cfg.get("hedef_lufs", -18.5))
+            if mevcut_l > -58.0:
+                _ust_k = 1.45 if audio.size < int(sample_rate * 0.400) else 2.05
+                kazanc_l = max(0.40, min(_ust_k, 10.0 ** ((hedef_l - mevcut_l) / 20.0)))
+                audio = (audio * kazanc_l).astype(np.float32)
+            else:
+                audio = ((audio / max(1e-6, float(np.max(np.abs(audio))))) * min(tavan_p, 0.794)).astype(np.float32)
+            audio = _vs_peak_limit_np(audio, sample_rate=sample_rate, tavan_genlik=tavan_p, lookahead_ms=5.0, release_ms=40.0)
+        else:
+            # Saf (Raw) VoiceStudio modu: -2.0 dBFS (0.794) doğrusal tepe normalizasyonu
+            son_tp = float(np.max(np.abs(audio)))
+            if son_tp > sessizlik_tabani:
+                audio = (audio * (min(tavan_p, 0.794) / son_tp)).astype(np.float32)
+
+        kuyruk_pad = np.zeros(int(sample_rate * 0.080), dtype=np.float32)
+        return np.concatenate([audio, kuyruk_pad]).astype(np.float32)
+
 
     dsp_ayar = dsp_ayar or {}
     hp_istek = float(dsp_ayar.get("hp_freq", 75.0))
@@ -1110,10 +1779,11 @@ def studyo_dsp_mastering(
     rms = np.sqrt(np.convolve(kare_pad, kernel, mode="valid")[:audio.size] + 1e-12)
     peak_rms = float(np.max(rms)) if np.max(rms) > 1e-6 else 1.0
 
-    if gate_katsayi > 0.005:
+    if gate_katsayi > 0.005 and not netlik_koruma_modu:
         gate_esigi = peak_rms * min(0.026, gate_katsayi)
         ham_oran = np.clip((rms - gate_esigi * 0.25) / (gate_esigi * 0.75 + 1e-9), 0.0, 1.0)
-        kazanc = 0.15 + 0.85 * (ham_oran ** 1.25)
+        _taban = 0.65 if netlik_koruma_modu else 0.15
+        kazanc = _taban + (1.0 - _taban) * (ham_oran ** 1.15)
         yumusatma_penceresi = max(1, min(int(sample_rate * 0.050), max(1, audio.size // 2)))
         yarim_y = yumusatma_penceresi // 2
         kazanc_pad = np.pad(kazanc, (yarim_y, yumusatma_penceresi - 1 - yarim_y), mode="edge")
@@ -1155,6 +1825,35 @@ def studyo_dsp_mastering(
                 kesim_ind = max(0, ikinci_b - int(sample_rate * 0.018))
                 audio[:kesim_ind] = 0.0
                 rms[:kesim_ind] = 0.0
+                adalar = adalar[1:]
+
+        # 3B. Cümle Sonundaki Kopuk <EOS> Hayalet Ses / Nefes Adacığını Temizle (Son Harfi Korur!)
+        for _ in range(2):
+            if len(adalar) < 2:
+                break
+            son_b, son_s = adalar[-1]
+            _, onceki_s = adalar[-2]
+            ana_govde_sn = (onceki_s - adalar[0][0]) / float(sample_rate)
+            son_bosluk_sn = (son_b - onceki_s) / float(sample_rate)
+            son_sure_sn = (son_s - son_b) / float(sample_rate)
+            son_enerji = float(np.max(rms[son_b:son_s]))
+            if (
+                ana_govde_sn >= 0.65
+                and son_bosluk_sn >= 0.140
+                and son_sure_sn <= 0.520
+                and son_enerji < (peak_rms * 0.58)
+            ):
+                kesim_son = min(audio.size, onceki_s + int(sample_rate * 0.045))
+                k_fade = min(int(sample_rate * 0.025), max(1, kesim_son - onceki_s))
+                if k_fade > 1:
+                    audio[kesim_son - k_fade : kesim_son] *= 0.5 * (
+                        1.0 + np.cos(np.linspace(0.0, math.pi, k_fade, dtype=np.float32))
+                    )
+                audio[kesim_son:] = 0.0
+                rms[kesim_son:] = 0.0
+                adalar.pop()
+            else:
+                break
 
     # 4. Asimetrik Başlangıç (RMS Tabanlı Hışırtı Korumalı) ve Bitiş (Son Harf Korumalı) Kırpma
     abs_audio = np.abs(audio)
@@ -1164,7 +1863,12 @@ def studyo_dsp_mastering(
     # Başlangıç noktasını cılız hışırtı pikinden değil, gerçek konuşma RMS enerjisinden (%7.5) yakala
     bas_rms_indisler = np.where(rms > (peak_rms * 0.075))[0]
     bas_indisler = bas_rms_indisler if bas_rms_indisler.size > 0 else np.where(abs_audio > (peak * bas_aktif_esik))[0]
-    son_indisler = np.where(abs_audio > (peak * hassas_son_esik))[0]
+    if netlik_koruma_modu:
+        son_indisler = np.where((rms > (peak_rms * 0.032)) | (abs_audio > (peak * 0.014)))[0]
+        if son_indisler.size == 0:
+            son_indisler = np.where(abs_audio > (peak * hassas_son_esik))[0]
+    else:
+        son_indisler = np.where(abs_audio > (peak * hassas_son_esik))[0]
 
     if bas_indisler.size > 0 and son_indisler.size > 0:
         bas_pay = int(sample_rate * max(0.025, min(0.095, bas_pay_sn)))
@@ -1178,6 +1882,9 @@ def studyo_dsp_mastering(
             if giris_yumusat_n > 0:
                 audio[:giris_yumusat_n] *= 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, giris_yumusat_n, dtype=np.float32)))
 
+    if not tek_kelime_mi and bool(dsp_ayar.get("ic_bosluk_sikistir", True)):
+        audio = _cumle_ici_olu_bosluk_sikistir(audio, sample_rate=sample_rate)
+
     # 4. Harmonik Sıcaklık (%65 Dry + %35 Wet Tanh Drive: 1.00 - 1.18) — Low-Pass Filtreden ÖNCE uygulanır!
     max_deger = float(np.max(np.abs(audio)))
     # Model konuşma yerine sadece cılız bir 'tık' veya dip gürültüsü (< 0.008) ürettiyse bunu 400x yükseltip patlatma!
@@ -1185,19 +1892,32 @@ def studyo_dsp_mastering(
         return np.array([], dtype=np.float32)
     if max_deger > 1e-6:
         audio = audio / max_deger
-        etkin_drive = min(1.18, max(1.0, drive))
-        if etkin_drive > 1.01:
-            wet = np.tanh(audio * etkin_drive) / np.tanh(etkin_drive)
-            audio = (0.65 * audio + 0.35 * wet).astype(np.float32)
-
-    # 5. Anti-Aliasing 2. Derece Butterworth Low-Pass Filtre + Tanh Sonrası DC Offset Temizliği
-    try:
-        lp_freq = min(max(6000.0, lp_istek), nyq * 0.96)
-        sos_lp = signal.butter(2, lp_freq, btype="lowpass", fs=sample_rate, output="sos")
-        if audio.size > 3 * (2 * len(sos_lp) + 1):
-            audio = signal.sosfiltfilt(sos_lp, audio).astype(np.float32)
-    except Exception:
-        pass
+        if netlik_koruma_modu:
+            # Fabrika değerlerinde sesi boğma; ancak uzman kullanıcı 3. sekmede Drive > 1.08 veya LPF < 10800 Hz seçtiyse uygula
+            if drive > 1.08:
+                etkin_d = min(1.18, float(drive))
+                wet = np.tanh(audio * etkin_d) / np.tanh(etkin_d)
+                audio = (0.72 * audio + 0.28 * wet).astype(np.float32)
+            try:
+                if lp_istek < 10800.0:
+                    lp_freq = min(max(6000.0, lp_istek), nyq * 0.96)
+                    sos_lp = signal.butter(2, lp_freq, btype="lowpass", fs=sample_rate, output="sos")
+                    if audio.size > 3 * (2 * len(sos_lp) + 1):
+                        audio = signal.sosfiltfilt(sos_lp, audio).astype(np.float32)
+            except Exception:
+                pass
+        else:
+            etkin_drive = min(1.18, max(1.0, drive))
+            if etkin_drive > 1.01:
+                wet = np.tanh(audio * etkin_drive) / np.tanh(etkin_drive)
+                audio = (0.65 * audio + 0.35 * wet).astype(np.float32)
+            try:
+                lp_freq = min(max(6000.0, lp_istek), nyq * 0.96)
+                sos_lp = signal.butter(2, lp_freq, btype="lowpass", fs=sample_rate, output="sos")
+                if audio.size > 3 * (2 * len(sos_lp) + 1):
+                    audio = signal.sosfiltfilt(sos_lp, audio).astype(np.float32)
+            except Exception:
+                pass
     audio = (audio - float(np.mean(audio))).astype(np.float32)
 
     # 6. Kosinüs Eğrili (Raised-Cosine) Giriş (Fade-In) ve Doğal Çıkış (Fade-Out)
@@ -1211,45 +1931,86 @@ def studyo_dsp_mastering(
         cikis_egrisi = 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, son_fade_n, dtype=np.float32)))
         audio[-son_fade_n:] *= cikis_egrisi
 
-    son_max = float(np.max(np.abs(audio)))
-    if son_max > 1e-6:
-        audio = (audio / son_max) * tepe_norm
+    hedef_lufs_degeri = float(dsp_ayar.get("hedef_lufs", -18.5))
+    lufs_aktif_mi = bool(dsp_ayar.get("lufs_dengele", True))
+    audio = _lufs_ve_tavan_dengele(
+        audio,
+        sample_rate=sample_rate,
+        hedef_lufs=hedef_lufs_degeri,
+        tavan_genlik=tepe_norm,
+        lufs_aktif=lufs_aktif_mi,
+    )
 
     kapanis_sessizligi = np.zeros(int(sample_rate * 0.120), dtype=np.float32)
     audio = np.concatenate([audio, kapanis_sessizligi]).astype(np.float32)
     return audio
 
 
-def referans_sesi_on_temizle(orijinal_wav_yolu: str | Path) -> str:
+_NATIVE_ROLE_ANCHOR_TEXTS: Dict[str, str] = {
+    "tr": "Merhaba, bugünkü eğitim dersimize hoş geldiniz. Şimdi konuyu sakin, anlaşılır ve doğal bir sesle birlikte inceleyelim.",
+    "en": "Welcome to our studio lesson today. Let us explore each topic together with a calm, warm, and natural voice.",
+    "es": "Bienvenidos a nuestra clase de hoy. Vamos a repasar cada tema juntos con una voz clara, cálida y muy natural.",
+    "fa": "سلام و خوش آمدید به درس امروز ما. بیایید با صدایی آرام، روشن و کاملاً طبیعی مطالب را مرور کنیم.",
+    "fr": "Bienvenue dans notre leçon d'aujourd'hui. Découvrons ensemble chaque sujet avec une voix claire, douce et naturelle.",
+    "de": "Willkommen zu unserer heutigen Unterrichtsstunde. Lassen Sie uns jedes Thema gemeinsam mit einer klaren und natürlichen Stimme entdecken.",
+}
+
+
+def _yerel_dil_kuru_referans_hazirla(dil_kodu: str, rol_kodu: str) -> Optional[str]:
+    dil = str(dil_kodu or "tr").strip().lower()
+    if dil == "ar" or dil not in _NATIVE_ROLE_ANCHOR_TEXTS:
+        return None
+    rol = str(rol_kodu or "ref_erkek_1").strip().lower()
+    anchor_dir = BASE_DIR / "cache" / "native_role_anchors"
+    anchor_dir.mkdir(parents=True, exist_ok=True)
+    hedef_wav = anchor_dir / f"dry_{dil}_{rol}.wav"
+    if hedef_wav.exists() and hedef_wav.stat().st_size > 12000:
+        return str(hedef_wav)
+
+    try:
+        import asyncio
+        import edge_tts
+        ayar = edge_ses_sec(dil, rol)
+        gecici_mp3 = anchor_dir / f"_tmp_{dil}_{rol}_{uuid.uuid4().hex[:6]}.mp3"
+
+        async def _uret() -> None:
+            comm = edge_tts.Communicate(
+                text=_NATIVE_ROLE_ANCHOR_TEXTS[dil],
+                voice=ayar["voice"],
+                rate="+0%",
+                pitch="+0Hz",
+            )
+            await comm.save(str(gecici_mp3))
+
+        asyncio.run(_uret())
+        if gecici_mp3.exists() and gecici_mp3.stat().st_size > 2000:
+            veri = _ses_dosyasini_guvenli_oku_np(str(gecici_mp3), hedef_sr=24000)
+            try:
+                gecici_mp3.unlink()
+            except OSError:
+                pass
+            if veri.size > 4800:
+                veri = (veri - float(np.mean(veri))).astype(np.float32)
+                tp = float(np.max(np.abs(veri)))
+                if tp > 1e-4:
+                    veri = (veri * (0.78 / tp)).astype(np.float32)
+                sf.write(str(hedef_wav), veri, 24000, subtype="PCM_16")
+                return str(hedef_wav)
+    except Exception:
+        pass
+    return None
+
+
+def referans_sesi_on_temizle(orijinal_wav_yolu: str | Path, metin_var_mi: Optional[bool] = None) -> str:
     orijinal_yol = Path(orijinal_wav_yolu)
     if not orijinal_yol.exists():
-        alternatif = BASE_DIR / orijinal_yol.name
-        assets_alternatif = BASE_DIR / "assets" / "voices" / orijinal_yol.name
-        if assets_alternatif.exists():
-            orijinal_yol = assets_alternatif
-        ozel_alternatif = BASE_DIR / "referans_sesler_ozel" / orijinal_yol.name
-        if alternatif.exists():
-            orijinal_yol = alternatif
-        elif ozel_alternatif.exists():
-            orijinal_yol = ozel_alternatif
-        else:
-            # Eğer 8 yerleşik sesten biri diskte eksikse çökme yerine mevcut yerleşik sese (ref_erkek_1 / ref_kadin_1) zarif geçiş yap
-            isim_kucuk = orijinal_yol.name.lower()
-            yedek_ad = ANA_REF_KADIN if ("kadin" in isim_kucuk or "kiz" in isim_kucuk) else ANA_REF_ERKEK
-            yedek_yol = BASE_DIR / yedek_ad
-            if yedek_yol.exists():
-                print(f"   ℹ️ '{orijinal_yol.name}' bulunamadı, yerleşik yedek ses kullanılıyor: '{yedek_ad}'")
-                orijinal_yol = yedek_yol
-            else:
-                raise FileNotFoundError(
-                    f"Seçilen referans ses dosyası bulunamadı: '{orijinal_yol.name}'. "
-                    "Lütfen '2. Referans Sesler' sekmesinden ses dosyasını kontrol edin."
-                )
+        raise FileNotFoundError(f"Referans ses dosyası bulunamadı: {orijinal_yol}")
 
     orijinal_yol = orijinal_yol.resolve()
     yerlesik_mi = yerlesik_ref_ses_mi(orijinal_yol)
+    etkin_metin_var = bool(referans_ses_metnini_cozumle(orijinal_yol).strip()) if metin_var_mi is None else bool(metin_var_mi)
     stat = orijinal_yol.stat()
-    kimlik_imzasi = f"{orijinal_yol}|{stat.st_mtime_ns}|{stat.st_size}|v8|{int(yerlesik_mi)}"
+    kimlik_imzasi = f"{orijinal_yol}|{stat.st_mtime_ns}|{stat.st_size}|v11_smart|{int(yerlesik_mi)}|{int(etkin_metin_var)}"
     kisa_hash = hashlib.sha1(kimlik_imzasi.encode("utf-8")).hexdigest()[:12]
 
     REF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -1276,19 +2037,54 @@ def referans_sesi_on_temizle(orijinal_wav_yolu: str | Path) -> str:
 
     if veri.ndim > 1:
         veri = np.mean(veri, axis=-1)
+    veri = np.asarray(veri, dtype=np.float32).flatten()
     hedef_sr = 24000
-    if sr != hedef_sr:
+    if sr != hedef_sr and veri.size > 0:
         veri = _yuksek_kalite_resample(veri, sr, hedef_sr)
 
-    temiz_veri = studyo_dsp_mastering(
-        veri,
-        sample_rate=hedef_sr,
-        tek_kelime_mi=False,
-        referans_on_temizlik_mi=True,
-        ozel_referans_mi=(not yerlesik_mi),
-    )
-    sf.write(str(hedef_cache_yol), temiz_veri, hedef_sr, subtype="PCM_16")
+    if veri.size > 64:
+        veri = (veri - float(np.mean(veri))).astype(np.float32)
+
+    tepe = float(np.max(np.abs(veri))) if veri.size else 0.0
+    if tepe > 1e-4:
+        for esik_db in (-50.0, -60.0, -70.0):
+            esik_lin = max(10.0 ** (esik_db / 20.0), tepe * 0.008)
+            aktif = np.where(np.abs(veri) > esik_lin)[0]
+            if aktif.size > 0:
+                b_i = max(0, int(aktif[0]) - int(hedef_sr * 0.080))
+                s_i = min(veri.size, int(aktif[-1]) + int(hedef_sr * 0.160))
+                if (s_i - b_i) >= min(veri.size, int(hedef_sr * 0.50)):
+                    veri = veri[b_i:s_i].copy()
+                    break
+
+        if not yerlesik_mi and veri.size > int(hedef_sr * 1.2):
+            veri = _ozel_referans_ses_ic_bosluk_sikistir(veri, sample_rate=hedef_sr, metin_var_mi=etkin_metin_var)
+
+        yeni_tepe = float(np.max(np.abs(veri)))
+        if 0.003 < yeni_tepe < 0.08:
+            veri = (veri * (0.45 / yeni_tepe)).astype(np.float32)
+        elif yeni_tepe > 0.891:
+            veri = (veri * (0.891 / yeni_tepe)).astype(np.float32)
+
+        fade_n = min(int(hedef_sr * 0.015), veri.size // 8)
+        if fade_n > 2:
+            veri[:fade_n] *= 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+            veri[-fade_n:] *= 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+
+    veri = np.clip(veri, -0.99, 0.99).astype(np.float32)
+    sf.write(str(hedef_cache_yol), veri, hedef_sr, subtype="PCM_16")
     return str(hedef_cache_yol)
+
+
+def _kayit_atempo_hesapla(motor_tipi: str, istenen_hiz: float) -> float:
+    h = float(istenen_hiz)
+    if motor_tipi == "SPARK_ARABIC":
+        if 0.88 <= h <= 0.97:
+            return 1.0
+        return round(max(0.55, min(1.35, h / 0.92)), 3)
+    if motor_tipi in ("CHATTERBOX_MULTI", "MMS_TTS_FA"):
+        return round(max(0.55, min(1.35, h)), 3)
+    return 1.0
 
 
 def sesi_diske_kaydet(
@@ -1297,32 +2093,39 @@ def sesi_diske_kaydet(
     sample_rate: int = 24000,
     hiz: float = 1.0,
     wav_formatini_zorla: bool = False,
+    wav_hassasiyeti: str = "PCM_16",
 ) -> bool:
     cikti_str = str(cikti_yolu)
     hedef_dir = os.path.dirname(os.path.abspath(cikti_str))
     os.makedirs(hedef_dir, exist_ok=True)
 
+    gecerli_alt_tipler = {"PCM_16": ("PCM_16", "pcm_s16le"), "PCM_24": ("PCM_24", "pcm_s24le"), "FLOAT": ("FLOAT", "pcm_f32le")}
+    sf_subtype, ff_codec = gecerli_alt_tipler.get(str(wav_hassasiyeti or "PCM_16").upper(), ("PCM_16", "pcm_s16le"))
+
+    temiz_np = np.asarray(wav_np, dtype=np.float32).flatten()
+    if temiz_np.size > 0:
+        temiz_np = np.clip(np.nan_to_num(temiz_np, nan=0.0, posinf=0.0, neginf=0.0), -0.999, 0.999).astype(np.float32)
+
     wav_istendi = wav_formatini_zorla or cikti_str.lower().endswith(".wav")
     ffmpeg_var = bool(shutil.which("ffmpeg"))
-    hiz_degisimi_var = (hiz < 0.88 or hiz > 1.03) and (0.75 <= hiz <= 1.25)
+    hiz_degisimi_var = (abs(float(hiz) - 1.0) >= 0.025) and (0.50 <= float(hiz) <= 1.40)
 
     benzersiz_ek = uuid.uuid4().hex[:8]
     gecici_wav = f"{cikti_str}.{benzersiz_ek}.tmp.wav"
 
-    if wav_istendi and not hiz_degisimi_var:
-        sf.write(gecici_wav, wav_np, sample_rate, subtype="PCM_16")
-        os.replace(gecici_wav, cikti_str)
-        return True
-
-    if not ffmpeg_var and wav_istendi:
-        sf.write(gecici_wav, wav_np, sample_rate, subtype="PCM_16")
+    if wav_istendi and (not hiz_degisimi_var or not ffmpeg_var):
+        yaz_np = temiz_np
+        if sf_subtype == "PCM_16" and yaz_np.size > 0:
+            _rng_d = np.random.default_rng(int(yaz_np.size) & 0xFFFFFFFF)
+            yaz_np = np.clip(yaz_np + (_rng_d.random(yaz_np.size, dtype=np.float32) - _rng_d.random(yaz_np.size, dtype=np.float32)) * (1.0 / 32768.0), -0.999, 0.999)
+        sf.write(gecici_wav, yaz_np, sample_rate, subtype=sf_subtype)
         os.replace(gecici_wav, cikti_str)
         return True
 
     if not ffmpeg_var and not wav_istendi:
         try:
             gecici_mp3 = f"{cikti_str}.{benzersiz_ek}.tmp.mp3"
-            sf.write(gecici_mp3, wav_np, sample_rate, format="MP3")
+            sf.write(gecici_mp3, temiz_np, sample_rate, format="MP3")
             os.replace(gecici_mp3, cikti_str)
             return True
         except Exception:
@@ -1331,18 +2134,14 @@ def sesi_diske_kaydet(
                 "Lütfen çıktı formatını 'WAV' seçin veya 'Modeller & Kurulum' ekranından FFmpeg kurun."
             )
 
-    sf.write(gecici_wav, wav_np, sample_rate, subtype="PCM_16")
+    sf.write(gecici_wav, temiz_np, sample_rate, subtype="FLOAT")
     try:
-        filtre_zinciri = []
+        komut = ["ffmpeg", "-y", "-i", gecici_wav]
         if hiz_degisimi_var:
-            filtre_zinciri.append(f"atempo={hiz:.2f}")
-        # level=0 tüm FFmpeg sürümleriyle uyumludur (level=disabled bazı sürümlerde boolean hatası verir)
-        filtre_zinciri.append("alimiter=limit=0.891:attack=5:release=50:level=0")
-
-        komut = ["ffmpeg", "-y", "-i", gecici_wav, "-af", ",".join(filtre_zinciri)]
+            komut += ["-af", f"atempo={hiz:.2f}"]
         if wav_istendi:
             gecici_hedef = f"{cikti_str}.{benzersiz_ek}.out.wav"
-            komut += ["-ar", str(sample_rate), "-ac", "1", "-sample_fmt", "s16", gecici_hedef]
+            komut += ["-ar", str(sample_rate), "-ac", "1", "-c:a", ff_codec, gecici_hedef]
         else:
             gecici_hedef = f"{cikti_str}.{benzersiz_ek}.out.mp3"
             komut += ["-ar", str(sample_rate), "-ac", "1", "-b:a", "192k", "-write_xing", "0", gecici_hedef]
@@ -1360,12 +2159,12 @@ def sesi_diske_kaydet(
             if os.path.exists(gecici_wav):
                 os.remove(gecici_wav)
             return True
-        else:
-            if wav_istendi and os.path.exists(gecici_wav):
-                os.replace(gecici_wav, cikti_str)
-                return True
-            hata_detay = (res.stderr or "")[-200:].strip()
-            raise RuntimeError(f"FFmpeg ses dönüştürme hatası: {hata_detay}")
+        if wav_istendi and os.path.exists(gecici_wav):
+            sf.write(gecici_wav, temiz_np, sample_rate, subtype=sf_subtype)
+            os.replace(gecici_wav, cikti_str)
+            return True
+        hata_detay = (res.stderr or "")[-200:].strip()
+        raise RuntimeError(f"FFmpeg ses dönüştürme hatası: {hata_detay}")
     finally:
         for p in [gecici_wav, f"{cikti_str}.{benzersiz_ek}.out.wav", f"{cikti_str}.{benzersiz_ek}.out.mp3"]:
             if os.path.exists(p):
@@ -1436,8 +2235,9 @@ def sesleri_studyo_kalitesinde_birlestir(
     girdi_dosyalari: List[str | Path],
     cikti_dosyasi: str | Path,
     bosluk_ms: int = 260,
-    mikro_fade_ms: int = 25,
+    mikro_fade_ms: int = 28,
     birlestirilmis_seviye_dengele: bool = True,
+    wav_hassasiyeti: str = "PCM_16",
 ) -> bool:
     if not girdi_dosyalari:
         return False
@@ -1456,53 +2256,48 @@ def sesleri_studyo_kalitesinde_birlestir(
             if veri.size == 0:
                 continue
 
-            # DSP sonundaki 120ms standart kuyruk sessizliğini kırp ki hedef bosluk_ms çift sayılmasın (CLAUDE.pdf & GENSPARK.pdf)
             abs_v = np.abs(veri)
             tepe_v = float(np.max(abs_v)) if np.max(abs_v) > 1e-6 else 1.0
-            aktif_ind = np.where(abs_v > (tepe_v * 0.004))[0]
+            aktif_ind = np.where(abs_v > max(0.008, tepe_v * 0.012))[0]
             if aktif_ind.size > 0:
-                son_kuyruk = min(veri.size, int(aktif_ind[-1]) + int(hedef_sr * 0.045))
-                veri = veri[:son_kuyruk]
+                bas_k = 0 if i == 0 else max(0, int(aktif_ind[0]) - int(hedef_sr * 0.035))
+                son_k = min(veri.size, int(aktif_ind[-1]) + int(hedef_sr * 0.040))
+                if son_k > bas_k + 400:
+                    veri = veri[bas_k:son_k].copy()
 
-            # Duygusal vurgu kontrastını ezmeden aktif konuşma (gated RMS) tabanlı nazik seviye dengeleme
-            if birlestirilmis_seviye_dengele and veri.size > 200:
-                aktif_ornekler = veri[abs_v[:veri.size] > (tepe_v * 0.06)]
-                rms_kaynak = aktif_ornekler if aktif_ornekler.size > 100 else veri
-                rms = float(np.sqrt(np.mean(rms_kaynak ** 2) + 1e-12))
-                hedef_rms = 0.165
-                if rms > 1e-4:
-                    kazanc = max(0.75, min(1.35, hedef_rms / rms))
-                    veri = veri * kazanc
-                tepe = float(np.max(np.abs(veri)))
-                if tepe > 0.891:
-                    veri = (veri / tepe) * 0.891
+            if birlestirilmis_seviye_dengele and veri.size > 400:
+                veri = _lufs_ve_tavan_dengele(veri, sample_rate=hedef_sr, hedef_lufs=-18.5, tavan_genlik=0.891)
 
             fade_n = min(int(hedef_sr * (float(mikro_fade_ms) / 1000.0)), veri.size // 4)
             if fade_n > 0:
-                giris_e = 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
-                cikis_e = 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
-                veri[:fade_n] *= giris_e
-                veri[-fade_n:] *= cikis_e
+                veri[:fade_n] *= 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+                veri[-fade_n:] *= 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
 
             parcalar.append(veri.astype(np.float32))
             if i < len(girdi_dosyalari) - 1 and baz_bosluk_sn > 0.0:
-                # Robotik sabit bekleme yerine ±%12 deterministik doğal insan nefes varyansı (Jitter — CLAUDE.pdf & GEMINI.pdf)
                 hash_deger = int(hashlib.sha1(f"{dosya_str}|{i}".encode("utf-8")).hexdigest()[:6], 16)
-                jitter_orani = ((hash_deger % 241) - 120) / 1000.0  # -0.12 ile +0.12 arası
-                cumle_sure_faktoru = 1.06 if veri.size > (hedef_sr * 3.2) else 1.0
+                jitter_orani = ((hash_deger % 201) - 100) / 1000.0
+                cumle_sure_faktoru = 1.05 if veri.size > (hedef_sr * 3.2) else 1.0
                 etkin_bosluk_sn = max(0.080, baz_bosluk_sn * (1.0 + jitter_orani) * cumle_sure_faktoru)
-                parcalar.append(np.zeros(int(hedef_sr * etkin_bosluk_sn), dtype=np.float32))
+                parcalar.append(
+                    _oda_nefesi_boslugu_uret(veri, int(hedef_sr * etkin_bosluk_sn), sample_rate=hedef_sr, tohum=hash_deger)
+                )
 
         if not parcalar:
             return False
 
         parcalar.append(np.zeros(int(hedef_sr * 0.120), dtype=np.float32))
         birlesik_ses = np.concatenate(parcalar).astype(np.float32)
-        genel_tepe = float(np.max(np.abs(birlesik_ses)))
-        if genel_tepe > 0.891:
-            birlesik_ses = (birlesik_ses / genel_tepe) * 0.891
+        if birlestirilmis_seviye_dengele:
+            birlesik_ses = _lufs_ve_tavan_dengele(birlesik_ses, sample_rate=hedef_sr, hedef_lufs=-18.5, tavan_genlik=0.891)
 
-        kaydedildi = sesi_diske_kaydet(birlesik_ses, cikti_yolu=str(cikti_dosyasi), sample_rate=hedef_sr, hiz=1.0)
+        kaydedildi = sesi_diske_kaydet(
+            birlesik_ses,
+            cikti_yolu=str(cikti_dosyasi),
+            sample_rate=hedef_sr,
+            hiz=1.0,
+            wav_hassasiyeti=wav_hassasiyeti,
+        )
         return bool(kaydedildi and os.path.exists(str(cikti_dosyasi)) and os.path.getsize(str(cikti_dosyasi)) > 1000)
     except Exception as e:
         print(f"   ⚠️ Stüdyo ses birleştirme hatası: {e}")
@@ -1584,12 +2379,20 @@ class MuallimunStudyoSesMotoru:
         self.xtts_model = None
         self.chatterbox_model = None
         self.kokoro_pipelines: Dict[str, Any] = {}
+        self.mms_fa_model = None
+        self.mms_fa_tokenizer = None
+        self.omnivoice_sidecar = OmniVoiceSidecarManager(log_fn=self._log)
+        self._aktif_omnivoice_instruct: Optional[str] = None
+        self._aktif_omnivoice_steps: int = 32
+        self._omnivoice_tasarim_capalari: Dict[str, Tuple[str, str]] = {}
+        self._son_uretilen_akustik_metin: str = ""
         self.latent_onbellek: Dict[str, Any] = {}
         self._audio_token_cache: Dict[Any, Tuple[torch.Tensor, torch.Tensor]] = {}
         self._active_ref_key: Optional[str] = None
         self.log_callback = log_callback
         self._durdur_event = threading.Event()
         self.son_hata_mesaji: str = ""
+        self.son_kullanilan_tohum: int = 0
 
         self.aktif_kademe_kodu = "PRO_STUDYO_12GB_USTU"
         self.dusuk_vram_modu = False
@@ -1626,21 +2429,14 @@ class MuallimunStudyoSesMotoru:
         self._log("=" * 68)
 
         if self.motor_tipi == "FAST_DIRECT_TTS":
-            self._log("⚡ 'Hızlı Direkt Neural TTS (Çevrimiçi 24kHz + Stüdyo DSP)' hazır! (VRAM: 0 MB)")
+            self._log("⚡ Hızlı Direkt Neural TTS hazır! (VRAM: 0 MB)")
             return
-
         if self.motor_tipi == "XTTS_STUDIO":
             self._xtts_motorunu_yukle()
             return
-
-        if self.motor_tipi == "CHATTERBOX_MULTI":
-            self._log("🎭 Chatterbox Multilingual hazır (ilk sentezde NVIDIA CUDA/CPU üzerine yüklenecek).")
+        if self.motor_tipi in ("OMNIVOICE_DESIGN", "CHATTERBOX_MULTI", "KOKORO_82M", "MMS_TTS_FA"):
+            self._log(f"🎛️ {self.motor_tipi} seçildi (ilk sentezde belleğe yüklenecek).")
             return
-
-        if self.motor_tipi == "KOKORO_82M":
-            self._log("⚡ Kokoro-82M hazır (CPU dostu / NVIDIA hızlandırmalı, ilk sentezde yüklenecek).")
-            return
-
         self._spark_motorunu_yukle()
 
     @property
@@ -1653,6 +2449,24 @@ class MuallimunStudyoSesMotoru:
             self._durdur_event.set()
         else:
             self._durdur_event.clear()
+
+    def _tohum_uygula(self, tohum: Optional[int] = None, parca_ofset: int = 0) -> int:
+        if tohum is not None and int(tohum) > 0:
+            baz = int(tohum)
+        else:
+            baz = random.SystemRandom().randint(100_000, 999_999_999)
+        if parca_ofset == 0:
+            self.son_kullanilan_tohum = baz
+        etkin = (baz + max(0, int(parca_ofset))) % 2_147_483_647
+        random.seed(etkin)
+        np.random.seed(etkin % (2**32 - 1))
+        torch.manual_seed(etkin)
+        if torch.cuda.is_available():
+            try:
+                torch.cuda.manual_seed_all(etkin)
+            except Exception:
+                pass
+        return baz
 
     def durdur(self) -> None:
         self._durdur_event.set()
@@ -1690,10 +2504,32 @@ class MuallimunStudyoSesMotoru:
 
             if not sadece_pasif_modelleri or self.motor_tipi != "CHATTERBOX_MULTI":
                 if getattr(self, "chatterbox_model", None) is not None:
+                    for _sub in ("t3", "s3gen", "ve"):
+                        _m_sub = getattr(self.chatterbox_model, _sub, None)
+                        if _m_sub is not None and hasattr(_m_sub, "to"):
+                            try:
+                                _m_sub.to("cpu")
+                            except Exception:
+                                pass
                     self.chatterbox_model = None
             if not sadece_pasif_modelleri or self.motor_tipi != "KOKORO_82M":
                 if getattr(self, "kokoro_pipelines", None):
                     self.kokoro_pipelines.clear()
+            if not sadece_pasif_modelleri or self.motor_tipi != "OMNIVOICE_DESIGN":
+                for _cp_yol, _ in list(getattr(self, "_omnivoice_tasarim_capalari", {}).values()):
+                    try:
+                        if _cp_yol and os.path.exists(_cp_yol):
+                            os.remove(_cp_yol)
+                    except OSError:
+                        pass
+                if hasattr(self, "_omnivoice_tasarim_capalari"):
+                    self._omnivoice_tasarim_capalari.clear()
+                if getattr(self, "omnivoice_sidecar", None) is not None:
+                    self.omnivoice_sidecar.durdur()
+            if not sadece_pasif_modelleri or self.motor_tipi != "MMS_TTS_FA":
+                if getattr(self, "mms_fa_model", None) is not None:
+                    self.mms_fa_model = None
+                    self.mms_fa_tokenizer = None
 
             gc.collect()
             if torch.cuda.is_available():
@@ -1709,15 +2545,23 @@ class MuallimunStudyoSesMotoru:
 
     def aktif_motoru_degistir(self, yeni_motor_tipi: str) -> None:
         hedef = yeni_motor_tipi if yeni_motor_tipi in GLOBAL_ENGINE_IDS else "SPARK_ARABIC"
-        with self._sentez_kilidi:
-            if hedef != self.motor_tipi:
+        if hedef == self.motor_tipi:
+            return
+        if self._sentez_kilidi.acquire(timeout=0.35):
+            try:
                 self.motor_tipi = hedef
                 self.bosalt(sadece_pasif_modelleri=True)
+            finally:
+                self._sentez_kilidi.release()
+        else:
+            self.motor_tipi = hedef
 
     def _chatterbox_motorunu_yukle(self) -> bool:
         with self._sentez_kilidi:
             if getattr(self, "chatterbox_model", None) is not None:
                 return True
+            self.motor_tipi = "CHATTERBOX_MULTI"
+            self.bosalt(sadece_pasif_modelleri=True)
             try:
                 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
                 self._log(f"🎭 Chatterbox Multilingual ({self.device.upper()}) yükleniyor...")
@@ -1735,7 +2579,11 @@ class MuallimunStudyoSesMotoru:
 
     def _kokoro_pipeline_getir(self, dil_kodu: str):
         with self._sentez_kilidi:
-            lang_code = str(sentez_dili_bilgisi(dil_kodu).get("kokoro") or "a")
+            ham_k = sentez_dili_bilgisi(dil_kodu).get("kokoro")
+            if not ham_k:
+                self.son_hata_mesaji = f"Kokoro-82M '{dil_kodu.upper()}' dilini desteklemiyor (Yalnızca EN, ES, FR)."
+                return None
+            lang_code = str(ham_k)
             if lang_code in self.kokoro_pipelines:
                 return self.kokoro_pipelines[lang_code]
             try:
@@ -1753,6 +2601,101 @@ class MuallimunStudyoSesMotoru:
             except Exception as e:
                 self.son_hata_mesaji = f"Kokoro-82M yükleme hatası: {e}"
                 return None
+
+    def _mms_fa_motorunu_yukle(self) -> bool:
+        with self._sentez_kilidi:
+            if getattr(self, "mms_fa_model", None) is not None and getattr(self, "mms_fa_tokenizer", None) is not None:
+                return True
+            try:
+                from transformers import AutoTokenizer, VitsModel
+                self._log(f"🇮🇷 Meta MMS-TTS Farsça ({self.device.upper()}) yükleniyor...")
+                self.mms_fa_tokenizer = AutoTokenizer.from_pretrained("facebook/mms-tts-fas")
+                self.mms_fa_model = VitsModel.from_pretrained("facebook/mms-tts-fas").to(self.device)
+                self.mms_fa_model.eval()
+                return True
+            except Exception as e:
+                self.son_hata_mesaji = (
+                    f"Meta MMS-TTS Farsça modeli yüklenemedi ({e}). "
+                    "Lütfen 'Modeller & Kurulum' ekranından 'Meta MMS-TTS Farsça' modelini indirin."
+                )
+                return False
+
+    @staticmethod
+    def _wsola_zaman_dengele_24k(x: np.ndarray, hiz_orani: float, sr: int = 24000) -> np.ndarray:
+        # Zaman-düzlemli (Time-Domain) WSOLA hız dengeleyici — STFT faz vokoder metalikliği üretmez.
+        x = np.asarray(x, dtype=np.float32).flatten()
+        if x.size < 1200 or abs(hiz_orani - 1.0) < 0.015:
+            return x
+        win = int(sr * 0.030)
+        hop_s = win // 2
+        hop_a = max(1, int(round(hop_s * hiz_orani)))
+        tol = int(sr * 0.012)
+        hann = np.hanning(win).astype(np.float32)
+        out_frames = int((x.size - win - tol) / max(1, hop_a))
+        if out_frames < 2:
+            return x
+        y = np.zeros(out_frames * hop_s + win, dtype=np.float32)
+        norm = np.zeros(out_frames * hop_s + win, dtype=np.float32)
+        y[:win] += x[:win] * hann
+        norm[:win] += hann
+        son_pos = 0
+        for m in range(1, out_frames):
+            hedef = m * hop_a
+            dogal = son_pos + hop_s
+            if dogal + win <= x.size:
+                ref = x[dogal : dogal + hop_s]
+                a_bas = max(0, hedef - tol)
+                a_son = min(x.size - win, hedef + tol)
+                if a_son > a_bas and float(np.dot(ref, ref)) > 1e-8:
+                    kor = np.correlate(x[a_bas : a_son + hop_s], ref, mode="valid")
+                    secilen = a_bas + int(np.argmax(kor))
+                else:
+                    secilen = min(max(0, hedef), x.size - win)
+            else:
+                secilen = min(max(0, hedef), x.size - win)
+            son_pos = secilen
+            s_pos = m * hop_s
+            y[s_pos : s_pos + win] += x[secilen : secilen + win] * hann
+            norm[s_pos : s_pos + win] += hann
+        gecerli = norm > 1e-4
+        y[gecerli] /= norm[gecerli]
+        son_ind = int(np.where(gecerli)[0][-1]) + 1 if np.any(gecerli) else y.size
+        return y[:son_ind].astype(np.float32)
+
+    @classmethod
+    def _dogal_cocuk_formant_kaydir(cls, wav_24k: np.ndarray, formant_orani: float, canlilik_hizi: float = 1.04) -> np.ndarray:
+        # Hem ses perdesini (F0) hem vokal yolu formantlarını (F1-F3) faz bozulması olmadan çocuk boyutuna taşır.
+        veri = np.asarray(wav_24k, dtype=np.float32).flatten()
+        if veri.size < 1600 or abs(formant_orani - 1.0) < 0.02:
+            return veri
+        kaydirilmis = _yuksek_kalite_resample(veri, int(round(24000 * formant_orani)), 24000)
+        return cls._wsola_zaman_dengele_24k(kaydirilmis, hiz_orani=(canlilik_hizi / formant_orani), sr=24000)
+
+    @classmethod
+    def _akustik_rol_perdesi_uygula(cls, wav_24k: np.ndarray, semitone: float) -> np.ndarray:
+        if abs(semitone) < 0.15 or wav_24k.size < 1200:
+            return wav_24k
+        oran = float(2.0 ** (float(semitone) / 12.0))
+        canlilik = 1.03 if semitone > 1.2 else 1.00
+        return cls._dogal_cocuk_formant_kaydir(wav_24k, formant_orani=oran, canlilik_hizi=canlilik)
+
+    @classmethod
+    def _gercekci_cocuk_vokal_donusumu(cls, wav_24k: np.ndarray, rol_kodu: str) -> np.ndarray:
+        veri = np.asarray(wav_24k, dtype=np.float32).flatten()
+        if veri.size < 1600 or rol_kodu not in COCUK_VOKAL_PROFIL_HARITASI:
+            return veri
+        f_oran, hpf_hz, parlak_db, canlilik = COCUK_VOKAL_PROFIL_HARITASI[rol_kodu]
+        kaydirilmis = _yuksek_kalite_resample(veri, int(round(24000 * f_oran)), 24000)
+        try:
+            sos_hp = signal.butter(2, hpf_hz, btype="highpass", fs=24000, output="sos")
+            if kaydirilmis.size > 64:
+                kaydirilmis = signal.sosfiltfilt(sos_hp, kaydirilmis).astype(np.float32)
+        except Exception:
+            pass
+        kaydirilmis = _studyo_kutu_boguklugu_ve_tiz_eq(
+            kaydirilmis, sample_rate=24000, mud_fc=340.0, mud_gain_db=-2.2, shelf_fc=3400.0, shelf_gain_db=parlak_db
+        )
+        return cls._wsola_zaman_dengele_24k(kaydirilmis, hiz_orani=(canlilik / f_oran), sr=24000)
 
     def _edge_tts_kontrol_et(self) -> None:
         try:
@@ -1794,6 +2737,18 @@ class MuallimunStudyoSesMotoru:
 
     def _xtts_gpt_inference_yamasi_uygula(self) -> None:
         try:
+            import importlib.metadata
+            try:
+                _ct_ver = importlib.metadata.version("coqui-tts")
+                _parcalar = [int(x) for x in _ct_ver.split(".")[:2] if x.isdigit()]
+                if len(_parcalar) >= 2 and (_parcalar[0], _parcalar[1]) >= (0, 25):
+                    if self.xtts_model is not None and hasattr(self.xtts_model, "gpt"):
+                        gpt_inf = getattr(self.xtts_model.gpt, "gpt_inference", None)
+                        if gpt_inf is not None:
+                            gpt_inf._validate_model_kwargs = lambda *a, **k: None
+                    return
+            except importlib.metadata.PackageNotFoundError:
+                pass
             from transformers.cache_utils import DynamicCache
             from transformers.models.gpt2.modeling_gpt2 import GPT2Model
             from TTS.tts.layers.xtts.gpt_inference import GPT2InferenceModel
@@ -2189,10 +3144,11 @@ class MuallimunStudyoSesMotoru:
         ozel_ref_metin: Optional[str] = None,
         referans_ses_kullan: bool = True,
     ) -> Tuple[str, str]:
-        if not referans_ses_kullan or not ref_wav_yolu or "_varsayilan_sentetik_ref" in str(ref_wav_yolu):
-            varsayilan_yol = (BASE_DIR / "assets" / "voices" / ANA_REF_ERKEK) if (BASE_DIR / "assets" / "voices" / ANA_REF_ERKEK).exists() else (BASE_DIR / ANA_REF_ERKEK)
+        if not ref_wav_yolu or "_varsayilan_sentetik_ref" in str(ref_wav_yolu):
+            _hedef_ad = ANA_REF_KADIN if any(k in str(ref_wav_yolu or "").lower() for k in ("kadin", "kiz", "female")) else ANA_REF_ERKEK
+            varsayilan_yol = (BASE_DIR / "assets" / "voices" / _hedef_ad) if (BASE_DIR / "assets" / "voices" / _hedef_ad).exists() else (BASE_DIR / _hedef_ad)
             temiz_ref_yol = referans_sesi_on_temizle(varsayilan_yol)
-            return temiz_ref_yol, REF_METIN_1
+            return temiz_ref_yol, (REF_METIN_1 if _hedef_ad == ANA_REF_ERKEK else REF_METIN_1)
 
         temiz_ref_yol = referans_sesi_on_temizle(ref_wav_yolu)
         istenen_stem = re.sub(r"_[0-9a-f]{12}$", "", Path(str(ref_wav_yolu)).stem.lower())
@@ -2249,9 +3205,9 @@ class MuallimunStudyoSesMotoru:
                     pass
                 gpt_latent, spk_emb = self.xtts_model.get_conditioning_latents(
                     audio_path=[temiz_ref_yol],
-                    gpt_cond_len=30,
-                    gpt_cond_chunk_len=6,
-                    max_ref_length=15,
+                    gpt_cond_len=12,
+                    gpt_cond_chunk_len=4,
+                    max_ref_length=10,
                     sound_norm_refs=True,
                 )
                 if len(self.latent_onbellek) >= 16:
@@ -2328,8 +3284,8 @@ class MuallimunStudyoSesMotoru:
             if secilen_ayar is DIREKT_TTS_SES_HARITASI[_rk]:
                 _rol_anahtari = _rk
                 break
-        if str(sentez_dili or "ar").strip().lower() != "ar":
-            secilen_ayar = edge_ses_sec(sentez_dili, _rol_anahtari)
+        _etkin_edge_dil = _metin_gercek_dilini_algila(akustik_metin, str(sentez_dili or "ar").strip().lower())
+        secilen_ayar = edge_ses_sec(_etkin_edge_dil, _rol_anahtari)
         voice_name = secilen_ayar["voice"]
         pitch_str = secilen_ayar["pitch"]
         temel_rate_yuzde = int(re.sub(r"[^0-9\-+]", "", str(secilen_ayar.get("rate", "0"))) or 0)
@@ -2344,12 +3300,33 @@ class MuallimunStudyoSesMotoru:
 
         temiz_direkt_metin = akustik_metin.replace("\u200f", "").replace("\u200e", "").strip()
 
+        _ifade_duygu = str(getattr(self, "_aktif_ifade_duygusu", "") or "").lower()
+        _ek_hz, _ek_rt, _vol_str = 0, 0, "+0%"
+        if _ifade_duygu in ("excited", "angry"):
+            _ek_hz, _ek_rt, _vol_str = +6, +8, "+12%"
+        elif _ifade_duygu == "emphasis":
+            _ek_hz, _ek_rt, _vol_str = +4, -6, "+15%"
+        elif _ifade_duygu == "calm":
+            _ek_hz, _ek_rt, _vol_str = -3, -8, "-4%"
+        elif _ifade_duygu == "serious":
+            _ek_hz, _ek_rt, _vol_str = -3, -5, "+4%"
+        elif _ifade_duygu == "sad":
+            _ek_hz, _ek_rt, _vol_str = -5, -12, "-6%"
+        elif _ifade_duygu == "whisper":
+            _ek_hz, _ek_rt, _vol_str = -2, -10, "-18%"
+        if _ek_hz != 0:
+            _baz_hz = int(re.sub(r"[^0-9\-+]", "", str(pitch_str)) or 0)
+            pitch_str = f"{max(-20, min(25, _baz_hz + _ek_hz)):+d}Hz"
+        if _ek_rt != 0:
+            rate_str = f"{max(-50, min(50, toplam_rate_yuzde + _ek_rt)):+d}%"
+
         async def _indir():
             comm = edge_tts.Communicate(
                 text=temiz_direkt_metin,
                 voice=voice_name,
                 rate=rate_str,
                 pitch=pitch_str,
+                volume=_vol_str,
             )
             await comm.save(str(gecici_mp3))
 
@@ -2406,11 +3383,13 @@ class MuallimunStudyoSesMotoru:
                 except OSError:
                     pass
 
+        _vokal_cocuk_rol = str(secilen_ayar.get("vokal_cocuk", ""))
         return studyo_dsp_mastering(
             veri,
             sample_rate=24000,
             tek_kelime_mi=tek_kelime_mi,
             dsp_ayar=dsp_ayar,
+            netlik_koruma_modu=True,
         )
 
     def _spark_tek_deneme_calistir(
@@ -2552,7 +3531,7 @@ class MuallimunStudyoSesMotoru:
         if self.iptal_edildi_mi(cancel_token):
             return np.array([], dtype=np.float32)
 
-        if self.motor_tipi == "FAST_DIRECT_TTS" or not referans_ses_kullan:
+        if self.motor_tipi == "FAST_DIRECT_TTS" or (self.motor_tipi == "SPARK_ARABIC" and not referans_ses_kullan):
             return self._direkt_tts_sentezle_np(
                 akustik_metin=akustik_metin,
                 ref_wav_yolu=temiz_ref_yol,
@@ -2575,6 +3554,208 @@ class MuallimunStudyoSesMotoru:
                 if _yeni_yol != temiz_ref_yol and _yeni_yol in self.latent_onbellek:
                     self.latent_onbellek[temiz_ref_yol] = self.latent_onbellek[_yeni_yol]
 
+        if self.motor_tipi == "OMNIVOICE_DESIGN":
+            self.bosalt(sadece_pasif_modelleri=True)
+            self.omnivoice_sidecar.device = self.device
+            if ilerleme_callback:
+                ilerleme_callback(32, "🎨 OmniVoice 0.6B ses tasarımı / klonlama sentezleniyor...")
+            _ov_rol = rol_anahtari_cozumle(temiz_ref_yol)
+            _ov_yerlesik_mi = yerlesik_ref_ses_mi(temiz_ref_yol)
+            _dil_k = str(sentez_dili or "ar").strip().lower()
+            _gecici_capa = getattr(self, "_aktif_omnivoice_gecici_ref", None)
+            _oturum_capa_aktif = bool(getattr(self, "_aktif_oturum_capasi_kullan", False) or getattr(self, "_aktif_tohum_kilitli_mi", False))
+            _baz_ov_inst = self._aktif_omnivoice_instruct or omnivoice_instruct_olustur(rol_kodu=_ov_rol, dil_kodu=sentez_dili)
+            if str(getattr(self, "_aktif_ifade_duygusu", "")).lower() == "whisper" and _baz_ov_inst and "whisper" not in _baz_ov_inst:
+                _baz_ov_inst = f"{_baz_ov_inst}, whisper"
+            _aday_ov_seed = int(self.son_kullanilan_tohum) if (getattr(self, "_aktif_tohum_kilitli_mi", False) and int(getattr(self, "son_kullanilan_tohum", 0) or 0) > 0) else omnivoice_rol_varsayilan_tohumu(_ov_rol, _baz_ov_inst)
+            _capa_anahtari = f"{_dil_k}|{_baz_ov_inst}|{_aday_ov_seed}"
+            if _gecici_capa is None and _oturum_capa_aktif and (not referans_ses_kullan):
+                _kayitli_c = getattr(self, "_omnivoice_tasarim_capalari", {}).get(_capa_anahtari)
+                if isinstance(_kayitli_c, tuple) and len(_kayitli_c) == 2 and os.path.exists(str(_kayitli_c[0])):
+                    _gecici_capa = _kayitli_c
+
+            if isinstance(_gecici_capa, tuple) and len(_gecici_capa) == 2 and os.path.exists(str(_gecici_capa[0])):
+                _ov_ref_ses, _ov_ref_mtn, _ov_inst = str(_gecici_capa[0]), str(_gecici_capa[1]), None
+            elif referans_ses_kullan and (not _ov_yerlesik_mi) and temiz_ref_yol and os.path.exists(temiz_ref_yol):
+                _ov_ref_ses = temiz_ref_yol
+                _ov_ref_mtn = ref_metin if ref_metin else None
+                _ov_inst = None
+            else:
+                _ov_ref_ses, _ov_ref_mtn = None, None
+                _ov_inst = self._aktif_omnivoice_instruct or omnivoice_instruct_olustur(rol_kodu=_ov_rol, dil_kodu=sentez_dili)
+                if str(getattr(self, "_aktif_ifade_duygusu", "")).lower() == "whisper" and _ov_inst and "whisper" not in _ov_inst:
+                    _ov_inst = f"{_ov_inst}, whisper"
+
+            _dil_k = str(sentez_dili or "ar").strip().lower()
+            _ov_dil_kalib = {"tr": 0.85, "fa": 0.86, "es": 0.88, "ar": 0.92, "de": 0.92, "fr": 0.92, "en": 0.93}.get(_dil_k, 0.88)
+            _etkin_ov_speed = round(max(0.48, min(1.35, float(hiz) * _ov_dil_kalib)), 3)
+
+            # VoiceStudio resmi standardı: normal konuşmada class_temperature=0.0 (en berrak mahreç); yalnızca [laughter]/[sigh] varsa 0.18!
+            _tepkili_mi = bool(re.search(r"\[(?:laughter|sigh|confirmation-en|question-en|question-ah|question-oh|question-ei|question-yi|surprise-ah|surprise-oh|surprise-wa|surprise-yo|dissatisfaction-hnn)\]", str(akustik_metin or ""), flags=re.IGNORECASE))
+            _ov_cls_temp = 0.18 if _tepkili_mi else 0.0
+
+            _kilitli_mi = bool(getattr(self, "_aktif_tohum_kilitli_mi", False))
+            if _kilitli_mi and int(getattr(self, "son_kullanilan_tohum", 0) or 0) > 0:
+                _etkin_ov_seed = int(self.son_kullanilan_tohum)
+            elif _ov_inst:
+                _etkin_ov_seed = omnivoice_rol_varsayilan_tohumu(_ov_rol, _ov_inst)
+                self.son_kullanilan_tohum = _etkin_ov_seed
+            else:
+                _etkin_ov_seed = int(getattr(self, "son_kullanilan_tohum", 0) or 42)
+
+            _ov_wav_yol, _ov_sr, _ov_hata = self.omnivoice_sidecar.sentezle_float_wav(
+                metin=akustik_metin,
+                dil_kodu=_dil_k,
+                instruct=_ov_inst,
+                ref_audio=_ov_ref_ses,
+                ref_text=_ov_ref_mtn,
+                speed=_etkin_ov_speed,
+                num_step=int(getattr(self, "_aktif_omnivoice_steps", 32) or 32),
+                guidance_scale=2.0,
+                class_temperature=_ov_cls_temp,
+                position_temperature=5.0,
+                seed=_etkin_ov_seed,
+                seed_locked=True,
+                postprocess_output=True,
+                iptal_kontrol_fn=lambda: self.iptal_edildi_mi(cancel_token),
+            )
+            if not _ov_wav_yol:
+                raise RuntimeError(_ov_hata or "OmniVoice 0.6B ses üretemedi.")
+            try:
+                _ov_np, _gercek_sr = sf.read(_ov_wav_yol, dtype="float32")
+            finally:
+                try:
+                    if os.path.exists(_ov_wav_yol):
+                        os.remove(_ov_wav_yol)
+                except OSError:
+                    pass
+            _ov_np = np.asarray(_ov_np, dtype=np.float32).flatten()
+            if _gercek_sr != 24000 and _ov_np.size > 0:
+                _ov_np = _yuksek_kalite_resample(_ov_np, int(_gercek_sr), 24000)
+            if (
+                _oturum_capa_aktif
+                and (not referans_ses_kullan)
+                and _ov_ref_ses is None
+                and 28800 <= _ov_np.size <= 24000 * 11
+                and not _tepkili_mi
+            ):
+                try:
+                    REF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                    _kalici_c_yol = REF_CACHE_DIR / f"_ov_role_anchor_{hashlib.sha1(_capa_anahtari.encode('utf-8')).hexdigest()[:10]}.wav"
+                    sf.write(str(_kalici_c_yol), np.clip(_ov_np, -0.95, 0.95), 24000, subtype="PCM_16")
+                    self._omnivoice_tasarim_capalari[_capa_anahtari] = (str(_kalici_c_yol), str(akustik_metin).strip())
+                except Exception:
+                    pass
+
+            _ov_dsp = dict(dsp_ayar or {})
+            if not bool(_ov_dsp.get("lufs_dengele", True)):
+                _tp_raw = float(np.max(np.abs(_ov_np))) if _ov_np.size else 0.0
+                return (_ov_np * (0.98 / _tp_raw)).astype(np.float32) if _tp_raw > 0.98 else _ov_np
+
+            _ov_dsp["ic_bosluk_sikistir"] = False
+            return studyo_dsp_mastering(_ov_np, sample_rate=24000, tek_kelime_mi=tek_kelime_mi, dsp_ayar=_ov_dsp, netlik_koruma_modu=True)
+
+        if self.motor_tipi == "KOKORO_82M":
+            pipe = self._kokoro_pipeline_getir(sentez_dili)
+            if pipe is None:
+                raise RuntimeError(self.son_hata_mesaji or "Kokoro-82M kurulu değil. 'Modeller & Kurulum' ekranından indirin.")
+            if ilerleme_callback:
+                ilerleme_callback(35, "⚡ Kokoro-82M sentezleniyor...")
+            _rol = rol_anahtari_cozumle(temiz_ref_yol)
+            _k_female = ("kadin" in _rol) or ("kiz" in _rol)
+            _k_cocuk = "cocuk" in _rol
+            _k_lang = str(sentez_dili or "en").lower()
+            if _k_lang == "es":
+                _k_voice = "ef_dora" if _k_female else "em_alex"
+            elif _k_lang == "fr":
+                _k_voice = "ff_siwis" if _k_female else "em_alex"
+            elif _k_cocuk:
+                _k_voice = ("af_sky" if "_2" not in _rol else "af_bella") if _k_female else ("am_puck" if "_2" not in _rol else "am_fenrir")
+            else:
+                _k_voice = ("af_bella" if "_2" in _rol else "af_heart") if _k_female else ("am_adam" if "_2" in _rol else "am_michael")
+            _k_spd = max(0.55, min(1.35, float(hiz)))
+            try:
+                _parcalar = [np.asarray(aud, dtype=np.float32).flatten() for _, _, aud in pipe(akustik_metin, voice=_k_voice, speed=_k_spd)]
+            except Exception:
+                if _k_lang == "fr" and _k_voice != "ff_siwis":
+                    _parcalar = [np.asarray(aud, dtype=np.float32).flatten() for _, _, aud in pipe(akustik_metin, voice="ff_siwis", speed=_k_spd)]
+                else:
+                    raise
+            if not _parcalar:
+                return np.array([], dtype=np.float32)
+            _k_np = _parcalari_yumusak_birlestir_24k(_parcalar, gecis_ms=20.0, sr=24000)
+            return studyo_dsp_mastering(_k_np, sample_rate=24000, tek_kelime_mi=tek_kelime_mi, dsp_ayar=dsp_ayar, netlik_koruma_modu=True)
+
+        if self.motor_tipi == "MMS_TTS_FA":
+            if not self._mms_fa_motorunu_yukle():
+                raise RuntimeError(self.son_hata_mesaji or "Meta MMS-TTS Farsça kurulu değil. 'Modeller & Kurulum' ekranından indirin.")
+            if ilerleme_callback:
+                ilerleme_callback(35, "🇮🇷 Meta MMS-TTS Farsça (Çevrimdışı) sentezleniyor...")
+            _fa_inputs = self.mms_fa_tokenizer(akustik_metin, return_tensors="pt")
+            if _fa_inputs["input_ids"].numel() == 0:
+                raise RuntimeError("Farsça metin geçerli fonetik karakter içermiyor.")
+            _fa_inputs = {k: v.to(self.device) for k, v in _fa_inputs.items()}
+            with torch.inference_mode():
+                _fa_wav = self.mms_fa_model(**_fa_inputs).waveform
+            _fa_np = _fa_wav.squeeze().detach().cpu().numpy().astype(np.float32)
+            _fa_sr = int(getattr(self.mms_fa_model.config, "sampling_rate", 16000))
+            if _fa_sr != 24000:
+                _fa_np = _yuksek_kalite_resample(_fa_np, _fa_sr, 24000)
+            return studyo_dsp_mastering(_fa_np, sample_rate=24000, tek_kelime_mi=tek_kelime_mi, dsp_ayar=dsp_ayar, netlik_koruma_modu=True)
+
+        if self.motor_tipi == "CHATTERBOX_MULTI":
+            if not self._chatterbox_motorunu_yukle():
+                raise RuntimeError(self.son_hata_mesaji or "Chatterbox Multilingual kurulu değil. 'Modeller & Kurulum' ekranından indirin.")
+            if ilerleme_callback:
+                ilerleme_callback(35, "🎭 Chatterbox Multilingual sentezleniyor...")
+            _cb_lang = _metin_gercek_dilini_algila(akustik_metin, str(sentez_dili or "en").strip().lower())
+            _cb_rol = rol_anahtari_cozumle(temiz_ref_yol)
+            _cb_yerlesik_mi = yerlesik_ref_ses_mi(temiz_ref_yol)
+
+            if not referans_ses_kullan:
+                _cb_prompt = None
+            elif not _cb_yerlesik_mi:
+                _cb_prompt = temiz_ref_yol if (temiz_ref_yol and os.path.exists(temiz_ref_yol)) else None
+            elif _cb_lang == "ar":
+                if _cb_rol in COCUK_VOKAL_PROFIL_HARITASI:
+                    _baz_ar = "ref_kadin_1.wav" if "kiz" in _cb_rol else "ref_kadin_2.wav"
+                    _p_ar = (BASE_DIR / "assets" / "voices" / _baz_ar) if (BASE_DIR / "assets" / "voices" / _baz_ar).exists() else (BASE_DIR / _baz_ar)
+                    _cb_prompt = referans_sesi_on_temizle(_p_ar) if _p_ar.exists() else temiz_ref_yol
+                else:
+                    _cb_prompt = temiz_ref_yol if (temiz_ref_yol and os.path.exists(temiz_ref_yol)) else None
+            else:
+                _cb_prompt = _yerel_dil_kuru_referans_hazirla(_cb_lang, _cb_rol)
+
+            _cb_duygu = str(getattr(self, "_aktif_ifade_duygusu", "") or "").lower()
+            _cb_cfg_w = 0.50
+            if _cb_duygu in ("excited", "angry"):
+                _cb_exag, _cb_cfg_w = 0.84, 0.32
+            elif _cb_duygu == "emphasis":
+                _cb_exag, _cb_cfg_w = 0.74, 0.36
+            elif _cb_duygu == "sad":
+                _cb_exag, _cb_cfg_w = 0.68, 0.38
+            elif _cb_duygu == "calm":
+                _cb_exag, _cb_cfg_w = 0.24, 0.60
+            elif _cb_duygu == "serious":
+                _cb_exag, _cb_cfg_w = 0.26, 0.62
+            else:
+                _cb_exag = min(0.68, max(0.30, float(temperature) * 0.85))
+            import inspect as _insp
+            _cb_params = set(_insp.signature(self.chatterbox_model.generate).parameters.keys())
+            _cb_kw: Dict[str, Any] = {"language_id": _cb_lang, "audio_prompt_path": _cb_prompt}
+            if "exaggeration" in _cb_params:
+                _cb_kw["exaggeration"] = _cb_exag
+            if "cfg_weight" in _cb_params:
+                _cb_kw["cfg_weight"] = _cb_cfg_w
+            if _cb_duygu and "exaggeration" not in _cb_params:
+                self._log("⚠️ Yüklü Chatterbox sürümü 'exaggeration' parametresini desteklemiyor; varsayılan ton kullanıldı.")
+            _cb_wav = self.chatterbox_model.generate(akustik_metin, **{k: v for k, v in _cb_kw.items() if k in _cb_params})
+            _cb_np = _cb_wav.squeeze().detach().cpu().numpy().astype(np.float32)
+            _cb_sr = int(getattr(self.chatterbox_model, "sr", 24000))
+            if _cb_sr != 24000:
+                _cb_np = _yuksek_kalite_resample(_cb_np, _cb_sr, 24000)
+            return studyo_dsp_mastering(_cb_np, sample_rate=24000, tek_kelime_mi=tek_kelime_mi, dsp_ayar=dsp_ayar, netlik_koruma_modu=True)
+
         if self.motor_tipi == "SPARK_ARABIC":
             if self.spark_model is None:
                 if ilerleme_callback:
@@ -2594,8 +3775,11 @@ class MuallimunStudyoSesMotoru:
         sedde_sayisi = akustik_metin.count("\u0651") + akustik_metin.count("آ")
         arapca_harf_sayisi = max(2, len(arapca_harekeleri_soy(akustik_metin).replace(" ", "")) + sedde_sayisi)
         if tek_kelime_mi or kelime_sayisi == 1:
-            min_tok = max(8, min(35, int(min_tokens_override))) if min_tokens_override is not None else 12
-            max_tok = max(60, int(max_tokens_override)) if max_tokens_override is not None else 160
+            if arapca_harf_sayisi <= 4:
+                min_tok, max_tok = 6, 85
+            else:
+                min_tok = max(8, min(35, int(min_tokens_override))) if min_tokens_override is not None else 12
+                max_tok = max(60, int(max_tokens_override)) if max_tokens_override is not None else 160
         else:
             baz_min_tok = max(12, min(90, int(min_tokens_override))) if min_tokens_override is not None else 20
             harf_tabanli_ust_min = max(14, int(arapca_harf_sayisi * 3.0))
@@ -2718,24 +3902,69 @@ class MuallimunStudyoSesMotoru:
                     self.xtts_model.to(self.device)
                 except Exception:
                     pass
-                gpt_latent_cpu, spk_emb_cpu = self.latent_onbellek[temiz_ref_yol]
-                gpt_latent = gpt_latent_cpu.to(self.device)
-                spk_emb = spk_emb_cpu.to(self.device)
+                _x_rol = rol_anahtari_cozumle(temiz_ref_yol)
+                _x_spk_mgr = getattr(self.xtts_model, "speaker_manager", None)
+                _x_yerlesik = getattr(_x_spk_mgr, "speakers", None) if _x_spk_mgr is not None else None
+                _yerlesik_harita = {
+                    "ref_erkek_1": "Craig Gutsy",
+                    "ref_erkek_2": "Damien Black",
+                    "ref_kadin_1": "Claribel Dervla",
+                    "ref_kadin_2": "Daisy Studious",
+                    "ref_erkek_cocuk_1": "Sofia Hellen",
+                    "ref_erkek_cocuk_2": "Daisy Studious",
+                    "ref_kiz_cocuk_1": "Tammie Ema",
+                    "ref_kiz_cocuk_2": "Claribel Dervla",
+                }
+                _sec_spk = _yerlesik_harita.get(_x_rol, "Craig Gutsy")
+                _x_hedef_dil_erken = _metin_gercek_dilini_algila(akustik_metin, str(sentez_dili or "ar").lower())
+                _sentetik_veya_capraz_yerlesik = yerlesik_mi and ((_x_rol in COCUK_VOKAL_PROFIL_HARITASI) or (_x_hedef_dil_erken != 'ar'))
+                _yerlesik_spk_kullanildi = False
+                if ((not referans_ses_kullan) or _sentetik_veya_capraz_yerlesik) and isinstance(_x_yerlesik, dict):
+                    if _sec_spk not in _x_yerlesik:
+                        _yedek_spk = "Claribel Dervla" if ("kadin" in _x_rol or "cocuk" in _x_rol) else "Craig Gutsy"
+                        _sec_spk = _yedek_spk if _yedek_spk in _x_yerlesik else next(iter(_x_yerlesik.keys()))
+                    _entry = _x_yerlesik[_sec_spk]
+                    if isinstance(_entry, dict):
+                        gpt_latent = _entry["gpt_cond_latent"].to(self.device)
+                        spk_emb = _entry["speaker_embedding"].to(self.device)
+                    else:
+                        gpt_latent, spk_emb = _entry[0].to(self.device), _entry[1].to(self.device)
+                    _yerlesik_spk_kullanildi = True
+                else:
+                    gpt_latent_cpu, spk_emb_cpu = self.latent_onbellek[temiz_ref_yol]
+                    gpt_latent = gpt_latent_cpu.to(self.device)
+                    spk_emb = spk_emb_cpu.to(self.device)
+
+                _x_dil = _metin_gercek_dilini_algila(akustik_metin, str(sentez_dili or "ar").lower())
+                _x_ar_mi = (_x_dil == "ar")
+                _x_temp = max(0.35, min(0.82, float(temperature) if _x_ar_mi else max(0.65, float(temperature) + 0.10)))
+                _x_topk = max(20, min(80, int(top_k_override) if top_k_override is not None else (50 if not _x_ar_mi else secilen_top_k)))
+                _x_topp = max(0.75, min(0.95, float(top_p_override) if top_p_override is not None else (0.85 if not _x_ar_mi else secilen_top_p)))
+                _x_lang_code = sentez_dili_bilgisi(_x_dil).get("xtts")
+                if not _x_lang_code:
+                    raise RuntimeError(f"Coqui XTTS v2 '{_x_dil.upper()}' dilini desteklemiyor. Lütfen OmniVoice, MMS-TTS veya Direkt TTS seçin.")
                 out = self.xtts_model.inference(
                     text=akustik_metin,
-                    language=str(sentez_dili_bilgisi(sentez_dili).get("xtts") or "en"),
+                    language=str(_x_lang_code),
                     gpt_cond_latent=gpt_latent,
                     speaker_embedding=spk_emb,
-                    temperature=max(0.25, min(0.65, float(temperature))),
-                    speed=hiz,
-                    repetition_penalty=3.5,
-                    length_penalty=1.05,
-                    top_k=secilen_top_k,
-                    top_p=secilen_top_p,
-                    enable_text_splitting=True,
+                    temperature=_x_temp,
+                    speed=float(hiz),
+                    repetition_penalty=2.35 if _x_ar_mi else 2.15,
+                    length_penalty=1.0,
+                    top_k=_x_topk,
+                    top_p=_x_topp,
+                    enable_text_splitting=(len(akustik_metin) > 220),
                 )
                 ham_np = np.asarray(out["wav"], dtype=np.float32).flatten()
                 sr = int(out.get("sample_rate", 24000)) if isinstance(out, dict) else 24000
+                if sr != 24000 and ham_np.size > 0:
+                    ham_np = _yuksek_kalite_resample(ham_np, sr, 24000)
+                    sr = 24000
+                if not _yerlesik_spk_kullanildi:
+                    ham_np = _studyo_kutu_boguklugu_ve_tiz_eq(
+                        ham_np, sample_rate=24000, mud_fc=300.0, mud_gain_db=-1.0, shelf_fc=3800.0, shelf_gain_db=0.8
+                    )
 
             if self.dusuk_vram_modu and self.device == "cuda":
                 torch.cuda.empty_cache()
@@ -2755,12 +3984,213 @@ class MuallimunStudyoSesMotoru:
             sample_rate=sr,
             tek_kelime_mi=tek_kelime_mi,
             dsp_ayar=dsp_ayar,
+            netlik_koruma_modu=(self.motor_tipi != 'SPARK_ARABIC'),
         )
         if _ses_cizirti_veya_bozuk_mu(master_np, sample_rate=sr, kelime_sayisi=kelime_sayisi):
             self.son_hata_mesaji = "DSP sonrası ses kalite kontrolünden geçemedi (Cızırtı/Gürültü)"
             self._log(f"   ❌ {self.son_hata_mesaji}: {akustik_metin[:45]}")
             return np.array([], dtype=np.float32)
         return master_np
+
+    def _cok_parcali_ifade_sentezle(
+        self,
+        ifade_plani: Any,
+        ref_wav_yolu: Optional[str | Path],
+        cikti_yolu: str | Path,
+        baz_hiz: float,
+        baz_temp: float,
+        kelime_turu: str,
+        hikmetli_durak_ekle: bool,
+        wav_formatini_zorla: bool,
+        ozel_ref_metin: Optional[str],
+        min_tokens_override: Optional[int],
+        max_tokens_override: Optional[int],
+        dsp_ayar: Optional[Dict[str, Any]],
+        referans_ses_kullan: bool,
+        ilerleme_callback: Optional[Callable[[int, str], None]],
+        cancel_token: Optional[CancelToken],
+        top_p_override: Optional[float],
+        top_k_override: Optional[int],
+        sentez_dili: str,
+        baz_tohum: int,
+        wav_hassasiyeti: str,
+    ) -> bool:
+        gecici_dosyalar: List[Path] = []
+        birlesik_parcalar: List[Tuple[np.ndarray, float]] = []
+        REF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        konusma_indisler = [i for i, s in enumerate(ifade_plani.segments) if s.kind == "speech"]
+        konusma_sayisi = max(1, len(konusma_indisler))
+        son_konusma_idx = konusma_indisler[-1] if konusma_indisler else -1
+        konusma_sayac = 0
+        son_ses_np = np.zeros(0, dtype=np.float32)
+        chunk0_ov_capa: Optional[Tuple[str, str]] = None
+        saved_ov_inst = getattr(self, "_aktif_omnivoice_instruct", None)
+        saved_ov_steps = int(getattr(self, "_aktif_omnivoice_steps", 32) or 32)
+
+        try:
+            for s_idx, seg in enumerate(ifade_plani.segments):
+                if self.iptal_edildi_mi(cancel_token):
+                    self.son_hata_mesaji = "İşlem kullanıcı tarafından durduruldu."
+                    return False
+
+                if seg.kind == "pause":
+                    ornek_n = int(24000 * (float(seg.pause_ms) / 1000.0))
+                    if ornek_n > 0:
+                        if "_oda_nefesi_boslugu_uret" in globals() and son_ses_np.size > 400:
+                            durak_np = _oda_nefesi_boslugu_uret(son_ses_np, ornek_n, sample_rate=24000, tohum=baz_tohum + s_idx)
+                        else:
+                            durak_np = np.zeros(ornek_n, dtype=np.float32)
+                        birlesik_parcalar.append((durak_np, 0.0))
+                    continue
+
+                konusma_sayac += 1
+                sonraki_pause_mu = (s_idx + 1 < len(ifade_plani.segments)) and (ifade_plani.segments[s_idx + 1].kind == "pause")
+                onceki_pause_mu = (s_idx > 0) and (ifade_plani.segments[s_idx - 1].kind == "pause")
+                ara_akis_parcasi = (s_idx != son_konusma_idx) and (not sonraki_pause_mu)
+
+                seg_hiz = round(max(0.55, min(1.30, float(baz_hiz) * float(seg.speed_mult))), 2)
+                seg_temp = round(max(0.25, min(0.85, float(baz_temp) + float(seg.temp_delta))), 2)
+                gecici_wav = REF_CACHE_DIR / f"_exp_seg_{uuid.uuid4().hex[:8]}_{konusma_sayac}.wav"
+                gecici_dosyalar.append(gecici_wav)
+
+                def _seg_prog(yuzde: int, msj: str, k_no: int = konusma_sayac, k_top: int = konusma_sayisi) -> None:
+                    if ilerleme_callback:
+                        genel = int(((k_no - 1 + (yuzde / 100.0)) / float(k_top)) * 95)
+                        ilerleme_callback(genel, f"[Bölüm {k_no}/{k_top}] {msj}")
+
+                seg_dsp = dict(dsp_ayar or {})
+                seg_dsp["lufs_dengele"] = False
+                seg_dsp["hedef_lufs"] = float((dsp_ayar or {}).get("hedef_lufs", -18.5))
+
+                self._aktif_omnivoice_gecici_ref = chunk0_ov_capa
+                try:
+                    ok_seg = self.uret_ve_kaydet(
+                        arapca_metin=seg.text,
+                        ref_wav_yolu=ref_wav_yolu,
+                        cikti_yolu=gecici_wav,
+                        hiz=seg_hiz,
+                        temperature=seg_temp,
+                        kelime_turu=kelime_turu,
+                        tek_kelime_mi=(len(seg.text.split()) <= 2),
+                        hikmetli_durak_ekle=False,
+                        wav_formatini_zorla=True,
+                        ozel_ref_metin=ozel_ref_metin,
+                        onceden_hazirlanmis_akustik_metin=None,
+                        min_tokens_override=min_tokens_override,
+                        max_tokens_override=max_tokens_override,
+                        dsp_ayar=seg_dsp,
+                        referans_ses_kullan=referans_ses_kullan,
+                        ilerleme_callback=_seg_prog,
+                        cancel_token=cancel_token,
+                        top_p_override=top_p_override,
+                        top_k_override=top_k_override,
+                        sentez_dili=sentez_dili,
+                        tohum=baz_tohum if baz_tohum > 0 else None,
+                        wav_hassasiyeti="FLOAT",
+                        _ifade_alt_cagri=True,
+                        _ifade_duygusu=str(getattr(seg, "emotion_label", "") or ""),
+                        _ara_ifade_parcasi=ara_akis_parcasi,
+                        omnivoice_instruct=saved_ov_inst,
+                        omnivoice_steps=saved_ov_steps,
+                    )
+                finally:
+                    self._aktif_omnivoice_gecici_ref = None
+
+                if not ok_seg or not gecici_wav.exists():
+                    continue
+
+                seg_veri = _ses_dosyasini_guvenli_oku_np(str(gecici_wav), hedef_sr=24000)
+                if seg_veri.size < 200:
+                    continue
+
+                # Sıfır-referans OmniVoice için ilk konuşma parçasını (1.0sn - 14.0sn) sonraki parçalara ses çapası yap!
+                if (
+                    chunk0_ov_capa is None
+                    and self.motor_tipi == "OMNIVOICE_DESIGN"
+                    and (not referans_ses_kullan)
+                    and 24000 <= seg_veri.size <= 24000 * 14
+                    and "[" not in seg.text
+                ):
+                    capa_yol = REF_CACHE_DIR / f"_ov_c0_{uuid.uuid4().hex[:8]}.wav"
+                    sf.write(str(capa_yol), np.clip(seg_veri, -0.95, 0.95), 24000, subtype="PCM_16")
+                    gecici_dosyalar.append(capa_yol)
+                    chunk0_ov_capa = (str(capa_yol), str(getattr(self, "_son_uretilen_akustik_metin", "") or seg.text).strip())
+
+                # VoiceStudio trim_speech_padding: parça baş/son sessizliğini 45ms bağlam bırakarak kırp ki [pause] net duyulsun
+                abs_s = np.abs(seg_veri)
+                akt_s = np.where(abs_s > 0.00316)[0]
+                if akt_s.size > 0:
+                    bas_pay_sn = 0.045 if (len(birlesik_parcalar) == 0 or onceki_pause_mu) else 0.020
+                    son_pay_sn = 0.065 if (sonraki_pause_mu or s_idx == son_konusma_idx) else 0.025
+                    b_i = max(0, int(akt_s[0]) - int(24000 * bas_pay_sn))
+                    s_i = min(seg_veri.size, int(akt_s[-1]) + int(24000 * son_pay_sn))
+                    if s_i > b_i + 200:
+                        seg_veri = seg_veri[b_i:s_i].copy()
+
+                fade_n = min(int(24000 * 0.020), seg_veri.size // 4)
+                if fade_n > 1:
+                    if len(birlesik_parcalar) > 0:
+                        seg_veri[:fade_n] *= 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+                    seg_veri[-fade_n:] *= 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32)))
+
+                son_ses_np = seg_veri
+                birlesik_parcalar.append((seg_veri, float(getattr(seg, "gain_db", 0.0) or 0.0)))
+
+            if not any(arr.size > 400 for arr, _ in birlesik_parcalar):
+                return False
+
+            dizi_listesi: List[np.ndarray] = []
+            vurgu_pencereleri: List[Tuple[int, int, float]] = []
+            imlec = 0
+            for parca_arr, g_db in birlesik_parcalar:
+                uz = int(parca_arr.size)
+                if abs(g_db) >= 0.15 and uz > 0:
+                    vurgu_pencereleri.append((imlec, imlec + uz, g_db))
+                dizi_listesi.append(parca_arr)
+                imlec += uz
+
+            dizi_listesi.append(np.zeros(int(24000 * 0.080), dtype=np.float32))
+            tam_wav = np.concatenate(dizi_listesi).astype(np.float32)
+
+            _d_cfg = dsp_ayar or {}
+            tavan_lim = max(0.50, min(0.98, float(_d_cfg.get("tepe_normalizasyon", 0.891))))
+            if bool(_d_cfg.get("lufs_dengele", True)):
+                tam_wav = _lufs_ve_tavan_dengele(
+                    tam_wav,
+                    sample_rate=24000,
+                    hedef_lufs=float(_d_cfg.get("hedef_lufs", -18.5)),
+                    tavan_genlik=tavan_lim,
+                    lufs_aktif=True,
+                )
+            for v_bas, v_son, v_db in vurgu_pencereleri:
+                tam_wav[v_bas:v_son] *= float(10.0 ** (v_db / 20.0))
+
+            if not bool(_d_cfg.get("lufs_dengele", True)):
+                tp_all = float(np.max(np.abs(tam_wav))) if tam_wav.size else 0.0
+                if tp_all > 0.98:
+                    tam_wav = (tam_wav * (0.98 / tp_all)).astype(np.float32)
+            else:
+                tam_wav = _vs_peak_limit_np(tam_wav, sample_rate=24000, tavan_genlik=tavan_lim, lookahead_ms=5.0, release_ms=40.0)
+
+            sesi_diske_kaydet(
+                tam_wav,
+                cikti_yolu=cikti_yolu,
+                sample_rate=24000,
+                hiz=1.0,
+                wav_formatini_zorla=wav_formatini_zorla,
+                wav_hassasiyeti=wav_hassasiyeti,
+            )
+            if ilerleme_callback:
+                ilerleme_callback(100, "✅ İfadeli ses üretimi tamamlandı!")
+            return os.path.exists(str(cikti_yolu)) and os.path.getsize(str(cikti_yolu)) > 800
+        finally:
+            self._aktif_omnivoice_gecici_ref = None
+            for g_dosya in gecici_dosyalar:
+                try:
+                    if g_dosya.exists():
+                        g_dosya.unlink()
+                except OSError:
+                    pass
 
     def uret_ve_kaydet(
         self,
@@ -2784,6 +4214,15 @@ class MuallimunStudyoSesMotoru:
         top_p_override: Optional[float] = None,
         top_k_override: Optional[int] = None,
         sentez_dili: str = "ar",
+        tohum: Optional[int] = None,
+        wav_hassasiyeti: str = "PCM_16",
+        _ifade_alt_cagri: bool = False,
+        _ifade_duygusu: str = "",
+        _ara_ifade_parcasi: bool = False,
+        omnivoice_instruct: Optional[str] = None,
+        omnivoice_steps: int = 32,
+        oturum_capasi_kullan: bool = False,
+        **_ek_ayarlar: Any,
     ) -> bool:
         with self._sentez_kilidi:
             try:
@@ -2792,15 +4231,62 @@ class MuallimunStudyoSesMotoru:
                     return False
 
                 self.son_hata_mesaji = ""
+                self._aktif_omnivoice_instruct = omnivoice_instruct
+                self._aktif_ifade_duygusu = str(_ifade_duygusu or "").strip().lower()
+                self._aktif_omnivoice_steps = max(8, min(64, int(omnivoice_steps or 32)))
+                self._aktif_oturum_capasi_kullan = bool(oturum_capasi_kullan)
+                self._aktif_tohum_kilitli_mi = bool(tohum is not None and int(tohum) > 0)
+                _aktif_baz_tohum = self._tohum_uygula(tohum, parca_ofset=0)
                 if ilerleme_callback:
                     ilerleme_callback(5, "⏳ Metin ve ses motoru hazırlanıyor...")
 
-                if not referans_ses_kullan or self.motor_tipi == "FAST_DIRECT_TTS":
+                if onceden_hazirlanmis_akustik_metin and ('[' in onceden_hazirlanmis_akustik_metin or '[' in str(arapca_metin or '')):
+                    onceden_hazirlanmis_akustik_metin = None
+                if not _ifade_alt_cagri:
+                    _ifade_plani = hazirla_ifade_plani(
+                        arapca_metin,
+                        dil_kodu=sentez_dili,
+                        motor_tipi=self.motor_tipi,
+                        sozluk_aktif=True,
+                    )
+                    if _ifade_plani.cok_parcali_mi:
+                        _baz_t = self._tohum_uygula(tohum, parca_ofset=0) if hasattr(self, "_tohum_uygula") else int(tohum or 0)
+                        return self._cok_parcali_ifade_sentezle(
+                            ifade_plani=_ifade_plani,
+                            ref_wav_yolu=ref_wav_yolu,
+                            cikti_yolu=cikti_yolu,
+                            baz_hiz=hiz,
+                            baz_temp=temperature,
+                            kelime_turu=kelime_turu,
+                            hikmetli_durak_ekle=hikmetli_durak_ekle,
+                            wav_formatini_zorla=wav_formatini_zorla,
+                            ozel_ref_metin=ozel_ref_metin,
+                            min_tokens_override=min_tokens_override,
+                            max_tokens_override=max_tokens_override,
+                            dsp_ayar=dsp_ayar,
+                            referans_ses_kullan=referans_ses_kullan,
+                            ilerleme_callback=ilerleme_callback,
+                            cancel_token=cancel_token,
+                            top_p_override=top_p_override,
+                            top_k_override=top_k_override,
+                            sentez_dili=sentez_dili,
+                            baz_tohum=_baz_t,
+                            wav_hassasiyeti=wav_hassasiyeti,
+                        )
+                    elif _ifade_plani.etiket_kullanildi_mi and _ifade_plani.duz_metin:
+                        arapca_metin = _ifade_plani.duz_metin
+                        onceden_hazirlanmis_akustik_metin = None
+                        self._aktif_ifade_duygusu = str(getattr(_ifade_plani, "aktif_duygu", "") or "").strip().lower()
+                        hiz = round(max(0.55, min(1.30, float(hiz) * float(_ifade_plani.hiz_carpani))), 2)
+                        temperature = round(max(0.25, min(0.85, float(temperature) + float(_ifade_plani.temp_farki))), 2)
+
+
+                if self.motor_tipi == "FAST_DIRECT_TTS" or (self.motor_tipi == "SPARK_ARABIC" and not referans_ses_kullan):
                     if onceden_hazirlanmis_akustik_metin and onceden_hazirlanmis_akustik_metin.strip():
                         akustik_metin = onceden_hazirlanmis_akustik_metin.strip()
                     else:
                         akustik_metin = dil_akustik_metin_hazirla(
-                            arapca_metin, dil_kodu=sentez_dili, kelime_turu=kelime_turu, hikmetli_durak_ekle=hikmetli_durak_ekle
+                            arapca_metin, dil_kodu=sentez_dili, kelime_turu=kelime_turu, hikmetli_durak_ekle=hikmetli_durak_ekle, ara_parca_mi=_ara_ifade_parcasi
                         )
                     islenmis_wav = self._direkt_tts_sentezle_np(
                         akustik_metin=akustik_metin,
@@ -2821,10 +4307,18 @@ class MuallimunStudyoSesMotoru:
                         sample_rate=24000,
                         hiz=1.0,
                         wav_formatini_zorla=wav_formatini_zorla,
+                        wav_hassasiyeti=wav_hassasiyeti,
                     )
                     if ilerleme_callback:
                         ilerleme_callback(100, "✅ Hızlı Direkt TTS ile ses üretildi!")
                     return os.path.exists(str(cikti_yolu)) and os.path.getsize(str(cikti_yolu)) > 800
+
+                if self.motor_tipi in ("OMNIVOICE_DESIGN", "CHATTERBOX_MULTI", "KOKORO_82M", "MMS_TTS_FA") and not model_yerelde_hazir_mi(self.motor_tipi):
+                    _ad_harita = {"OMNIVOICE_DESIGN": "OmniVoice 0.6B", "CHATTERBOX_MULTI": "Chatterbox Multilingual", "KOKORO_82M": "Kokoro-82M", "MMS_TTS_FA": "Meta MMS-TTS Farsça"}
+                    raise RuntimeError(
+                        f"{_ad_harita[self.motor_tipi]} sisteminizde henüz kurulu değil. "
+                        "Lütfen üst bardaki Modeller & Kurulum ekranından tek tıkla indirin."
+                    )
 
                 temiz_ref_yol, ref_metin = self.referans_hazirla_ve_kilitle(
                     ref_wav_yolu=ref_wav_yolu,
@@ -2846,17 +4340,32 @@ class MuallimunStudyoSesMotoru:
                         arapca_metin,
                         kelime_turu=kelime_turu,
                         hikmetli_durak_ekle=hikmetli_durak_ekle,
+                        ara_parca_mi=_ara_ifade_parcasi,
                     )
 
+                akustik_metin = re.sub(r"([!?؟…])\s*\.+$", r"\1", akustik_metin.strip())
+                self._son_uretilen_akustik_metin = akustik_metin
                 kelimeler = akustik_metin.split()
 
-                if not tek_kelime_mi and len(kelimeler) > self.bolme_esigi_kelime:
-                    alt_cumleler = dil_cumlelere_bol(arapca_metin, dil_kodu=sentez_dili, maks_kelime=self.parca_maks_kelime)
+                _spark_ar = (self.motor_tipi == "SPARK_ARABIC" and str(sentez_dili or "ar").lower() == "ar")
+                if self.motor_tipi == "OMNIVOICE_DESIGN":
+                    _etkin_esik, _etkin_maks = {"PRO_STUDYO_12GB_USTU": (58, 42), "DENGELI_8GB": (42, 30)}.get(
+                        self.aktif_kademe_kodu, (30, 22)
+                    )
+                elif _spark_ar:
+                    _etkin_esik, _etkin_maks = self.bolme_esigi_kelime, self.parca_maks_kelime
+                else:
+                    _cd_ek = 16 if self.aktif_kademe_kodu == "PRO_STUDYO_12GB_USTU" else (10 if self.aktif_kademe_kodu == "DENGELI_8GB" else 6)
+                    _etkin_esik = max(18, self.bolme_esigi_kelime + _cd_ek)
+                    _etkin_maks = max(20, self.parca_maks_kelime * 2 + (_cd_ek // 2))
+                if not tek_kelime_mi and len(kelimeler) > _etkin_esik:
+                    alt_cumleler = dil_cumlelere_bol(arapca_metin, dil_kodu=sentez_dili, maks_kelime=_etkin_maks)
                     if len(alt_cumleler) > 1:
                         self._log(
                             f"⚡ [{self.aktif_kademe_kodu}] Uzun cümle/paragraf {len(alt_cumleler)} doğal nefes grubuna bölündü..."
                         )
                         parca_dizileri: List[np.ndarray] = []
+                        self._aktif_oturum_capasi_kullan = True
 
                         for idx, alt_c in enumerate(alt_cumleler, start=1):
                             if self.iptal_edildi_mi(cancel_token):
@@ -2869,8 +4378,9 @@ class MuallimunStudyoSesMotoru:
                             alt_akustik = (
                                 arapca_akustik_metin_hazirla(alt_c, kelime_turu="genel", hikmetli_durak_ekle=False, ara_parca_mi=False)
                                 if str(sentez_dili or "ar").lower() == "ar"
-                                else dil_akustik_metin_hazirla(alt_c, dil_kodu=sentez_dili)
+                                else dil_akustik_metin_hazirla(alt_c, dil_kodu=sentez_dili, ara_parca_mi=(not son_parca_mi and not alt_c.rstrip().endswith(('.', '!', '?', '؟'))))
                             )
+                            self._tohum_uygula(_aktif_baz_tohum, parca_ofset=0)
                             self._log(f"🎙️ Nefes Grubu {idx}/{len(alt_cumleler)} sentezleniyor: {alt_akustik}")
 
                             def _parca_progress(p_yuzde: int, p_mesaj: str, b_idx=idx, b_top=len(alt_cumleler)):
@@ -2912,7 +4422,7 @@ class MuallimunStudyoSesMotoru:
                             if not son_parca_mi and parca_np.size > int(24000 * 0.25):
                                 abs_p = np.abs(parca_np)
                                 tepe_p = float(np.max(abs_p)) if np.max(abs_p) > 1e-6 else 1.0
-                                aktif_p = np.where(abs_p > (tepe_p * 0.004))[0]
+                                aktif_p = np.where(abs_p > (tepe_p * 0.015))[0]
                                 if aktif_p.size > 0:
                                     kuyruk_ind = min(parca_np.size, int(aktif_p[-1]) + int(24000 * 0.045))
                                     parca_np = parca_np[:kuyruk_ind].copy()
@@ -2922,30 +4432,31 @@ class MuallimunStudyoSesMotoru:
                                             1.0 + np.cos(np.linspace(0.0, math.pi, m_fade, dtype=np.float32))
                                         )
 
-                            # Nefes grupları arasında aktif konuşma enerjisine göre nazik seviye dengeleme
-                            _abs = np.abs(parca_np)
-                            _akt = parca_np[_abs > (float(np.max(_abs)) * 0.06)] if _abs.size else parca_np
-                            _rms = float(np.sqrt(np.mean(_akt ** 2) + 1e-12)) if _akt.size else 0.0
-                            if _rms > 1e-4:
-                                parca_np = (parca_np * max(0.75, min(1.35, 0.165 / _rms))).astype(np.float32)
-                                _tp = float(np.max(np.abs(parca_np)))
-                                if _tp > 0.891:
-                                    parca_np = (parca_np / _tp) * 0.891
-
                             parca_dizileri.append(parca_np)
                             if not son_parca_mi:
                                 _h = int(hashlib.sha1(f"{idx}|{alt_c}".encode("utf-8")).hexdigest()[:6], 16)
-                                _jit = ((_h % 241) - 120) / 1000.0
-                                _taban_sn = 0.145 if re.search(r"[،؛,;]$", alt_c.strip()) else 0.175
-                                parca_dizileri.append(np.zeros(int(24000 * _taban_sn * (1.0 + _jit)), dtype=np.float32))
+                                _jit = ((_h % 201) - 100) / 1000.0
+                                _taban_sn = 0.150 if re.search(r"[،؛,;]$", alt_c.strip()) else 0.185
+                                parca_dizileri.append(
+                                    _oda_nefesi_boslugu_uret(parca_np, int(24000 * _taban_sn * (1.0 + _jit)), sample_rate=24000, tohum=_h)
+                                )
 
                         birlesik_np = np.concatenate(parca_dizileri).astype(np.float32)
+                        _dsp_cfg = dsp_ayar or {}
+                        birlesik_np = _lufs_ve_tavan_dengele(
+                            birlesik_np,
+                            sample_rate=24000,
+                            hedef_lufs=float(_dsp_cfg.get("hedef_lufs", -18.5)),
+                            tavan_genlik=float(_dsp_cfg.get("tepe_normalizasyon", 0.891)),
+                            lufs_aktif=bool(_dsp_cfg.get("lufs_dengele", True)),
+                        )
                         sesi_diske_kaydet(
                             birlesik_np,
                             cikti_yolu=cikti_yolu,
                             sample_rate=24000,
-                            hiz=hiz if self.motor_tipi == "SPARK_ARABIC" else 1.0,
+                            hiz=_kayit_atempo_hesapla(self.motor_tipi, hiz),
                             wav_formatini_zorla=wav_formatini_zorla,
+                            wav_hassasiyeti=wav_hassasiyeti,
                         )
                         if ilerleme_callback:
                             ilerleme_callback(100, "✅ Ses üretimi tamamlandı!")
@@ -2989,8 +4500,9 @@ class MuallimunStudyoSesMotoru:
                     islenmis_wav,
                     cikti_yolu=cikti_yolu,
                     sample_rate=24000,
-                    hiz=hiz if self.motor_tipi == "SPARK_ARABIC" else 1.0,
+                    hiz=_kayit_atempo_hesapla(self.motor_tipi, hiz),
                     wav_formatini_zorla=wav_formatini_zorla,
+                    wav_hassasiyeti=wav_hassasiyeti,
                 )
 
                 if ilerleme_callback:

@@ -40,6 +40,8 @@ from PySide6.QtWidgets import (
 )
 
 from core.language_phonetics import dil_cumlelere_bol, sentez_dili_arapca_mi
+from core.language_phonetics import dil_ornek_metin_getir, sentez_dili_rtl_mi
+from core.multilingual_datasets import get_passages_for_lang
 from core.studyo_motoru import (
     CancelToken,
     arapca_akustik_metin_hazirla,
@@ -85,6 +87,7 @@ from ui.tab_shared import (
     _rtl_temiz_metin,
     _klasoru_sistemde_ac,
     _motor_secici_doldur,
+    _sentez_dili_secici_olustur,
     _toplu_harekesiz_satir_onayi_al,
     diyalog_icin_otomatik_rol_haritasi_olustur,
     _tablo_satirini_vurgula,
@@ -164,77 +167,101 @@ class UzunMetinAltSekmeMixin:
         ust_kartlar_h.setSpacing(10)
 
         adim1_kutu = QGroupBox()
-        bind_title_or_text = bind_text  # QGroupBox → setTitle
-        bind_title_or_text(adim1_kutu, "longtext.step1_title")
-        adim1_bar = QHBoxLayout(adim1_kutu)
-        adim1_bar.setContentsMargins(10, 8, 10, 8)
-        adim1_bar.setSpacing(6)
+        bind_text(adim1_kutu, "longtext.step1_title")
+        adim1_v = QVBoxLayout(adim1_kutu)
+        adim1_v.setContentsMargins(10, 8, 10, 8)
+        adim1_v.setSpacing(6)
 
-        adim1_bar.addWidget(bind_text(QLabel(), "longtext.lbl_text"))
+        adim1_ust = QHBoxLayout()
+        adim1_ust.setSpacing(6)
+        _lbl_md, self.cmb_metin_sentez_dili = _sentez_dili_secici_olustur(self.ana_pencere, "cmb_metin_sentez_dili", 168)
+        adim1_ust.addWidget(_lbl_md)
+        adim1_ust.addWidget(self.cmb_metin_sentez_dili)
+        adim1_ust.addWidget(bind_text(QLabel(), "longtext.lbl_text"))
         self.cmb_hazir_metin = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_hazir_metin, 150)
         bind_tooltip(self.cmb_hazir_metin, "longtext.cmb_text_tip")
         self.cmb_hazir_metin.currentIndexChanged.connect(self._secili_metni_yukle)
-        adim1_bar.addWidget(self.cmb_hazir_metin, stretch=1)
+        adim1_ust.addWidget(self.cmb_hazir_metin, stretch=1)
+        adim1_v.addLayout(adim1_ust)
 
+        adim1_alt = QHBoxLayout()
+        adim1_alt.setSpacing(6)
         btn_harici_metin = QPushButton()
         bind_text(btn_harici_metin, "longtext.btn_open_file")
         btn_harici_metin.setFixedHeight(28)
         bind_tooltip(btn_harici_metin, "longtext.btn_open_file_tip")
-        btn_harici_metin.setStyleSheet("background-color: #059669; color: white; border: none; padding: 4px 12px; font-weight: bold;")
+        btn_harici_metin.setStyleSheet("background-color: #059669; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold;")
         btn_harici_metin.clicked.connect(self._disaridan_metin_dosyasi_ac)
-        adim1_bar.addWidget(btn_harici_metin)
+        adim1_alt.addWidget(btn_harici_metin, stretch=1)
 
         btn_metin_demo = QPushButton()
         bind_text(btn_metin_demo, "longtext.btn_load_demo")
         btn_metin_demo.setFixedHeight(28)
         bind_tooltip(btn_metin_demo, "longtext.btn_load_demo_tip")
         btn_metin_demo.clicked.connect(self._metin_demo_yukle)
-        adim1_bar.addWidget(btn_metin_demo)
+        adim1_alt.addWidget(btn_metin_demo)
+        adim1_v.addLayout(adim1_alt)
         ust_kartlar_h.addWidget(adim1_kutu, stretch=1)
 
         adim2_kutu = QGroupBox()
         bind_text(adim2_kutu, "longtext.step2_title")
-        adim2_bar = QHBoxLayout(adim2_kutu)
-        adim2_bar.setContentsMargins(10, 8, 10, 8)
-        adim2_bar.setSpacing(6)
+        adim2_v = QVBoxLayout(adim2_kutu)
+        adim2_v.setContentsMargins(10, 8, 10, 8)
+        adim2_v.setSpacing(6)
 
-        adim2_bar.addWidget(bind_text(QLabel(), "longtext.lbl_engine"))
+        adim2_ust = QHBoxLayout()
+        adim2_ust.setSpacing(6)
+        adim2_ust.addWidget(bind_text(QLabel(), "longtext.lbl_engine"))
         self.cmb_metin_motor = QComboBox()
-        _kompakt_combobox_ayarla(self.cmb_metin_motor, 145)
+        _kompakt_combobox_ayarla(self.cmb_metin_motor, 180)
         aktif_m = self.config_manager.user_settings.get("aktif_motor_tercihi", "SPARK_ARABIC")
-        _motor_secici_doldur(self.cmb_metin_motor, aktif_m)
+        _motor_secici_doldur(self.cmb_metin_motor, aktif_m, dil_kodu=self.config_manager.user_settings.get("sentez_dili", "ar"))
         self.cmb_metin_motor.currentIndexChanged.connect(
             lambda: self._motor_tercihini_kaydet(self.cmb_metin_motor)
         )
-        adim2_bar.addWidget(self.cmb_metin_motor, stretch=1)
+        adim2_ust.addWidget(self.cmb_metin_motor, stretch=1)
+        adim2_v.addLayout(adim2_ust)
 
-        adim2_bar.addWidget(bind_text(QLabel(), "longtext.lbl_narrator"))
+        adim2_alt = QHBoxLayout()
+        adim2_alt.setSpacing(6)
+        adim2_alt.addWidget(bind_text(QLabel(), "longtext.lbl_narrator"))
         self.cmb_metin_anlatici = QComboBox()
-        _kompakt_combobox_ayarla(self.cmb_metin_anlatici, 130)
+        _kompakt_combobox_ayarla(self.cmb_metin_anlatici, 145)
         for ses in self.config_manager.voice_pool:
-            self.cmb_metin_anlatici.addItem(f"{ses.get('ad')}", ses["id"])
-        adim2_bar.addWidget(self.cmb_metin_anlatici, stretch=1)
+            self.cmb_metin_anlatici.addItem(tr(f"voice.{ses['id']}.name", default=ses.get("ad", ses["id"])) if self.config_manager.is_builtin_voice(ses["id"]) else ses.get("ad", ses["id"]), ses["id"])
+        adim2_alt.addWidget(self.cmb_metin_anlatici, stretch=1)
 
-        btn_metin_kucult = QPushButton("A-")  # dil-bağımsız sembol
+        btn_metin_kucult = QPushButton("A-")
         btn_metin_kucult.setFixedSize(44, 28)
         bind_tooltip(btn_metin_kucult, "longtext.btn_font_smaller_tip")
         btn_metin_kucult.clicked.connect(lambda: self._paragraf_yazi_boyutunu_degistir(-2))
-        adim2_bar.addWidget(btn_metin_kucult)
+        adim2_alt.addWidget(btn_metin_kucult)
 
-        btn_metin_buyut = QPushButton("A+")  # dil-bağımsız sembol
+        btn_metin_buyut = QPushButton("A+")
         btn_metin_buyut.setFixedSize(44, 28)
         bind_tooltip(btn_metin_buyut, "longtext.btn_font_larger_tip")
         btn_metin_buyut.clicked.connect(lambda: self._paragraf_yazi_boyutunu_degistir(+2))
-        adim2_bar.addWidget(btn_metin_buyut)
+        adim2_alt.addWidget(btn_metin_buyut)
+
+        self.btn_metin_ifade_ekle = QPushButton()
+        bind_text(self.btn_metin_ifade_ekle, "fazb.btn_insert_expr")
+        self.btn_metin_ifade_ekle.setFixedHeight(28)
+        bind_tooltip(self.btn_metin_ifade_ekle, "fazb.btn_insert_expr_tip")
+        self.btn_metin_ifade_ekle.setStyleSheet(
+            "background-color: #7c3aed; color: white; border: none; border-radius: 6px; padding: 4px 10px; font-weight: bold;"
+        )
+        self.btn_metin_ifade_ekle.clicked.connect(self._metin_ifade_menusu_ac)
+        adim2_alt.addWidget(self.btn_metin_ifade_ekle)
 
         btn_bol = QPushButton()
         bind_text(btn_bol, "longtext.btn_split")
         btn_bol.setFixedHeight(28)
         bind_tooltip(btn_bol, "longtext.btn_split_tip")
-        btn_bol.setStyleSheet("background-color: #0284c7; color: white; border: none; padding: 4px 10px; font-weight: bold;")
+        btn_bol.setStyleSheet("background-color: #0284c7; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold;")
         btn_bol.clicked.connect(self._uzun_metni_parcalara_ayir_ve_tabloya_yaz)
-        adim2_bar.addWidget(btn_bol)
+        adim2_alt.addWidget(btn_bol)
+        adim2_v.addLayout(adim2_alt)
         ust_kartlar_h.addWidget(adim2_kutu, stretch=1)
 
         layout.addLayout(ust_kartlar_h)
@@ -284,10 +311,10 @@ class UzunMetinAltSekmeMixin:
         layout.addWidget(metin_ayar_kutu)
 
         self.txt_uzun_paragraf = QTextEdit()
-        fix_direction(self.txt_uzun_paragraf, "rtl")  # Arapça içerik editörü her dilde RTL
-        self.txt_uzun_paragraf.setFont(profesyonel_arapca_font_olustur(max(16, oturum_arapca_font_boyutu_getir() - 4)))
+        from ui.theme_and_params import qtextedit_yon_ve_hiza_uygula
+        qtextedit_yon_ve_hiza_uygula(self.txt_uzun_paragraf, rtl_mi=True, font=profesyonel_arapca_font_olustur(max(16, oturum_arapca_font_boyutu_getir() - 4)))
         self.txt_uzun_paragraf.setMaximumHeight(74)
-        self.txt_uzun_paragraf.setPlaceholderText("اِلْصَقِ النَّصَّ الْعَرَبِيَّ الطَّوِيلَ أَوِ الْفِقْرَةَ هُنَا...")
+        bind_placeholder(self.txt_uzun_paragraf, "ux16.ph_long_paragraph")
         layout.addWidget(self.txt_uzun_paragraf)
 
         # Tablo Üst Barı: 4. Sekme ve Diyalog Sekmesi ile Birebir Aynı Kuyruk Araç Çubuğu
@@ -376,22 +403,22 @@ class UzunMetinAltSekmeMixin:
         self.tablo_metin_cumleler.cellChanged.connect(self._metin_hucre_duzenlendi)
         layout.addWidget(self.tablo_metin_cumleler, stretch=1)
 
-        alt_bar = QHBoxLayout()
-        alt_bar.setSpacing(6)
-        alt_bar.addWidget(bind_text(QLabel(), "longtext.lbl_folder"))
+        alt_ust_bar = QHBoxLayout()
+        alt_ust_bar.setSpacing(8)
+        alt_ust_bar.addWidget(bind_text(QLabel(), "longtext.lbl_folder"))
         self.edt_metin_id = QLineEdit("metin_001")
-        self.edt_metin_id.setFixedWidth(90)
+        self.edt_metin_id.setFixedWidth(118)
         fix_direction(self.edt_metin_id, "ltr")
-        alt_bar.addWidget(self.edt_metin_id)
+        alt_ust_bar.addWidget(self.edt_metin_id)
 
-        alt_bar.addWidget(bind_text(QLabel(), "longtext.lbl_breath"))
+        alt_ust_bar.addWidget(bind_text(QLabel(), "longtext.lbl_breath"))
         self.spn_metin_bosluk = QSpinBox()
         self.spn_metin_bosluk.setRange(100, 1500)
         self.spn_metin_bosluk.setSingleStep(50)
         self.spn_metin_bosluk.setValue(300)
         self.spn_metin_bosluk.setSuffix(" ms")
         fix_direction(self.spn_metin_bosluk, "ltr")
-        alt_bar.addWidget(self.spn_metin_bosluk)
+        alt_ust_bar.addWidget(self.spn_metin_bosluk)
 
         self.chk_metin_birlestir = QCheckBox()
         bind_text(self.chk_metin_birlestir, "longtext.chk_merge")
@@ -399,13 +426,17 @@ class UzunMetinAltSekmeMixin:
             bool(self.config_manager.user_settings.get("metin_birlestir_aktif", True))
         )
         self.chk_metin_birlestir.toggled.connect(self._metin_birlestir_secimi_degisti)
-        alt_bar.addWidget(self.chk_metin_birlestir)
+        alt_ust_bar.addWidget(self.chk_metin_birlestir)
 
+        alt_ust_bar.addStretch()
+
+        alt_bar = QHBoxLayout()
+        alt_bar.setSpacing(6)
         self.btn_metin_uret = QPushButton()
         bind_text(self.btn_metin_uret, "longtext.btn_generate")
         self.btn_metin_uret.setFixedHeight(34)
         self.btn_metin_uret.setStyleSheet(
-            "background-color: #059669; color: white; border: none; padding: 4px 10px; font-weight: bold;"
+            "QPushButton { background-color: #059669; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } ""QPushButton:disabled { background-color: #475569; color: #94a3b8; }"
         )
         self.btn_metin_uret.clicked.connect(lambda: self._uzun_metin_sentez_ve_birlestir_baslat(sadece_satirlar=None))
         alt_bar.addWidget(self.btn_metin_uret)
@@ -414,7 +445,7 @@ class UzunMetinAltSekmeMixin:
         bind_text(self.btn_metin_coklu_uret, "longtext.btn_multi_generate")  # '&' köprüde kaçırılır
         self.btn_metin_coklu_uret.setFixedHeight(34)
         self.btn_metin_coklu_uret.setStyleSheet(
-            "background-color: #7c3aed; color: white; border: none; padding: 4px 10px; font-weight: bold;"
+            "QPushButton { background-color: #7c3aed; color: white; border: none; border-radius: 6px; padding: 4px 12px; font-weight: bold; } ""QPushButton:disabled { background-color: #475569; color: #94a3b8; }"
         )
         self.btn_metin_coklu_uret.clicked.connect(self._coklu_metin_sec_ve_uret_diyalogu)
         alt_bar.addWidget(self.btn_metin_coklu_uret)
@@ -436,7 +467,7 @@ class UzunMetinAltSekmeMixin:
 
         self.progress_metin = QProgressBar()
         self.progress_metin.setFixedHeight(26)
-        self.progress_metin.setMinimumWidth(150)
+        self.progress_metin.setMinimumWidth(105)
         self.progress_metin.setRange(0, 100)
         self.progress_metin.setValue(0)
         bind_format(self.progress_metin, "longtext.progress_ready")
@@ -451,7 +482,7 @@ class UzunMetinAltSekmeMixin:
         
         self.cmb_metin_guc = _guc_secici_kombo_olustur()
         self.cmb_metin_guc.setFixedHeight(34)
-        alt_bar.addWidget(self.cmb_metin_guc)
+        alt_ust_bar.addWidget(self.cmb_metin_guc)
 
         self.btn_metin_klasor_ac = QPushButton()
         bind_text(self.btn_metin_klasor_ac, "longtext.btn_open_folder")
@@ -460,8 +491,9 @@ class UzunMetinAltSekmeMixin:
             "background-color: #0284c7; color: white; border: none; padding: 4px 10px; font-weight: bold;"
         )
         self.btn_metin_klasor_ac.clicked.connect(self._metin_cikti_klasorunu_ac)
-        alt_bar.addWidget(self.btn_metin_klasor_ac)
+        alt_ust_bar.addWidget(self.btn_metin_klasor_ac)
 
+        layout.addLayout(alt_ust_bar)
         layout.addLayout(alt_bar)
         return sayfa
 
@@ -678,10 +710,9 @@ class UzunMetinAltSekmeMixin:
 
     def _metin_demo_yukle(self) -> None:
         self._ozel_islemi_durdur(sifirla_mi=True)
-        self.metin_listesi = [
-            {**m, "satirlar": [dict(s) for s in m.get("satirlar", [])]}
-            for m in GOMULU_DEMO_METINLER
-        ]
+        self._metin_demo_aktif_mi = True
+        _dil = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+        self.metin_listesi = get_passages_for_lang(_dil, GOMULU_DEMO_METINLER)
         self.secili_metin_indisleri.clear()
         idx_f = self.cmb_metin_filtre.findData("TUMU")
         if idx_f >= 0:
@@ -704,6 +735,7 @@ class UzunMetinAltSekmeMixin:
                 with open(yol, "r", encoding="utf-8-sig") as f:
                     veri = json.load(f)
                 if isinstance(veri, list) and veri and isinstance(veri[0], dict) and "satirlar" in veri[0]:
+                    self._metin_demo_aktif_mi = False
                     self.metin_listesi = veri
                     self.secili_metin_indisleri.clear()
                     idx_f = self.cmb_metin_filtre.findData("TUMU")
@@ -727,6 +759,8 @@ class UzunMetinAltSekmeMixin:
                     "baslik_tr": tr("longtext.ozel_metin", stem=yol.stem),
                     "satirlar": [{"sira": i + 1, "arapca": c} for i, c in enumerate(cumleler)],
                 }
+                self._metin_demo_aktif_mi = False
+                self._metin_demo_aktif_mi = False
                 self.metin_listesi.append(yeni_kayit)
                 self._diyalog_ve_metin_secicilerini_yenile()
                 self.cmb_hazir_metin.setCurrentIndex(len(self.metin_listesi) - 1)
@@ -753,21 +787,23 @@ class UzunMetinAltSekmeMixin:
             arapca_font = profesyonel_arapca_font_olustur(16)
             duygu = self.cmb_metin_duygu.currentData() or "oykuleyici_dingin"
             hikmetli = bool(DUYGU_TONU_PROFILLERI.get(duygu, {}).get("hikmetli_durak_zorla", False))
-            ar = "اَلْعِلْمُ نُورٌ يُضِيءُ طَرِيقَ الْإِنْسَانِ."
+            _dil_mr = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+            ar = dil_ornek_metin_getir(_dil_mr, "cumle")
             ak = arapca_akustik_metin_hazirla(ar, kelime_turu="genel", hikmetli_durak_ekle=hikmetli)
 
             no_it = QTableWidgetItem(f"{r_idx + 1}")
             no_it.setData(Qt.UserRole, f"satir_{r_idx + 1:02d}.mp3")
             self.tablo_metin_cumleler.setItem(r_idx, 0, no_it)
 
+            _rtl_mr = sentez_dili_rtl_mi(_dil_mr)
             orij_item = QTableWidgetItem(_rtl_gorunum_metni(ar))
-            orij_item.setFont(arapca_font)
-            orij_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            orij_item.setFont(arapca_font if _rtl_mr else QFont("Segoe UI", 10))
+            orij_item.setTextAlignment(((Qt.AlignRight if _rtl_mr else Qt.AlignLeft) | Qt.AlignAbsolute) | Qt.AlignVCenter)
             self.tablo_metin_cumleler.setItem(r_idx, 1, orij_item)
 
             ak_item = QTableWidgetItem(_rtl_gorunum_metni(ak))
             ak_item.setFont(arapca_font)
-            ak_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            ak_item.setTextAlignment((Qt.AlignRight | Qt.AlignAbsolute) | Qt.AlignVCenter)
             ak_item.setForeground(QColor("#10b981"))
             self.tablo_metin_cumleler.setItem(r_idx, 2, ak_item)
 
@@ -861,14 +897,15 @@ class UzunMetinAltSekmeMixin:
                 no_it.setData(Qt.UserRole, ozel_dosya)
                 self.tablo_metin_cumleler.setItem(r_idx, 0, no_it)
 
+                _rtl_mc = sentez_dili_rtl_mi(self.config_manager.user_settings.get("sentez_dili", "ar"))
                 orij_item = QTableWidgetItem(_rtl_gorunum_metni(c))
-                orij_item.setFont(arapca_font)
-                orij_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                orij_item.setFont(arapca_font if _rtl_mc else QFont("Segoe UI", 10))
+                orij_item.setTextAlignment(((Qt.AlignRight if _rtl_mc else Qt.AlignLeft) | Qt.AlignAbsolute) | Qt.AlignVCenter)
                 self.tablo_metin_cumleler.setItem(r_idx, 1, orij_item)
 
                 ak_item = QTableWidgetItem(_rtl_gorunum_metni(akustik))
                 ak_item.setFont(arapca_font)
-                ak_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                ak_item.setTextAlignment((Qt.AlignRight | Qt.AlignAbsolute) | Qt.AlignVCenter)
                 ak_item.setForeground(QColor("#10b981"))
                 self.tablo_metin_cumleler.setItem(r_idx, 2, ak_item)
 
@@ -881,6 +918,28 @@ class UzunMetinAltSekmeMixin:
                 bind_format(self.progress_metin, "batch.hazir_p")
         finally:
             self._metin_tablo_yukleniyor = False
+
+    def _metin_ifade_menusu_ac(self) -> None:
+        from ui.expressive_widgets import ifade_ekle_menusu_goster, tabloya_ifade_menusu_goster
+        if self.txt_uzun_paragraf.toPlainText().strip() or self.tablo_metin_cumleler.rowCount() == 0:
+            ifade_ekle_menusu_goster(
+                dugme=self.btn_metin_ifade_ekle,
+                editor=self.txt_uzun_paragraf,
+                aktif_motor_getir=lambda: str(self.cmb_metin_motor.currentData() or "SPARK_ARABIC"),
+                koyu_tema=getattr(self, "koyu_tema", True),
+                dil_kodu=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
+                parent_win=self,
+            )
+        else:
+            tabloya_ifade_menusu_goster(
+                dugme=self.btn_metin_ifade_ekle,
+                tablo=self.tablo_metin_cumleler,
+                metin_sutunu=1,
+                aktif_motor_getir=lambda: str(self.cmb_metin_motor.currentData() or "SPARK_ARABIC"),
+                koyu_tema=getattr(self, "koyu_tema", True),
+                dil_kodu=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
+                parent_win=self,
+            )
 
     def _uzun_metni_parcalara_ayir_ve_tabloya_yaz(self) -> None:
         self._metin_tablo_yukleniyor = True
@@ -898,14 +957,15 @@ class UzunMetinAltSekmeMixin:
                 no_it.setData(Qt.UserRole, f"satir_{r_idx + 1:02d}.mp3")
                 self.tablo_metin_cumleler.setItem(r_idx, 0, no_it)
 
+                _rtl_mc = sentez_dili_rtl_mi(self.config_manager.user_settings.get("sentez_dili", "ar"))
                 orij_item = QTableWidgetItem(_rtl_gorunum_metni(c))
-                orij_item.setFont(arapca_font)
-                orij_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                orij_item.setFont(arapca_font if _rtl_mc else QFont("Segoe UI", 10))
+                orij_item.setTextAlignment(((Qt.AlignRight if _rtl_mc else Qt.AlignLeft) | Qt.AlignAbsolute) | Qt.AlignVCenter)
                 self.tablo_metin_cumleler.setItem(r_idx, 1, orij_item)
 
                 ak_item = QTableWidgetItem(_rtl_gorunum_metni(akustik))
                 ak_item.setFont(arapca_font)
-                ak_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                ak_item.setTextAlignment((Qt.AlignRight | Qt.AlignAbsolute) | Qt.AlignVCenter)
                 ak_item.setForeground(QColor("#10b981"))
                 self.tablo_metin_cumleler.setItem(r_idx, 2, ak_item)
 

@@ -4,6 +4,7 @@
 LumaVox Studio - Reusable Studio Widgets, Waveform Visualizer, GPU Dialog & Single Worker
 """
 from core.i18n import tr, tr_raw
+from ui.i18n_bridge import on_language_changed, _lv_translate_combo_or_cell_text
 
 import io
 import os
@@ -73,6 +74,7 @@ from core.studyo_motoru import (
     gpu_bellegini_optimize_et,
     referans_sesi_on_temizle,
     _ses_dosyasini_guvenli_oku_np,
+    itu_bs1770_lufs_olc,
 )
 from core.batch_worker import (
     DUYGU_TONU_PROFILLERI,
@@ -107,6 +109,8 @@ def _kompakt_kutu_ayarla(cmb: QComboBox, min_genislik: int = 120) -> None:
     cmb.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
     cmb.setMinimumContentsLength(10)
     cmb.setMinimumWidth(min_genislik)
+    if cmb.view() is not None:
+        cmb.view().setMinimumWidth(max(320, min_genislik + 90))
 
 
 # ==============================================================================
@@ -119,7 +123,7 @@ class GarantiliStudyoSesOynatici:
 
     def cal(self, dosya_yolu: str) -> Tuple[bool, str]:
         if not dosya_yolu or not os.path.exists(dosya_yolu):
-            return False, "Ses dosyası bulunamadı."
+            return False, tr("phase3.audio_file_not_found")
 
         self.durdur()
         try:
@@ -128,7 +132,7 @@ class GarantiliStudyoSesOynatici:
 
             veri = _ses_dosyasini_guvenli_oku_np(dosya_yolu, hedef_sr=24000)
             if veri.size < 100:
-                return False, "Ses dosyası boş."
+                return False, tr("phase3.audio_file_empty")
             sf.write(str(gecici_wav), veri, 24000, subtype="PCM_16")
             self._son_gecici_wav = gecici_wav
             self.aktif_dosya = dosya_yolu
@@ -136,12 +140,12 @@ class GarantiliStudyoSesOynatici:
             if sys.platform == "win32":
                 import winsound
                 winsound.PlaySound(str(gecici_wav), winsound.SND_FILENAME | winsound.SND_ASYNC)
-                return True, f"🔊 Çalınıyor: {os.path.basename(dosya_yolu)}"
+                return True, tr("phase3.playing_file", name=os.path.basename(dosya_yolu))
             else:
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(dosya_yolu).resolve())))
-                return True, f"🔊 Açıldı: {os.path.basename(dosya_yolu)}"
+                return True, tr("phase3.opened_file", name=os.path.basename(dosya_yolu))
         except Exception as e:
-            return False, f"Oynatma hatası: {e}"
+            return False, tr("phase3.playback_error", error=str(e))
 
     def durdur(self) -> None:
         if sys.platform == "win32":
@@ -169,6 +173,9 @@ class StudyoWaveformWidget(QWidget):
         self.setMaximumHeight(115)
         self.ornekler: Optional[np.ndarray] = None
         self.dosya_adi: str = ""
+        self._son_yuklenen_yol: str = ""
+        self._son_kelime_sayisi: int = 1
+        on_language_changed(self, self._dil_degisti_yenile)
         self._qa_idle_key: str = 'auto.waveform_d54b8f9ee5'
         self.qa_metni: str = tr(self._qa_idle_key)
         self.qa_durum: str = "beklemede"
@@ -181,7 +188,15 @@ class StudyoWaveformWidget(QWidget):
         self.koyu_tema = koyu_mu
         self.update()
 
+    def _dil_degisti_yenile(self) -> None:
+        if self._son_yuklenen_yol and os.path.exists(self._son_yuklenen_yol):
+            self.ses_dosyasini_yukle(self._son_yuklenen_yol, kelime_sayisi=self._son_kelime_sayisi)
+        else:
+            self.qa_metni = tr(self._qa_idle_key)
+            self.update()
+
     def temizle(self) -> None:
+        self._son_yuklenen_yol = ""
         self.ornekler = None
         self.dosya_adi = ""
         self._qa_idle_key = 'auto.waveform_81deb770ac'
@@ -219,6 +234,8 @@ class StudyoWaveformWidget(QWidget):
             ]
             self.ornekler = np.asarray(dilimler, dtype=np.float32)
             self.dosya_adi = os.path.basename(dosya_yolu)
+            self._son_yuklenen_yol = str(dosya_yolu)
+            self._son_kelime_sayisi = k_sayisi
 
             uyarilar = []
             if rms_db < -44.0 or tepe_db < -30.0:
@@ -230,15 +247,25 @@ class StudyoWaveformWidget(QWidget):
 
             if not uyarilar:
                 self.qa_durum = "uygun"
-                self.qa_metni = (
-                    f"✅ Teknik Ses Kontrolü: Uygun  |  Süre: {sure_sn:.2f} sn  |  "
-                    f"RMS: {rms_db:.1f} dBFS  |  Tepe: {tepe_db:.1f} dBFS  |  24000 Hz"
+                _lufs_db = itu_bs1770_lufs_olc(veri, sample_rate=sr)
+                _uz = Path(str(dosya_yolu)).suffix.lower()
+                if _uz == ".wav":
+                    try:
+                        _st = str(sf.info(str(dosya_yolu)).subtype or "PCM_16").upper()
+                        _fmt_etk = {"PCM_16": "16-bit", "PCM_24": "24-bit", "FLOAT": "32-bit Float"}.get(_st, _st)
+                    except Exception:
+                        _fmt_etk = "WAV"
+                else:
+                    _fmt_etk = _uz.lstrip(".").upper() or "AUDIO"
+                self.qa_metni = tr(
+                    "faza.waveform_qa_ok_lufs",
+                    dur=sure_sn, lufs=_lufs_db, peak=tepe_db, fmt=_fmt_etk,
                 )
             else:
                 self.qa_durum = "uyari"
-                self.qa_metni = (
-                    f"⚠️ Teknik Ses Uyarısı ({', '.join(uyarilar)})  |  Süre: {sure_sn:.2f} sn  |  "
-                    f"RMS: {rms_db:.1f} dBFS  |  Tepe: {tepe_db:.1f} dBFS"
+                self.qa_metni = tr(
+                    "phase3.waveform_qa_warn",
+                    warns=", ".join(uyarilar), dur=sure_sn, rms=rms_db, peak=tepe_db,
                 )
 
             self.update()
@@ -329,7 +356,7 @@ class GpuKademeSecimDialog(QDialog):
 
         bilgi = gpu_vram_durumu_getir()
         anlik_c = gpu_sicakligi_oku()
-        sicaklik_metni = f"  |  🌡️ Anlık Sıcaklık: <b>{anlik_c}°C</b>" if anlik_c is not None else ""
+        sicaklik_metni = f"  |  {tr('phase3.gpu_live_temp', temp=anlik_c)}" if anlik_c is not None else ""
         lbl_ust = QLabel(
             tr('auto.studio_widgets_e7e9ceee7f', v0=bilgi['cihaz_adi'], v1=sicaklik_metni, v2=bilgi['kullanilan_gb'], v3=bilgi.get('bos_gb', 0), v4=bilgi['toplam_gb'])
         )
@@ -353,26 +380,36 @@ class GpuKademeSecimDialog(QDialog):
         self.radio_grup = QButtonGroup(self)
         mevcut_secim = self.config_manager.user_settings.get("zorunlu_donanim_kademesi", "OTOMATIK")
 
+        _onerilen_ad = tr(f"hw_tier.{bilgi['profil_detay']['kod']}.title", str(bilgi['profil_detay']['ad']))
         secenekler = [
             (
                 "OTOMATIK",
-                f"✨ Otomatik (Önerilen: {bilgi['profil_detay']['ad']})",
-                "Ekran kartınızın boş VRAM miktarına göre cümle bölme ve bellek korumasını otomatik yönetir.",
+                tr('phase3.gpu_auto_tier_title', tier=_onerilen_ad),
+                tr('phase3.gpu_auto_tier_desc'),
             )
         ]
         for kod, p in DONANIM_PROFILLERI.items():
-            secenekler.append((kod, p["ad"], p["aciklama"]))
+            _p_ad = tr(f"hw_tier.{kod}.title", str(p['ad']))
+            _p_acik = tr(f"hw_tier.{kod}.desc", str(p['aciklama']))
+            secenekler.append((kod, _p_ad, _p_acik))
 
         for idx, (kod, baslik, detay) in enumerate(secenekler):
+            _koyu_g = (tema != "aydinlik")
+            _kart_bg = "#0f172a" if _koyu_g else "#ffffff"
+            _kart_brd = "#334155" if _koyu_g else "#cbd5e1"
+            _detay_fg = "#94a3b8" if _koyu_g else "#475569"
             kutu = QFrame()
-            kutu.setStyleSheet("QFrame { border: 1px solid #334155; border-radius: 6px; padding: 3px; }")
+            kutu.setObjectName("gpuKademeKart")
+            kutu.setStyleSheet(
+                f"QFrame#gpuKademeKart {{ background-color: {_kart_bg}; border: 1px solid {_kart_brd}; border-radius: 6px; padding: 3px; }}"
+            )
             kv = QVBoxLayout(kutu)
-            kv.setContentsMargins(8, 3, 8, 3)
-            kv.setSpacing(1)
+            kv.setContentsMargins(8, 4, 8, 4)
+            kv.setSpacing(2)
 
             rb = QRadioButton(baslik)
             rb.setProperty("kademe_kodu", kod)
-            rb.setStyleSheet("font-weight: bold;")
+            rb.setStyleSheet("background: transparent; border: none; font-weight: bold;")
             if kod == mevcut_secim:
                 rb.setChecked(True)
             self.radio_grup.addButton(rb, idx)
@@ -380,7 +417,7 @@ class GpuKademeSecimDialog(QDialog):
 
             lbl_d = QLabel(f"   ℹ️ {detay}")
             lbl_d.setWordWrap(True)
-            lbl_d.setStyleSheet("font-size: 8.3pt; color: #94a3b8;")
+            lbl_d.setStyleSheet(f"background: transparent; border: none; font-size: 8.4pt; color: {_detay_fg};")
             kv.addWidget(lbl_d)
             layout.addWidget(kutu)
 
@@ -422,7 +459,7 @@ class GpuKademeSecimDialog(QDialog):
         self.spn_mola_satir.setRange(0, 500)
         self.spn_mola_satir.setSingleStep(10)
         self.spn_mola_satir.setValue(int(termal_ayar.get("mola_satir_araligi", 40)))
-        self.spn_mola_satir.setSuffix(" satırda bir")
+        self.spn_mola_satir.setSuffix(tr("phase3.gpu_every_n_rows_suffix"))
         self.spn_mola_satir.setToolTip(tr('auto.studio_widgets_fd410d770d'))
         t_grid.addWidget(self.spn_mola_satir, 1, 1)
 
@@ -431,7 +468,7 @@ class GpuKademeSecimDialog(QDialog):
         self.spn_mola_sn.setRange(5, 600)
         self.spn_mola_sn.setSingleStep(10)
         self.spn_mola_sn.setValue(int(termal_ayar.get("mola_suresi_sn", 60)))
-        self.spn_mola_sn.setSuffix(" saniye")
+        self.spn_mola_sn.setSuffix(tr("phase3.gpu_seconds_suffix"))
         self.spn_mola_sn.setToolTip(tr('auto.studio_widgets_fb2679b985'))
         t_grid.addWidget(self.spn_mola_sn, 1, 3)
 
@@ -551,36 +588,44 @@ class OzelReferansSesEkleDialog(QDialog):
         self.edt_karakter_adi.setPlaceholderText(tr('auto.studio_widgets_4e88d6148c'))
         form_grid.addWidget(self.edt_karakter_adi, 0, 1)
 
-        form_grid.addWidget(QLabel("Cinsiyet:"), 1, 0)
+        form_grid.addWidget(QLabel(tr("ux13.lbl_gender")), 1, 0)
         self.cmb_cinsiyet = QComboBox()
         self.cmb_cinsiyet.addItem(tr('auto.studio_widgets_91886df9c1'), "E")
         self.cmb_cinsiyet.addItem(tr('auto.studio_widgets_ee83f8c02e'), "K")
         self.cmb_cinsiyet.currentIndexChanged.connect(self._cinsiyet_degisti)
         form_grid.addWidget(self.cmb_cinsiyet, 1, 1)
 
-        form_grid.addWidget(QLabel("Rol Kategorisi:"), 2, 0)
+        form_grid.addWidget(QLabel(tr("ux13.lbl_role_category")), 2, 0)
         self.cmb_kategori = QComboBox()
         self.cmb_kategori.addItem(tr('auto.studio_widgets_b3f0938612'), "yetiskin_E")
         self.cmb_kategori.addItem(tr('auto.studio_widgets_eb416079a0'), "cocuk_E")
         self.cmb_kategori.addItem(tr('auto.studio_widgets_2d7dde53f1'), "yetiskin_K")
         self.cmb_kategori.addItem(tr('auto.studio_widgets_6a36c3e0fb'), "cocuk_K")
         form_grid.addWidget(self.cmb_kategori, 2, 1)
+
+        form_grid.addWidget(QLabel(tr('phase3.lbl_voice_lang_scope')), 3, 0)
+        self.cmb_ses_dili = QComboBox()
+        self.cmb_ses_dili.setObjectName('cmb_ozel_ses_sentez_dili')
+        self.cmb_ses_dili.addItem(tr('phase3.voice_scope_universal'), 'universal')
+        from core.language_phonetics import SUPPORTED_TTS_LANGUAGES
+        for _ld in SUPPORTED_TTS_LANGUAGES:
+            self.cmb_ses_dili.addItem(_ld['label'], _ld['code'])
+        self.cmb_ses_dili.currentIndexChanged.connect(self._ses_dili_degisti_ozel)
+        form_grid.addWidget(self.cmb_ses_dili, 3, 1)
         layout.addLayout(form_grid)
 
-        layout.addWidget(
-            QLabel(
-                tr('auto.studio_widgets_f8f61f4af2')
-            )
-        )
+        self.lbl_ozel_ref_metin = QLabel(tr('ux11.lbl_custom_ref_transcript'))
+        self.lbl_ozel_ref_metin.setWordWrap(True)
+        layout.addWidget(self.lbl_ozel_ref_metin)
         self.txt_ref_metin = QTextEdit()
         self.txt_ref_metin.setLayoutDirection(Qt.RightToLeft)
         aile = profesyonel_arapca_font_ailesi_bul()
-        self.txt_ref_metin.setFont(profesyonel_arapca_font_olustur(18))
+        from ui.theme_and_params import qtextedit_yon_ve_hiza_uygula
+        qtextedit_yon_ve_hiza_uygula(self.txt_ref_metin, rtl_mi=True, font=profesyonel_arapca_font_olustur(18))
         self.txt_ref_metin.setStyleSheet(f"QTextEdit {{ font-family: '{aile}'; font-size: 18pt; }}")
-        self.txt_ref_metin.setPlaceholderText(
-            tr('auto.studio_widgets_61ff26d15f')
-        )
+        self.txt_ref_metin.setPlaceholderText(tr('ux11.ph_custom_ref_transcript'))
         layout.addWidget(self.txt_ref_metin, stretch=1)
+        self._ses_dili_degisti_ozel()
 
         alt = QHBoxLayout()
         alt.addStretch()
@@ -593,6 +638,22 @@ class OzelReferansSesEkleDialog(QDialog):
         btn_iptal.clicked.connect(self.reject)
         alt.addWidget(btn_iptal)
         layout.addLayout(alt)
+
+    def _ses_dili_degisti_ozel(self) -> None:
+        sec_kod = str(self.cmb_ses_dili.currentData() or 'universal').lower()
+        rtl_mi = sec_kod in ('ar', 'fa')
+        if hasattr(self, 'lbl_ozel_ref_metin'):
+            self.lbl_ozel_ref_metin.setVisible(True)
+        if hasattr(self, 'txt_ref_metin'):
+            self.txt_ref_metin.setVisible(True)
+            from ui.theme_and_params import qtextedit_yon_ve_hiza_uygula
+            if rtl_mi:
+                aile = profesyonel_arapca_font_ailesi_bul()
+                self.txt_ref_metin.setStyleSheet(f"QTextEdit {{ font-family: '{aile}'; font-size: 16pt; }}")
+                qtextedit_yon_ve_hiza_uygula(self.txt_ref_metin, rtl_mi=True, font=profesyonel_arapca_font_olustur(16))
+            else:
+                self.txt_ref_metin.setStyleSheet("QTextEdit { font-family: 'Segoe UI'; font-size: 11pt; }")
+                qtextedit_yon_ve_hiza_uygula(self.txt_ref_metin, rtl_mi=False, font=QFont("Segoe UI", 11))
 
     def _cinsiyet_degisti(self) -> None:
         cins = self.cmb_cinsiyet.currentData() or "E"
@@ -635,6 +696,7 @@ class OzelReferansSesEkleDialog(QDialog):
         ad = self.edt_karakter_adi.text().strip() or f"Özel Ses ({Path(yol).stem[:18]})"
         cins = self.cmb_cinsiyet.currentData() or "E"
         kat = self.cmb_kategori.currentData() or f"yetiskin_{cins}"
+        sec_dil = str(self.cmb_ses_dili.currentData() or 'universal')
         ref_metin = self.txt_ref_metin.toPlainText().strip()
 
         try:
@@ -644,6 +706,7 @@ class OzelReferansSesEkleDialog(QDialog):
                 cinsiyet=cins,
                 kategori=kat,
                 ref_metin=ref_metin,
+                dil=sec_dil,
             )
             self.accept()
         except Exception as e:
@@ -676,6 +739,10 @@ class TekliSentezWorker(QThread):
         ozel_hiz: Optional[float] = None,
         ozel_temp: Optional[float] = None,
         sentez_dili: str = "ar",
+        tohum: Optional[int] = None,
+        wav_hassasiyeti: str = "PCM_16",
+        omnivoice_tasarim: Optional[Dict[str, Any]] = None,
+        ses_dengele_aktif: bool = True,
     ):
         super().__init__()
         self.ana_pencere = ana_pencere
@@ -694,6 +761,11 @@ class TekliSentezWorker(QThread):
         self.ozel_hiz = ozel_hiz
         self.ozel_temp = ozel_temp
         self.sentez_dili = str(sentez_dili or 'ar').strip().lower()
+        self.tohum = tohum
+        self.wav_hassasiyeti = str(wav_hassasiyeti or 'PCM_16').upper()
+        self.son_uretilen_tohum: int = 0
+        self.omnivoice_tasarim = dict(omnivoice_tasarim or {})
+        self.ses_dengele_aktif = bool(ses_dengele_aktif)
         self.cancel_token = CancelToken()
 
     def durdur(self) -> None:
@@ -703,7 +775,7 @@ class TekliSentezWorker(QThread):
 
     def run(self) -> None:
         try:
-            self.ilerleme_sinyali.emit(4, "⏳ Ses motoru hazırlanıyor...")
+            self.ilerleme_sinyali.emit(4, tr("workers.engine_preparing"))
             motor = self.ana_pencere.motoru_getir_veya_yukle(
                 log_fn=self.log_sinyali.emit,
                 zorunlu_motor_tipi=self.secilen_motor_tipi,
@@ -718,11 +790,14 @@ class TekliSentezWorker(QThread):
             max_tok_ovr = preset.get("max_tokens")
 
             ton_detay = duygu_ve_tonlama_detayli_hesapla(self.arapca_metin, preset, self.duygu_kodu)
-            hiz = round(float(self.ozel_hiz), 2) if self.ozel_hiz is not None else ton_detay["hiz"]
+            from core.language_phonetics import motor_duyarli_oransal_hiz
+            _dogal_hiz = motor_duyarli_oransal_hiz(ton_detay["hiz"], preset, self.sentez_dili, self.secilen_motor_tipi)
+            hiz = round(float(self.ozel_hiz), 2) if self.ozel_hiz is not None else _dogal_hiz
             temp = round(float(self.ozel_temp), 2) if self.ozel_temp is not None else ton_detay["temp"]
             top_p = ton_detay["top_p"]
             top_k = ton_detay["top_k"]
-            dsp_ayar = ton_detay["dsp"]
+            dsp_ayar = dict(ton_detay["dsp"])
+            dsp_ayar["lufs_dengele"] = bool(self.ses_dengele_aktif)
             hikmetli = ton_detay["hikmetli_durak"]
             algilanan_kip = ton_detay["algilanan_kip"]
 
@@ -732,7 +807,13 @@ class TekliSentezWorker(QThread):
 
             ana_cikti = cfg.get_default_output_dir() / "tekli_studyo"
             ana_cikti.mkdir(parents=True, exist_ok=True)
-            etkin_ref_kullan = self.referans_kullan and (self.secilen_motor_tipi not in ("FAST_DIRECT_TTS", "KOKORO_82M"))
+            etkin_ref_kullan = self.referans_kullan and (self.secilen_motor_tipi not in ("FAST_DIRECT_TTS", "KOKORO_82M", "MMS_TTS_FA"))
+            from core.omnivoice_sidecar import omnivoice_instruct_olustur
+            _ov_cfg = getattr(self, 'omnivoice_tasarim', {}) or {}
+            _ov_steps = int(_ov_cfg.get('steps', 32) or 32)
+            _ov_yas = str(_ov_cfg.get('age', 'auto'))
+            _ov_perde = str(_ov_cfg.get('pitch', 'auto'))
+            _ov_fisilti = bool(_ov_cfg.get('whisper', False))
 
             if self.cift_uretim:
                 erkek_hedef = guvenli_hedef_yol_cozumle(ana_cikti, f"erkek/{self.dosya_adi_temel}{self.uzanti}")
@@ -742,8 +823,11 @@ class TekliSentezWorker(QThread):
 
                 e_yol = str(cfg.resolve_voice_path(self.erkek_ref_id))
                 e_metin = cfg.get_voice_prompt_text(self.erkek_ref_id)
+                _ov_inst_e = omnivoice_instruct_olustur(self.erkek_ref_id, cinsiyet_ovr='male', yas_ovr=_ov_yas, perde_ovr=_ov_perde, fisilti_mi=_ov_fisilti, dil_kodu=self.sentez_dili) if (self.secilen_motor_tipi == 'OMNIVOICE_DESIGN' and not etkin_ref_kullan) else None
 
                 ok_e = motor.uret_ve_kaydet(
+                    omnivoice_instruct=_ov_inst_e,
+                    omnivoice_steps=_ov_steps,
                     arapca_metin=self.arapca_metin,
                     ref_wav_yolu=e_yol,
                     cikti_yolu=erkek_hedef,
@@ -759,21 +843,27 @@ class TekliSentezWorker(QThread):
                     max_tokens_override=max_tok_ovr,
                     dsp_ayar=dsp_ayar,
                     referans_ses_kullan=etkin_ref_kullan,
-                    ilerleme_callback=lambda y, m: self.ilerleme_sinyali.emit(int(y * 0.5), f"[Erkek] {m}"),
+                    ilerleme_callback=lambda y, m: self.ilerleme_sinyali.emit(int(y * 0.5), f"[{tr('phase3.tag_male')}] {m}"),
                     cancel_token=self.cancel_token,
                     top_p_override=top_p,
                     top_k_override=top_k,
                     sentez_dili=self.sentez_dili,
+                    tohum=self.tohum,
+                    wav_hassasiyeti=self.wav_hassasiyeti,
                 )
+                self.son_uretilen_tohum = int(getattr(motor, 'son_kullanilan_tohum', 0) or 0)
 
                 if self.cancel_token.is_cancelled or motor.durdur_istegi:
-                    self.tamamlandi_sinyali.emit(False, "⏹️ İşlem kullanıcı tarafından durduruldu.", "", "")
+                    self.tamamlandi_sinyali.emit(False, tr("common.stopped_by_user"), "", "")
                     return
 
                 k_yol = str(cfg.resolve_voice_path(self.kadin_ref_id))
                 k_metin = cfg.get_voice_prompt_text(self.kadin_ref_id)
+                _ov_inst_k = omnivoice_instruct_olustur(self.kadin_ref_id, cinsiyet_ovr='female', yas_ovr=_ov_yas, perde_ovr=_ov_perde, fisilti_mi=_ov_fisilti, dil_kodu=self.sentez_dili) if (self.secilen_motor_tipi == 'OMNIVOICE_DESIGN' and not etkin_ref_kullan) else None
 
                 ok_k = motor.uret_ve_kaydet(
+                    omnivoice_instruct=_ov_inst_k,
+                    omnivoice_steps=_ov_steps,
                     arapca_metin=self.arapca_metin,
                     ref_wav_yolu=k_yol,
                     cikti_yolu=kadin_hedef,
@@ -789,26 +879,33 @@ class TekliSentezWorker(QThread):
                     max_tokens_override=max_tok_ovr,
                     dsp_ayar=dsp_ayar,
                     referans_ses_kullan=etkin_ref_kullan,
-                    ilerleme_callback=lambda y, m: self.ilerleme_sinyali.emit(50 + int(y * 0.5), f"[Kadın] {m}"),
+                    ilerleme_callback=lambda y, m: self.ilerleme_sinyali.emit(50 + int(y * 0.5), f"[{tr('phase3.tag_female')}] {m}"),
                     cancel_token=self.cancel_token,
                     top_p_override=top_p,
                     top_k_override=top_k,
                     sentez_dili=self.sentez_dili,
+                    tohum=self.tohum,
+                    wav_hassasiyeti=self.wav_hassasiyeti,
                 )
+                self.son_uretilen_tohum = int(getattr(motor, 'son_kullanilan_tohum', 0) or 0)
 
                 if ok_e and ok_k:
                     self.tamamlandi_sinyali.emit(
-                        True, "✅ Erkek ve Kadın stüdyo sesleri başarıyla üretildi!", str(erkek_hedef), str(kadin_hedef)
+                        True, tr("phase3.single_dual_done"), str(erkek_hedef), str(kadin_hedef)
                     )
                 else:
-                    hata = motor.son_hata_mesaji or "Çift ses üretimi tamamlanamadı."
+                    from ui.tab_batch import _motor_mesajini_yerellestir
+                    hata = _motor_mesajini_yerellestir(motor.son_hata_mesaji) or tr("phase3.single_dual_failed")
                     self.tamamlandi_sinyali.emit(False, f"❌ {hata}", "", "")
             else:
                 tek_hedef = guvenli_hedef_yol_cozumle(ana_cikti, f"{self.dosya_adi_temel}{self.uzanti}")
                 ref_yol = str(cfg.resolve_voice_path(self.tek_ref_id))
                 ref_metin = cfg.get_voice_prompt_text(self.tek_ref_id)
+                _ov_inst_t = omnivoice_instruct_olustur(self.tek_ref_id, yas_ovr=_ov_yas, perde_ovr=_ov_perde, fisilti_mi=_ov_fisilti, dil_kodu=self.sentez_dili) if (self.secilen_motor_tipi == 'OMNIVOICE_DESIGN' and not etkin_ref_kullan) else None
 
                 ok = motor.uret_ve_kaydet(
+                    omnivoice_instruct=_ov_inst_t,
+                    omnivoice_steps=_ov_steps,
                     arapca_metin=self.arapca_metin,
                     ref_wav_yolu=ref_yol,
                     cikti_yolu=tek_hedef,
@@ -829,17 +926,22 @@ class TekliSentezWorker(QThread):
                     top_p_override=top_p,
                     top_k_override=top_k,
                     sentez_dili=self.sentez_dili,
+                    tohum=self.tohum,
+                    wav_hassasiyeti=self.wav_hassasiyeti,
                 )
+                self.son_uretilen_tohum = int(getattr(motor, 'son_kullanilan_tohum', 0) or 0)
 
                 if self.cancel_token.is_cancelled or motor.durdur_istegi:
-                    self.tamamlandi_sinyali.emit(False, "⏹️ İşlem kullanıcı tarafından durduruldu.", "", "")
+                    self.tamamlandi_sinyali.emit(False, tr("common.stopped_by_user"), "", "")
                     return
 
                 if ok:
-                    self.tamamlandi_sinyali.emit(True, "✅ Stüdyo sesi başarıyla üretildi!", str(tek_hedef), "")
+                    self.tamamlandi_sinyali.emit(True, tr("phase3.single_audio_done"), str(tek_hedef), "")
                 else:
-                    hata = motor.son_hata_mesaji or "Ses üretimi başarısız oldu."
+                    from ui.tab_batch import _motor_mesajini_yerellestir
+                    hata = _motor_mesajini_yerellestir(motor.son_hata_mesaji) or tr("phase3.single_audio_failed")
                     self.tamamlandi_sinyali.emit(False, f"❌ {hata}", "", "")
 
         except Exception as e:
-            self.tamamlandi_sinyali.emit(False, f"❌ Sentez hatası: {e}", "", "")
+            from ui.tab_batch import _motor_mesajini_yerellestir
+            self.tamamlandi_sinyali.emit(False, tr("phase3.single_synth_error", error=_motor_mesajini_yerellestir(str(e))), "", "")

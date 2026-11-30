@@ -1,66 +1,85 @@
 # 🎙️ LumaVox Studio (v2.0)
 
-**Offline-Capable 24kHz Neural Voice Cloning, Multi-Role Dialogue & Batch TTS Production Studio**
+**24kHz Multilingual Neural Voice Design, Zero-Shot Voice Cloning, Multi-Role Dialogue & Batch TTS Production Studio**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-0284c7.svg)](https://www.python.org/)
 [![GUI: PySide6](https://img.shields.io/badge/GUI-PySide6%20(Qt6)-41CD52.svg)](https://pypi.org/project/PySide6/)
-[![GPU: NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA%20%2F%20RTX-76B900.svg)](https://developer.nvidia.com/cuda-zone)
+[![Audio: 24kHz Mastering](https://img.shields.io/badge/Audio-24kHz%20LUFS%20%26%20Raw-7c3aed.svg)](#studio-dsp--acoustic-architecture)
+[![GPU: NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA%20(4GB%2B%20Ready)-76B900.svg)](https://developer.nvidia.com/cuda-zone)
 
-> 🌍 **Languages:** Built-in multilingual interface (**English, Türkçe, العربية, Español, فارسی**) with automatic Right-to-Left (RTL) layout switching. Developed by **[Muallimun EdTech](https://www.muallimun.com)**.
-
----
-
-## ✨ Key Capabilities
-
-- **📦 High-Volume Batch Audio Production:** Import hundreds of rows from `.xlsx`, `.json`, `.csv`, or `.txt` files with **SQLite WAL Checkpoint v2** crash-safe resume protection.
-- **🎭 Multi-Role Dialogue & Long-Text Studio:** Automatic conflict-free speaker casting across **8 studio-calibrated 24kHz reference voices** (Adult Male/Female, Boy/Girl) plus custom zero-shot voice cloning.
-- **🌡️ Real-Time NVIDIA GPU Thermal Shield (`nvml.dll`):** Live GPU core temperature & VRAM telemetry with automatic thermal throttling (`75°C pause -> 62°C resume`) and 4-tier VRAM scaling (smooth operation even on **4 GB Laptop GPUs** like RTX 3050 Ti).
-- **🎚️ 5-Layer 24kHz Studio DSP Mastering & 4D Acoustic QA:** Edge-padded RMS noise gate, Butterworth high/low-pass filters, soft-knee drive, Gated-RMS loudness normalization, and automated 4D crackle/truncation detection.
-- **🕌 Specialized Classical/MSA Phonetics Engine:** Context-aware Arabic *Waqf/Wasl* (pause/liaison) preview, solar assimilation, and hybrid *Tashkeel* (diacritization) assistant.
+> 🌍 **5 UI Languages & 7 Synthesis Languages:** Native interface in **English, Türkçe, العربية, Español, فارسی** (with automatic `Qt.AlignAbsolute` RTL/LTR switching) and neural speech synthesis across **Arabic, English, Turkish, Spanish, Persian, French, and German**. Developed by **[Muallimun EdTech](https://www.muallimun.com)**.
 
 ---
 
-## 🗂️ Modular Architecture
+## ✨ Highlights & Core Capabilities
+
+- **🧠 7 Integrated Neural TTS Engines (Offline GPU/CPU & Instant Cloud):**
+  1. **🎨 OmniVoice 0.6B (`k2-fsa/OmniVoice`):** 600+ language Zero-Reference Voice Design (`Child, Teenager, Young Adult, Middle-Aged, Elderly, Whisper`, pitch control, deterministic speaker seeds) & custom voice cloning via an isolated sidecar subprocess (`Transformers 5.x` + `HiggsAudioV2` 24kHz).
+  2. **⭐ Spark-TTS (`IbrahimSalah/Arabic-TTS-Spark`):** Dedicated 24kHz BiCodec reference cloning engine for Classical & Modern Standard Arabic (MSA) with strict diacritic/mahraj fidelity.
+  3. **🎭 Chatterbox Multilingual (`ResembleAI`):** High-naturalness 23-language neural synthesis & custom voice cloning with native emotion exaggeration control and language-matched dry studio anchors.
+  4. **⚡ Kokoro-82M (`hexgrad/Kokoro-82M`):** Ultra-fast continuous-wave (`StyleTTS2`) local synthesis on CPU/GPU for English, Spanish, and French.
+  5. **🇮🇷 Meta MMS-TTS Persian (`facebook/mms-tts-fas`):** Lightweight offline neural VITS engine for Persian.
+  6. **🗣️ Coqui XTTS v2:** 17-language alternative studio speaker & voice cloning engine.
+  7. **☁️ Fast Direct Neural TTS (`Edge-TTS`):** Zero-VRAM instant `+0Hz` cloud neural voices across 100+ languages.
+- **🎭 Engine-Aware Expressive Speech & Pronunciation Lexicon:**
+  - Inline non-spoken tags: `[pause]`, `[pause 500ms]`, `[pause 1s]`, `[emphasis]...[/emphasis]`, `[slow]...[/slow]`, `[fast]...[/fast]`, `[spell]...[/spell]`, `[[custom reading]]`, `[emotion:excited/calm/serious/sad]`, and `[laughter]` / `[sigh]`.
+  - Automatic capability gating disables unsupported emotion/reaction tags per engine.
+  - Persistent multilingual **Pronunciation Lexicon** with **W3C PLS (`.pls` XML)** and `.json` import/export.
+- **🎚️ Studio DSP & Acoustic Architecture:**
+  - **Pure 24kHz Signal Path:** Speech-gated phrase leveler (`400 ms` window, zero noise-floor pumping), **ITU-R BS.1770-4 (`-18.5 LUFS`)** loudness normalization, `O(n)` lookahead peak ceiling (`-1.0 dBFS`), **1024-point FFT Spectral Room-Tone** gap filling, dry reference preparation (`v10_dry`), and one-click **Raw Model Output (`-2.0 dBFS`)** bypass.
+  - **Lossless Studio Formats:** Export in `16-bit PCM WAV`, `24-bit Studio WAV`, `32-bit Float WAV`, or `192 kbps MP3`.
+- **📦 High-Volume Batch & Multi-Role Dialogue Production:**
+  - Import/export `.xlsx` (with built-in 2nd-sheet tag guide), `.csv`, `.json`, and `.txt` queues backed by **SQLite WAL Checkpoint v2** crash-safe resume and **4D Acoustic QA** verification.
+  - **8 Built-in Roles + Custom Voice Pool:** Conflict-free speaker casting across Adult Male/Female and Boy/Girl roles, plus one-click *Lock Designed Voice to Pool*.
+- **🌡️ Real-Time NVIDIA GPU Thermal Shield (`nvml.dll`):** Live GPU core temperature & VRAM telemetry with automatic cooldown pauses (`75°C pause -> 62°C resume`) and smooth operation on **4 GB Laptop GPUs** (`RTX 3050 Ti`).
+
+---
+
+
+> **Dependency & 4 GB VRAM Architecture Note:** The main studio environment pins `transformers==4.48.3` (for `Spark-TTS`, `MMS-TTS`, and `XTTS v2`), while `OmniVoice 0.6B` runs inside an isolated `.venvs/omnivoice_env` sidecar worker (`transformers>=5.x`) with zero package conflicts. On **4 GB VRAM GPUs**, `Spark-TTS`, `Kokoro-82M`, `MMS-TTS`, and `Direct TTS` run effortlessly; `OmniVoice 0.6B` runs in FP16 with automatic 16-step OOM recovery (6 GB+ VRAM is recommended for long single-pass diffusion paragraphs).
+
+## 🗂️ Project Structure
 
 ```text
-LumaVox-Studio/
-├── main.py                      # Safe launcher, DPI scaling & single-instance mutex
-├── locales/                     # UI language packs (en, tr, ar, es, fa)
-├── assets/voices/               # 8 built-in 24kHz studio reference voices
-├── config/                      # Factory DSP presets & voice pool configuration
-├── core/                        # Synthesis engines, DSP mastering, SQLite batch worker & i18n
-├── ui/                          # Modular PySide6 studio tabs, waveform visualizer & dialogs
-└── packaging/                   # PyInstaller (.spec) & Inno Setup (.iss) build scripts
+LumaVox_Studio/
+├── main.py                      # Safe launcher, CUDA Python 3.12 auto-handoff & single-instance lock
+├── baslat_lumavox.bat           # One-click Windows Python 3.12 + CUDA launcher
+├── locales/                     # Synchronized 5-language UI packs (en, tr, ar, es, fa)
+├── config/                      # Presets, voice pool, pronunciation lexicon & SQLite checkpoints
+├── core/                        # 7-engine orchestrator, OmniVoice sidecar, DSP, phonetics & batch worker
+└── ui/                          # 5-tab PySide6 studio interface, expressive tools, wizard & guides
 ```
 
 ---
 
-## 🚀 Quick Start (From Source)
+## 🚀 Quick Start (Windows / Linux)
 
-1. **Clone the repository & install dependencies** (Python 3.12+ recommended):
+1. **Install Python 3.12 & CUDA PyTorch (recommended for NVIDIA GPUs):**
    ```powershell
    git clone https://github.com/muallimun/LumaVox-Studio.git
    cd LumaVox-Studio
-   pip install -r requirements.txt
+   py -3.12 -m pip install torch==2.5.1+cu121 torchaudio==2.5.1+cu121 --index-url https://download.pytorch.org/whl/cu121
+   py -3.12 -m pip install -r requirements.txt
    ```
-2. **FFmpeg Setup (for 192kbps MP3 & True-Peak Limiter):** Place `ffmpeg.exe` inside the `tools/` folder or ensure `ffmpeg` is available on your system `PATH`.
-3. **Launch LumaVox Studio:**
+2. **Optional Engines & FFmpeg:** Launch the app and click **`⚙️ Models & Setup`** in the top bar to install `OmniVoice 0.6B` (auto-isolated inside `.venvs/omnivoice_env`), `Spark-TTS`, `Chatterbox`, `Kokoro-82M`, `MMS-TTS`, or `FFmpeg` with one click.
+3. **Run LumaVox Studio:**
    ```powershell
-   python main.py
+   .\baslat_lumavox.bat
+   # or: py -3.12 main.py
    ```
 
 ---
 
 ## 🇹🇷 Türkçe Özet
-**LumaVox Studio**, dil eğitimcileri, ders kitabı yazarları ve dijital içerik üreticileri için geliştirilmiş açık kaynaklı, çevrimdışı çalışabilen **24kHz Yapay Zeka Ses Klonlama, Çoklu Rol Diyalog ve Toplu Seslendirme Stüdyosudur**. Canlı NVIDIA GPU Sıcaklık Kalkanı, 5 katmanlı DSP ses işleme ve 5 dilli arayüz desteği sunar.
+**LumaVox Studio v2.0**; eğitimciler, yayınevleri ve içerik üreticileri için geliştirilmiş **7 ses motorlu, 7 sentez dilli (`AR, TR, EN, ES, FA, FR, DE`) ve 5 arayüz dilli** 24kHz yapay zeka ses tasarımı, sıfır-örneklem ses klonlama, çoklu rol diyalog ve toplu seslendirme stüdyosudur. Sıfır-referans çocuk/genç/yetişkin/yaşlı ses tasarımı, ifade etiketleri, W3C telaffuz sözlüğü, `-18.5 LUFS` saf sinyal işleme ve canlı NVIDIA GPU termal koruma kalkanı sunar.
 
 ## 🇸🇦 ملخص بالعربية
-**استوديو لوما فوكس (LumaVox Studio)** هو منصة مفتوحة المصدر تعمل محلياً لاستنساخ الصوت بالذكاء الاصطناعي بدقة 24kHz، وتوليد الحوارات متعددة الشخصيات والنصوص التعليمية الطويلة مع معالجة صوتية احترافية وحماية حرارية ذكية لمعالجات NVIDIA RTX.
+**استوديو لوما فوكس (LumaVox Studio v2.0)** هو منصة احترافية مفتوحة المصدر لتصميم الأصوات بالذكاء الاصطناعي واستنساخها بدقة `24kHz` عبر **7 محركات صوتية** و**7 لغات نطق**، مع دعم كامل للتشكيل التلقائي وأحكام الوقف والوصل في العربية الفصحى، ووسوم التعبير والوقف، ومعالجة صوتية نقية بمعيار `-18.5 LUFS` وحماية حرارية ذكية لمعالجات NVIDIA RTX.
 
 ---
 
-## 📄 License & Ethical AI Notice
-- **Source Code:** Licensed under the [MIT License](LICENSE).
-- **Downloadable Neural Models:** Subject to their respective upstream licenses displayed inside the Model Manager.
-- **Responsible Voice Cloning:** Users must obtain explicit consent before cloning any living person's voice. See [SECURITY.md](SECURITY.md).
+## 📄 License & Responsible AI
+- **Application Source Code:** Licensed under the [MIT License](LICENSE).
+- **Neural TTS Weights:** Governed by their respective upstream model licenses shown inside **`⚙️ Models & Setup`**.
+- **Ethical Voice Cloning:** Explicit speaker consent is mandatory before cloning any real person's voice. See [SECURITY.md](SECURITY.md).

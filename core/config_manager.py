@@ -529,6 +529,7 @@ class ConfigManager:
         cinsiyet: str,
         kategori: str,
         ref_metin: str,
+        dil: str = "universal",
     ) -> Dict[str, Any]:
         """
         Kullanıcının seçtiği referans ses dosyasını (WAV/MP3/FLAC/OGG):
@@ -551,7 +552,7 @@ class ConfigManager:
         import soundfile as sf
 
         try:
-            temiz_gecici_yol = referans_sesi_on_temizle(kaynak)
+            temiz_gecici_yol = referans_sesi_on_temizle(kaynak, metin_var_mi=bool(str(ref_metin or '').strip()))
             shutil.copy2(temiz_gecici_yol, hedef_wav)
         except Exception:
             veri = _ses_dosyasini_guvenli_oku_np(str(kaynak), hedef_sr=24000)
@@ -562,7 +563,9 @@ class ConfigManager:
         if not hedef_wav.exists() or hedef_wav.stat().st_size < 1000:
             raise RuntimeError("Referans ses dosyası 24kHz WAV formatına dönüştürülemedi.")
 
-        temiz_ref_metin = hareke_siralamasini_normallestir(str(ref_metin or "").strip())
+        _ham_rm = str(ref_metin or "").strip()
+        import re as _re
+        temiz_ref_metin = hareke_siralamasini_normallestir(_ham_rm) if (_re.search(r"[\u0600-\u06FF]", _ham_rm) and not _re.search(r"[پچژگک\u200c]", _ham_rm)) else _ham_rm
 
         yeni_kayit = {
             "id": yeni_id,
@@ -571,6 +574,7 @@ class ConfigManager:
             "cinsiyet": "K" if cinsiyet.upper().startswith("K") else "E",
             "kategori": kategori,
             "ref_metin": temiz_ref_metin,
+            "dil": str(dil or "universal").strip().lower(),
             "yerlesik": False,
         }
 
@@ -616,7 +620,9 @@ class ConfigManager:
         if "voice_text_overrides" not in self.user_settings:
             self.user_settings["voice_text_overrides"] = {}
 
-        temiz = hareke_siralamasini_normallestir(str(yeni_metin or "").strip())
+        _ham_ym = str(yeni_metin or "").strip()
+        import re as _re
+        temiz = hareke_siralamasini_normallestir(_ham_ym) if (_re.search(r"[\u0600-\u06FF]", _ham_ym) and not _re.search(r"[پچژگک\u200c]", _ham_ym)) else _ham_ym
         yerlesik_mi = self.is_builtin_voice(voice_id)
 
         if yerlesik_mi and not temiz:

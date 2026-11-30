@@ -1,9 +1,10 @@
 {
   "app_name": "LumaVox Studio",
   "version": "2.0.0",
-  "release_date": "2026-11-27",
+  "release_date": "2026-11-30",
   "github_repo": "muallimun/LumaVox-Studio",
   "download_url": "https://github.com/muallimun/LumaVox-Studio/releases/latest/download/LumaVox_Studio_Setup.exe",
-  "notes_en": "Initial multilingual open-source architecture for LumaVox Studio v2.0.",
-  "notes_tr": "LumaVox Studio v2.0 çok dilli açık kaynak mimari başlangıç sürümü."
+  "notes": "LumaVox Studio v2.0: 7 Neural TTS Engines (OmniVoice 0.6B Zero-Ref Voice Design, Spark-TTS, Chatterbox, Kokoro-82M, MMS-TTS, XTTS v2, Direct TTS), 7 synthesis languages, Expressive Speech tags, W3C PLS Lexicon & Pure 24kHz LUFS Mastering.",
+  "notes_en": "LumaVox Studio v2.0: 7 Neural TTS Engines (OmniVoice 0.6B Zero-Ref Voice Design, Spark-TTS, Chatterbox, Kokoro-82M, MMS-TTS, XTTS v2, Direct TTS), 7 synthesis languages, Expressive Speech tags, W3C PLS Lexicon & Pure 24kHz LUFS Mastering.",
+  "notes_tr": "LumaVox Studio v2.0: 7 Yapay Zeka Ses Motoru (OmniVoice 0.6B Sıfır-Referans Ses Tasarımı, Spark-TTS, Chatterbox, Kokoro-82M, MMS-TTS, XTTS v2, Direkt TTS), 7 sentez dili, İfade Etiketleri, W3C Telaffuz Sözlüğü ve Saf 24kHz -18.5 LUFS Stüdyo Mastering."
 }

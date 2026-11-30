@@ -1,2 +1,84 @@
 cd E:\python_denemeleri\LumaVox_Studio
 & "C:\Users\TAT\AppData\Local\Programs\Python\Python312\python.exe" main.py
+
+
+gerekli ana kodları zipleyen terminal kodu:
+
+cd E:\python_denemeleri\LumaVox_Studio
+
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+$KaynakKok = (Get-Location).Path
+$Masaustu  = [Environment]::GetFolderPath("Desktop")
+$ZipYolu   = Join-Path $Masaustu "LumaVox_Studio_v2_AI_Denetim.zip"
+
+if (Test-Path $ZipYolu) { Remove-Item $ZipYolu -Force }
+
+$KokDosyalar = @(
+    "main.py",
+    "baslat_lumavox.bat",
+    "README.md",
+    "version.json",
+    "requirements.txt",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE"
+)
+
+$AltKlasorler = @("core", "ui", "locales", "config", "packaging")
+$HaricKlasor  = @("__pycache__", ".venvs", "venv", ".git", "cache", "cikti_sesler", "_yama_arsivi", "build", "dist", "custom_voices")
+$HaricDosya   = @("_lumavox_i18n_cache.json", "oturum_durumu.json", "user_settings.json")
+$HaricUzanti  = @(".pyc", ".pyo", ".wav", ".mp3", ".exe", ".dll", ".bak", ".log", ".tmp")
+
+$Eklenecekler = New-Object System.Collections.Generic.List[string]
+
+foreach ($d in $KokDosyalar) {
+    $tam = Join-Path $KaynakKok $d
+    if (Test-Path $tam -PathType Leaf) { $Eklenecekler.Add($tam) }
+}
+
+foreach ($kl in $AltKlasorler) {
+    $klYol = Join-Path $KaynakKok $kl
+    if (Test-Path $klYol -PathType Container) {
+        Get-ChildItem -Path $klYol -Recurse -File | ForEach-Object {
+            $f = $_
+            $parcalar = $f.FullName.Substring($KaynakKok.Length).TrimStart('\', '/') -split '[\\/]'
+            $klasorYasak = $false
+            foreach ($p in $parcalar) {
+                if ($HaricKlasor -contains $p) { $klasorYasak = $true; break }
+            }
+            if (-not $klasorYasak -and
+                ($HaricDosya -notcontains $f.Name) -and
+                ($HaricUzanti -notcontains $f.Extension.ToLower()) -and
+                ($f.Name -notlike "*.db*") -and
+                (-not $f.Name.StartsWith("yama_")) -and
+                ($f.Name -notlike "*_yedek*")) {
+                $Eklenecekler.Add($f.FullName)
+            }
+        }
+    }
+}
+
+$Arsiv = [System.IO.Compression.ZipFile]::Open($ZipYolu, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($dosya in $Eklenecekler) {
+        $goreli = ($dosya.Substring($KaynakKok.Length).TrimStart('\', '/')) -replace '\\', '/'
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $Arsiv,
+            $dosya,
+            $goreli,
+            [System.IO.Compression.CompressionLevel]::Optimal
+        ) | Out-Null
+    }
+}
+finally {
+    $Arsiv.Dispose()
+}
+
+$BoyutKB = [math]::Round((Get-Item $ZipYolu).Length / 1KB, 1)
+Write-Host "==================================================================" -ForegroundColor Green
+Write-Host "HAZIR: $($Eklenecekler.Count) kaynak dosya paketlendi ($BoyutKB KB)" -ForegroundColor Green
+Write-Host "Konum: $ZipYolu" -ForegroundColor Cyan
+Write-Host "==================================================================" -ForegroundColor Green
+explorer.exe "/select,$ZipYolu"

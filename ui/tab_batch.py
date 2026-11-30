@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
 )
 
+from core.multilingual_datasets import get_batch_examples_for_lang
 from core.language_phonetics import dil_ornek_metin_getir, sentez_dili_arapca_mi, sentez_dili_rtl_mi
 from core.studyo_motoru import (
     CancelToken,
@@ -85,6 +86,7 @@ from ui.tab_shared import (
     _rtl_temiz_metin,
     _klasoru_sistemde_ac,
     _motor_secici_doldur,
+    _sentez_dili_secici_olustur,
     _toplu_harekesiz_satir_onayi_al,
     diyalog_icin_otomatik_rol_haritasi_olustur,
     _tablo_satirini_vurgula,
@@ -194,6 +196,11 @@ _MOTOR_ILERLEME_ANAHTARLARI: List[Tuple[str, str]] = [
     ("⏳ Metin ve ses motoru hazırlanıyor...", "batch.eng_preparing"),
     ("✅ Hızlı Direkt TTS ile ses üretildi!", "batch.eng_fast_tts_done"),
     ("✅ Ses üretimi tamamlandı!", "batch.eng_done"),
+    ("🎨 OmniVoice 0.6B ses tasarımı / klonlama sentezleniyor...", "fazc.eng_omnivoice_synth"),
+    ("⏳ Ses motoru hazırlanıyor...", "workers.engine_preparing"),
+    ("⚡ Kokoro-82M sentezleniyor...", "phase3.eng_kokoro_synth"),
+    ("🇮🇷 Meta MMS-TTS Farsça (Çevrimdışı) sentezleniyor...", "phase3.eng_mms_fa_synth"),
+    ("🎭 Chatterbox Multilingual sentezleniyor...", "phase3.eng_chatterbox_synth"),
 ]
 
 _RE_ILERLEME_YUZDE = re.compile(r"^%(\d+)\s*—\s*(.*)$", re.S)
@@ -204,10 +211,14 @@ _RE_ILERLEME_BOLUM = re.compile(r"^\[Bölüm\s+(\d+)\s*/\s*(\d+)\]\s*(.*)$", re.
 
 
 def _motor_mesajini_yerellestir(mesaj: str) -> str:
-    """Motorun serbest ilerleme metnini mümkünse yerelleştirir; eşlenemezse olduğu gibi döndürür."""
+    # Motorun serbest ilerleme veya hata metnini aktif arayüz diline çevirir.
     m = str(mesaj or "").strip()
     if not m:
         return ""
+    if m.startswith("[Erkek] "):
+        return f"[{tr('phase3.tag_male')}] {_motor_mesajini_yerellestir(m[8:])}"
+    if m.startswith("[Kadın] "):
+        return f"[{tr('phase3.tag_female')}] {_motor_mesajini_yerellestir(m[8:])}"
     bolum = _RE_ILERLEME_BOLUM.match(m)
     if bolum:
         return tr(
@@ -216,6 +227,12 @@ def _motor_mesajini_yerellestir(mesaj: str) -> str:
             parts=int(bolum.group(2)),
             message=_motor_mesajini_yerellestir(bolum.group(3)),
         )
+    if "henüz kurulu değil" in m or "kurulu değil" in m:
+        for _eng_ad in ("OmniVoice 0.6B", "Chatterbox Multilingual", "Kokoro-82M", "Meta MMS-TTS Farsça", "Coqui XTTS v2", "Edge-TTS"):
+            if _eng_ad.lower() in m.lower():
+                return tr("phase3.err_engine_not_installed", engine=_eng_ad)
+    if "Cızırtı/gürültü reddedildi" in m or "kalite kontrolünden geçemedi" in m or "Cızırtı/gürültü reddi" in m:
+        return tr("phase3.err_quality_rejected")
     cekirdek = m.rstrip(".…! ")
     if len(cekirdek) >= 8:
         for orijinal, anahtar in _MOTOR_ILERLEME_ANAHTARLARI:
@@ -347,6 +364,9 @@ class TopluSeslendirmeSekmesi(QWidget):
 
         a1_satir1 = QHBoxLayout()
         a1_satir1.setSpacing(6)
+        _lbl_td, self.cmb_toplu_sentez_dili = _sentez_dili_secici_olustur(self.ana_pencere, "cmb_toplu_sentez_dili", 142)
+        a1_satir1.addWidget(_lbl_td)
+        a1_satir1.addWidget(self.cmb_toplu_sentez_dili)
         a1_satir1.addWidget(bind_text(QLabel(), "batch.icerik_turu"))
         self.cmb_toplu_mod = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_toplu_mod, 145)
@@ -407,7 +427,7 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.cmb_toplu_motor = QComboBox()
         _kompakt_combobox_ayarla(self.cmb_toplu_motor, 175)
         aktif_m = self.config_manager.user_settings.get("aktif_motor_tercihi", "SPARK_ARABIC")
-        _motor_secici_doldur(self.cmb_toplu_motor, aktif_m)
+        _motor_secici_doldur(self.cmb_toplu_motor, aktif_m, dil_kodu=self.config_manager.user_settings.get("sentez_dili", "ar"))
         self.cmb_toplu_motor.currentIndexChanged.connect(self._toplu_motor_secimi_degisti)
         a2_satir1.addWidget(self.cmb_toplu_motor, stretch=1)
 
@@ -530,6 +550,24 @@ class TopluSeslendirmeSekmesi(QWidget):
         bind_tooltip(self.btn_kuyrugu_kaydet, "batch.tablodaki_guncel_ve_harekelenmis_listeyi")
         self.btn_kuyrugu_kaydet.clicked.connect(self._guncel_kuyrugu_disa_aktar_diyalogu)
         tablo_ust_bar.addWidget(self.btn_kuyrugu_kaydet)
+
+        self.btn_toplu_ifade_ekle = bind_text(QPushButton(), "fazb.btn_insert_expr")
+        self.btn_toplu_ifade_ekle.setFixedHeight(26)
+        bind_tooltip(self.btn_toplu_ifade_ekle, "fazb.btn_insert_expr_tip")
+        self.btn_toplu_ifade_ekle.setStyleSheet(
+            "background-color: #7c3aed; color: white; border: none; border-radius: 5px; padding: 3px 9px; font-weight: bold;"
+        )
+        self.btn_toplu_ifade_ekle.clicked.connect(self._toplu_ifade_menusu_ac)
+        tablo_ust_bar.addWidget(self.btn_toplu_ifade_ekle)
+
+        self.btn_toplu_telaffuz = bind_text(QPushButton(), "fazb.btn_lexicon")
+        self.btn_toplu_telaffuz.setFixedHeight(26)
+        bind_tooltip(self.btn_toplu_telaffuz, "fazb.btn_lexicon_tip")
+        self.btn_toplu_telaffuz.setStyleSheet(
+            "background-color: #0284c7; color: white; border: none; border-radius: 5px; padding: 3px 9px; font-weight: bold;"
+        )
+        self.btn_toplu_telaffuz.clicked.connect(self._toplu_telaffuz_penceresi_ac)
+        tablo_ust_bar.addWidget(self.btn_toplu_telaffuz)
 
         btn_satir_ekle = bind_text(QPushButton(), "batch.satir_ekle")
         btn_satir_ekle.setFixedHeight(26)
@@ -718,6 +756,27 @@ class TopluSeslendirmeSekmesi(QWidget):
         finally:
             self._tablo_yukleniyor = onceki_durum
 
+    def _toplu_ifade_menusu_ac(self) -> None:
+        from ui.expressive_widgets import tabloya_ifade_menusu_goster
+        tabloya_ifade_menusu_goster(
+            dugme=self.btn_toplu_ifade_ekle,
+            tablo=self.tablo_kuyruk,
+            metin_sutunu=1,
+            aktif_motor_getir=lambda: str(self.cmb_toplu_motor.currentData() or "SPARK_ARABIC"),
+            koyu_tema=getattr(self, "koyu_tema", True),
+            dil_kodu=str(self.config_manager.user_settings.get("sentez_dili", "ar")),
+            parent_win=self,
+        )
+
+    def _toplu_telaffuz_penceresi_ac(self) -> None:
+        from ui.expressive_widgets import TelaffuzSozluguDialog
+        dlg = TelaffuzSozluguDialog(
+            baslangic_dili=str(self.config_manager.user_settings.get("sentez_dili", "tr")),
+            koyu_tema=getattr(self, "koyu_tema", True),
+            parent=self,
+        )
+        dlg.exec()
+
     def _kuyruk_hucre_duzenlendi(self, row: int, col: int) -> None:
         if self._tablo_yukleniyor or col != 1:
             return
@@ -826,22 +885,35 @@ class TopluSeslendirmeSekmesi(QWidget):
         _klasoru_sistemde_ac(hedef)
 
 
-    def sentez_dilini_uygula(self, dil_kodu: str) -> None:
+    def sentez_dilini_uygula(self, dil_kodu: str, ornek_guncelle: bool = False) -> None:
         ar_mi = sentez_dili_arapca_mi(dil_kodu)
         rtl_mi = sentez_dili_rtl_mi(dil_kodu)
-        if hasattr(self, 'btn_oto_harekele'):
+        if hasattr(self, "cmb_toplu_sentez_dili"):
+            idx_d = self.cmb_toplu_sentez_dili.findData(dil_kodu)
+            if idx_d >= 0 and self.cmb_toplu_sentez_dili.currentData() != dil_kodu:
+                self.cmb_toplu_sentez_dili.blockSignals(True)
+                self.cmb_toplu_sentez_dili.setCurrentIndex(idx_d)
+                self.cmb_toplu_sentez_dili.blockSignals(False)
+        if hasattr(self, "cmb_toplu_motor"):
+            aktif_m = self.config_manager.user_settings.get("aktif_motor_tercihi", "SPARK_ARABIC")
+            _motor_secici_doldur(self.cmb_toplu_motor, aktif_m, dil_kodu=dil_kodu)
+        if hasattr(self, "btn_oto_harekele"):
             self.btn_oto_harekele.setVisible(ar_mi)
-        if hasattr(self, 'btn_vakif_yenile'):
+        if hasattr(self, "btn_vakif_yenile"):
             self.btn_vakif_yenile.setVisible(ar_mi)
         self.tablo_kuyruk.setColumnHidden(2, (not self.uzman_mod) or (not ar_mi))
         hdr = self.tablo_kuyruk.horizontalHeaderItem(1)
         if hdr is not None:
-            hdr.setText(tr('batch.col_arabic_text') if ar_mi else tr('phase3.col_text_editable'))
+            hdr.setText(tr("batch.col_arabic_text") if ar_mi else tr("phase3.col_text_editable"))
         hiza = (Qt.AlignRight if rtl_mi else Qt.AlignLeft) | Qt.AlignVCenter
+        satir_font = profesyonel_arapca_font_olustur(16) if rtl_mi else QFont("Segoe UI", 10)
         for r in range(self.tablo_kuyruk.rowCount()):
             it = self.tablo_kuyruk.item(r, 1)
             if it is not None:
+                it.setFont(satir_font)
                 it.setTextAlignment(hiza)
+        if ornek_guncelle and str(getattr(self, "aktif_kaynak_dosya", "")).startswith(("demo_", "oturum_")):
+            self._gomulu_demo_setini_yukle()
 
     def uzman_mod_guncelle(self, uzman_mi: bool) -> None:
         self.uzman_mod = uzman_mi
@@ -864,7 +936,7 @@ class TopluSeslendirmeSekmesi(QWidget):
         self.cmb_toplu_erkek_ref.clear()
         self.cmb_toplu_kadin_ref.clear()
         for ses in self.config_manager.voice_pool:
-            etiket = f"{ses.get('ad', ses['id'])}"
+            etiket = tr(f"voice.{ses['id']}.name", default=ses.get("ad", ses["id"])) if self.config_manager.is_builtin_voice(ses["id"]) else f"{ses.get('ad', ses['id'])}"
             if ses.get("cinsiyet", "E").upper() == "K":
                 self.cmb_toplu_kadin_ref.addItem(etiket, ses["id"])
             else:
@@ -919,6 +991,8 @@ class TopluSeslendirmeSekmesi(QWidget):
         cift_mi = bool(preset.get("cift_uretim_erkek_kadin", True))
         self.chk_toplu_cift.setChecked(cift_mi)
         self._toplu_cift_secimi_degisti(cift_mi)
+        if str(getattr(self, "aktif_kaynak_dosya", "")).startswith("demo_"):
+            self._gomulu_demo_setini_yukle()
 
     def _cikti_klasoru_sec(self) -> None:
         klasor = QFileDialog.getExistingDirectory(self, tr("batch.toplu_cikti_klasoru_sec"), self.edt_toplu_cikti.text())
@@ -928,7 +1002,8 @@ class TopluSeslendirmeSekmesi(QWidget):
     def _ornek_sablon_indir(self) -> None:
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
         uzanti = self.cmb_sablon_format.currentData() or ".xlsx"
-        varsayilan_ad = f"muallimun_ornek_sablon_{mod_kodu}{uzanti}"
+        _dil_s = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+        varsayilan_ad = f"lumavox_sablon_{_dil_s}_{mod_kodu}{uzanti}"
 
         filtre_haritasi = {
             ".xlsx": tr_raw("batch.excel_dosyasi_xlsx_json_dosyasi.filter"),
@@ -946,7 +1021,7 @@ class TopluSeslendirmeSekmesi(QWidget):
         if not hedef_yol:
             return
         try:
-            kaydedilen = OrnekSablonOlusturucu.sablon_kaydet(mod_kodu, hedef_yol)
+            kaydedilen = OrnekSablonOlusturucu.sablon_kaydet(mod_kodu, hedef_yol, dil_kodu=str(self.config_manager.user_settings.get("sentez_dili", "ar")))
             QMessageBox.information(
                 self,
                 tr("batch.ornek_sablon_indirildi"),
@@ -993,8 +1068,13 @@ class TopluSeslendirmeSekmesi(QWidget):
         """Açılışta önceki oturumdan kalan kayıtlı listeyi yükler; yoksa örnek demoyu açar."""
         oturum = self.config_manager.oturum_durumu_yukle().get("sekme_4_toplu", {})
         kayitlar = oturum.get("yuklu_kayitlar")
-        if isinstance(kayitlar, list) and len(kayitlar) > 0:
-            self.aktif_kaynak_dosya = str(oturum.get("aktif_kaynak_dosya") or "oturum_listesi")
+        _kyn = str(oturum.get("aktif_kaynak_dosya") or "")
+        _cur_dil = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+        _eski_demo_uyumsuz = _kyn.startswith("demo_") and not (
+            _kyn.startswith(f"demo_{_cur_dil}_") or (_cur_dil == "ar" and _kyn in ("demo_tek_kelime", "demo_cumle", "demo_atasozu", "demo_diyalog", "demo_uzun_metin"))
+        )
+        if isinstance(kayitlar, list) and len(kayitlar) > 0 and not _eski_demo_uyumsuz:
+            self.aktif_kaynak_dosya = _kyn or "oturum_listesi"
             self.yuklu_kayitlar = kayitlar
             self.secili_satir_indisleri.clear()
 
@@ -1188,16 +1268,12 @@ class TopluSeslendirmeSekmesi(QWidget):
     def _gomulu_demo_setini_yukle(self) -> None:
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
         _dil = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
-        if sentez_dili_arapca_mi(_dil):
-            ham_ornekler = OrnekSablonOlusturucu.ORNEK_VERILER.get(mod_kodu, OrnekSablonOlusturucu.ORNEK_VERILER["cumle"])
-        else:
-            ham_ornekler = [
-                {"id": f"{_dil}_{i+1:04d}", "arapca": dil_ornek_metin_getir(_dil, m), "turkce": m, "referans_ses": "otomatik"}
-                for i, m in enumerate(("tek_kelime", "cumle", "atasozu", "diyalog", "uzun_metin"))
-            ]
+        ham_ornekler = get_batch_examples_for_lang(_dil, mod_kodu, OrnekSablonOlusturucu.ORNEK_VERILER)
         self.yuklu_kayitlar = VeriIceAktarici._duz_sozluk_listesini_normallestir(ham_ornekler, mod_kodu)
-        self.aktif_kaynak_dosya = f"demo_{mod_kodu}"
+        self.aktif_kaynak_dosya = f"demo_{_dil}_{mod_kodu}"
         self.secili_satir_indisleri.clear()
+        if hasattr(self, "_durdur_butonu_modu_ayarla"):
+            self._durdur_butonu_modu_ayarla("pasif")
         self._tabloyu_kayitlardan_doldur()
         self._mevcut_dosya_durumlarini_tabloya_yansit()
         self.oturum_durumunu_kaydet()
@@ -1271,7 +1347,10 @@ class TopluSeslendirmeSekmesi(QWidget):
             hikmetli = bool(preset.get("hikmetli_durak_ekle", False))
 
             self.tablo_kuyruk.setRowCount(len(self.yuklu_kayitlar))
-            arapca_font = profesyonel_arapca_font_olustur(16)
+            _dil_t = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+            _rtl_t = sentez_dili_rtl_mi(_dil_t)
+            arapca_font = profesyonel_arapca_font_olustur(16) if _rtl_t else QFont("Segoe UI", 10)
+            _hiza_t = (Qt.AlignRight if _rtl_t else Qt.AlignLeft) | Qt.AlignVCenter
 
             for r_idx, k in enumerate(self.yuklu_kayitlar):
                 item_id = str(k.get("id", f"satir_{r_idx + 1:04d}"))
@@ -1294,7 +1373,7 @@ class TopluSeslendirmeSekmesi(QWidget):
 
                 ar_item = QTableWidgetItem(_rtl_gorunum_metni(arapca))
                 ar_item.setFont(arapca_font)
-                ar_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                ar_item.setTextAlignment(_hiza_t)
                 self.tablo_kuyruk.setItem(r_idx, 1, ar_item)
 
                 ak_item = QTableWidgetItem(_rtl_gorunum_metni(akustik))
@@ -1327,7 +1406,8 @@ class TopluSeslendirmeSekmesi(QWidget):
         mod_kodu = self.cmb_toplu_mod.currentData() or "cumle"
         preset = self.config_manager.get_preset(mod_kodu)
         hikmetli = bool(preset.get("hikmetli_durak_ekle", False))
-        arapca = "اَلْعِلْمُ نَافِعٌ."
+        _dil_b = str(self.config_manager.user_settings.get("sentez_dili", "ar")).strip().lower()
+        arapca = dil_ornek_metin_getir(_dil_b, mod_kodu)
         kelime_turu = "isim" if mod_kodu == "tek_kelime" else "genel"
         akustik = arapca_akustik_metin_hazirla(arapca, kelime_turu=kelime_turu, hikmetli_durak_ekle=hikmetli)
 
@@ -1337,7 +1417,7 @@ class TopluSeslendirmeSekmesi(QWidget):
             "arapca": arapca,
             "akustik_metin": akustik,
             "kaynak_metin_ozeti": hashlib.sha1(arapca.encode("utf-8")).hexdigest()[:10],
-            "turkce": "İlim faydalıdır.",
+            "turkce": "İlim faydalıdır." if _dil_b == "ar" else "",
             "kelime_turu": kelime_turu,
             "duygu_tonu": "otomatik",
             "cinsiyet": "IKISI",
@@ -1357,9 +1437,10 @@ class TopluSeslendirmeSekmesi(QWidget):
 
             self.tablo_kuyruk.setItem(r_idx, 0, QTableWidgetItem(yeni_kayit["id"]))
 
+            _rtl_b = sentez_dili_rtl_mi(_dil_b)
             ar_item = QTableWidgetItem(_rtl_gorunum_metni(arapca))
-            ar_item.setFont(arapca_font)
-            ar_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            ar_item.setFont(arapca_font if _rtl_b else QFont("Segoe UI", 10))
+            ar_item.setTextAlignment((Qt.AlignRight if _rtl_b else Qt.AlignLeft) | Qt.AlignVCenter)
             self.tablo_kuyruk.setItem(r_idx, 1, ar_item)
 
             ak_item = QTableWidgetItem(_rtl_gorunum_metni(akustik))
@@ -1651,6 +1732,7 @@ class TopluSeslendirmeSekmesi(QWidget):
 
             # core/batch_worker (Türkçe görünen metin) veya kod yükü → dil-bağımsız durum kodu
             kod, detay = status_code_from_legacy(durum)
+            detay = _motor_mesajini_yerellestir(detay) if detay else ''
             durum_item = set_status_item(QTableWidgetItem(), kod, detay)
             durum_item.setToolTip(durum_item.text())
             self.tablo_kuyruk.setItem(satir_idx, 5, durum_item)

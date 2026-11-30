@@ -1,57 +1,39 @@
 ﻿========================================================================
-   MUALLİMUN AI SES STÜDYOSU PRO (v1.2.2) — KURULUM BİLGİLENDİRMESİ
-   24kHz Neural Arapça Ses Klonlama, Dublaj ve Stüdyo DSP Mastering
+   LUMAVOX STUDIO (v2.0) — KURULUM BİLGİLENDİRMESİ / SETUP OVERVIEW
+   24kHz Çok Dilli Yapay Zeka Ses Tasarımı, Klonlama & Stüdyo Mastering
 ========================================================================
 
-Muallimun AI Ses Stüdyosu Pro kurulum sihirbazına hoş geldiniz.
+LumaVox Studio v2.0 kurulum sihirbazına hoş geldiniz.
 
-Bu yazılım; Arapça ders kitapları, etkileşimli eğitim portalları, sözlükler,
-gramer cümleleri, atasözleri ve çoklu diyaloglar için yayın (broadcast)
-kalitesinde ses üretmek üzere geliştirilmiş bağımsız bir masaüstü stüdyosudur.
-
-------------------------------------------------------------------------
-1. ÖNE ÇIKAN STÜDYO ÖZELLİKLERİ
-------------------------------------------------------------------------
-* 3 Farklı Seslendirme Motoru Desteği:
-  1) Spark-TTS (24kHz BiCodec - Önerilen): Tam harekeli Arapça metinlerde
-     en yüksek mahreç, hareke (i'rab) sadakati ve ses klonlama kalitesi.
-  2) Hızlı Direkt Neural TTS: Ekran kartı (VRAM) gerektirmeyen, internet
-     üzerinden hazır seslerle hızlı ön-izleme ve seri üretim modu.
-  3) Coqui XTTS v2: Alternatif çok dilli deneysel klonlama motoru.
-
-* Fasih Arapça Fonetik Ön-İşlemci (Vakıf / Vasıl Motoru):
-  Durak sonlarındaki tâ-i merbûta (ة -> هْ), tenvin-i fetha (اً -> ا / Medd-i
-  İvaz), şedde, sükûn ve vasıl hemzesi kurallarını otomatik uygular.
-
-* 5-Katmanlı 24kHz Stüdyo DSP Mastering:
-  High-Pass filtre, RMS gürültü kapısı, Tanh harmonik doygunluk, Anti-Aliasing
-  Butterworth Low-Pass filtre ve True-Peak Limiter ile pürüzsüz ses çıktısı.
-
-* 8 Yerleşik Stüdyo Karakteri + Özel Ses Klonlama:
-  Yetişkin Erkek, Yetişkin Kadın, Erkek Çocuk ve Kız Çocuk seslerinin yanı
-  sıra kendi 4-10 saniyelik ses kaydınızı 24kHz standardında klonlama imkânı.
-
-* Toplu Seslendirme ve Çoklu Diyalog Stüdyosu:
-  Excel (.xlsx), JSON, CSV ve TXT dosyalarını sürükle-bırak ile yükleme,
-  Checkpoint v2 ile kaldığı yerden devam etme ve diyalogları tek dosyada
-  doğal nefes boşluklarıyla birleştirme.
+Eğitimciler, yayınevleri ve içerik geliştiriciler için tasarlanan LumaVox Studio;
+7 sentez dilinde (Arapça, Türkçe, İngilizce, İspanyolca, Farsça, Fransızca, Almanca)
+ve 5 arayüz dilinde çevrimdışı/çevrimiçi 24kHz ses üretimi sunar.
 
 ------------------------------------------------------------------------
-2. SİSTEM VE DONANIM BİLGİLENDİRMESİ
+1. ÖNE ÇIKAN v2.0 ÖZELLİKLERİ
 ------------------------------------------------------------------------
-* İşletim Sistemi : Windows 10 / 11 (64-bit)
-* Ekran Kartı     : Yerel ses klonlama (Spark-TTS) için NVIDIA CUDA destekli
-                    ekran kartı (4 GB veya üzeri VRAM) önerilir. Ekran kartı
-                    olmayan bilgisayarlarda CPU modu ve Çevrimiçi Hızlı TTS
-                    modu otomatik olarak devreye girer.
-* Dahili Araçlar  : MP3 dönüştürme ve ses seviyesi dengeleme için gerekli olan
-                    FFmpeg aracı kurulum paketine dahildir; ek kurulum gerekmez.
+* 7 Entegre Seslendirme Motoru:
+  1) OmniVoice 0.6B: 600+ dilde Sıfır-Referans Ses Tasarımı (Çocuk, Genç,
+     Yetişkin, Yaşlı, Fısıltı) ve izole alt-süreçte özel ses klonlama.
+  2) Spark-TTS (24kHz BiCodec): Tam harekeli Klasik/MSA Arapçada yüksek mahreç.
+  3) Chatterbox Multilingual: 23 dilde doğal tonlama ve duygu kontrolü.
+  4) Kokoro-82M: İngilizce, İspanyolca ve Fransızcada hızlı CPU/GPU sentezi.
+  5) Meta MMS-TTS: Çevrimdışı hafif Farsça seslendirme.
+  6) Coqui XTTS v2: 17 dilde alternatif klonlama motoru.
+  7) Hızlı Direkt Neural TTS: 0 MB VRAM ile 7 dilde anında seslendirme.
+
+* İfade Etiketleri & W3C Telaffuz Sözlüğü:
+  [pause], [emphasis], [slow], [fast], [spell], [[özel okunuş]], motor-duyarlı
+  duygu/tepki etiketleri ve 7 dilde Tek Harf / Elifbâ öğretimi desteği.
+
+* Saf 24kHz Sinyal Hattı (-18.5 LUFS) & NVIDIA GPU Termal Kalkanı:
+  ITU-R BS.1770-4 seviye dengeleme, %100 Saf (Raw) çıktı seçeneği, 16/24-bit/32-Float
+  WAV ve 75°C -> 62°C otomatik GPU soğutma koruması.
 
 ------------------------------------------------------------------------
-3. VERİ GÜVENLİĞİ VE GÜNCELLEME KORUMASI
+2. VERİ GÜVENLİĞİ VE GÜNCELLEME KORUMASI
 ------------------------------------------------------------------------
-* Ürettiğiniz ses dosyaları (cikti_sesler), eklediğiniz özel referans sesler
-  (referans_sesler_ozel) ve kişisel hareke sözlüğünüz bilgisayarınızda yerel
-  olarak saklanır; uygulama güncellendiğinde veya kaldırıldığında silinmez.
+* Ürettiğiniz sesler (cikti_sesler), özel referans sesleriniz ve kişisel
+  telaffuz/hareke sözlükleriniz güncelleme veya kaldırma sırasında silinmez.
 
-Kuruluma devam etmek için lütfen "İleri" (Next) butonuna tıklayınız.
+Kuruluma devam etmek için "İleri" (Next) butonuna tıklayınız.

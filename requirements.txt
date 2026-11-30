@@ -1,5 +1,5 @@
-# Muallimun AI Ses Stüdyosu Pro - Python 3.12 Bağımlılık Listesi
-# PyTorch CUDA 12.1 kurulumu için:
+# LumaVox Studio v2.0 — Core Python 3.12 Dependencies
+# Recommended CUDA 12.1 PyTorch installation before requirements:
 # py -3.12 -m pip install torch==2.5.1+cu121 torchaudio==2.5.1+cu121 --index-url https://download.pytorch.org/whl/cu121
 
 PySide6>=6.7.0
@@ -19,8 +19,5 @@ edge-tts>=6.1.12
 openpyxl>=3.1.5
 six>=1.16.0
 
-# Paketleme (Opsiyonel - EXE derlemesi için):
-# pyinstaller>=6.10.0
-
-# Opsiyonel Alternatif Motor:
-# coqui-tts>=0.25.0
+# Optional engines (OmniVoice 0.6B isolated venv, Chatterbox, Kokoro-82M,
+# MMS-TTS Persian, Coqui XTTS v2) can be installed with 1 click via 'Models & Setup'.

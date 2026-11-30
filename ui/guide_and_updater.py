@@ -8,6 +8,7 @@ import os
 import re
 import time
 import uuid
+import html
 import json
 import shutil
 import urllib.parse
@@ -37,6 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.config_manager import ConfigManager, PROJECT_ROOT
+from core.i18n import i18n as _lv_i18n
 from core.studyo_motoru import (
     gpu_vram_durumu_getir,
     gpu_sicakligi_oku,
@@ -135,6 +137,7 @@ class BaslangicTuruDialog(QDialog):
 
         layout.addLayout(alt_bar)
         self._buton_durumlarini_guncelle()
+        on_language_changed(self, self._dili_canli_yenile_tur)
 
     def _sistem_sagligi_html_uret(self) -> str:
         gpu_bilgi = gpu_vram_durumu_getir()
@@ -169,7 +172,7 @@ class BaslangicTuruDialog(QDialog):
             else tr("guide.referans_ses_bulundu", mevcut_ref=mevcut_ref, toplam_ref=toplam_ref)
         )
 
-        return tr("guide.adim_1_canli_sistem_sagligi", APP_VERSION=APP_VERSION, gpu_durum=gpu_durum, termal_durum=termal_durum, ad=gpu_bilgi['profil_detay']['ad'], ffmpeg_durum=ffmpeg_durum, ref_durum=ref_durum)
+        return tr("guide.adim_1_canli_sistem_sagligi", APP_VERSION=APP_VERSION, gpu_durum=gpu_durum, termal_durum=termal_durum, ad=tr(f"hw_tier.{gpu_bilgi['profil_detay']['kod']}.title", gpu_bilgi['profil_detay']['ad']), ffmpeg_durum=ffmpeg_durum, ref_durum=ref_durum)
 
     def _sayfa_widget_olustur(self, html_icerik: str) -> QWidget:
         sayfa = QWidget()
@@ -180,6 +183,17 @@ class BaslangicTuruDialog(QDialog):
         tarayici.setHtml(html_icerik)
         v.addWidget(tarayici)
         return sayfa
+
+    def _dili_canli_yenile_tur(self) -> None:
+        eski_idx = self.stack.currentIndex()
+        while self.stack.count() > 0:
+            w = self.stack.widget(0)
+            self.stack.removeWidget(w)
+            w.deleteLater()
+        self._sayfalari_olustur()
+        if 0 <= eski_idx < self.stack.count():
+            self.stack.setCurrentIndex(eski_idx)
+        self._buton_durumlarini_guncelle()
 
     def _sayfalari_olustur(self) -> None:
         self.stack.addWidget(self._sayfa_widget_olustur(self._sistem_sagligi_html_uret()))
@@ -256,7 +270,7 @@ class KullanimKilavuzuDialog(QDialog):
 
         btn_disa_aktar = bind_text(QPushButton(), "guide.cevrimici_web_kilavuzunu_ac_muallimun")
         btn_disa_aktar.setCursor(Qt.PointingHandCursor)
-        bind_tooltip(btn_disa_aktar, "guide.web_guide_tip", url="https://muallimun.com/muallimun_ses_studyosu/")
+        bind_tooltip(btn_disa_aktar, "guide.web_guide_tip", url="https://github.com/muallimun/LumaVox-Studio")
         btn_disa_aktar.setStyleSheet("background-color: #059669; color: white;")
         btn_disa_aktar.clicked.connect(self._kilavuzu_html_kaydet)
         ust.addWidget(btn_disa_aktar)
@@ -265,6 +279,7 @@ class KullanimKilavuzuDialog(QDialog):
         self.tabs = QTabWidget()
         self.tabs.tabBar().setUsesScrollButtons(False)
         self._sekmeleri_hazirla()
+        on_language_changed(self, self._dili_canli_yenile_kilavuz)
         layout.addWidget(self.tabs, stretch=1)
 
         alt = QHBoxLayout()
@@ -312,6 +327,13 @@ class KullanimKilavuzuDialog(QDialog):
         v.addWidget(b)
         self.tabs.addTab(w, str(baslik).replace("&&", "&").replace("&", "&&"))
 
+    def _dili_canli_yenile_kilavuz(self) -> None:
+        eski_idx = self.tabs.currentIndex()
+        self.tabs.clear()
+        self._sekmeleri_hazirla()
+        if 0 <= eski_idx < self.tabs.count():
+            self.tabs.setCurrentIndex(eski_idx)
+
     def _sekmeleri_hazirla(self) -> None:
         self._sekme_ekle(
             tr("guide.1_genel_modeller"),
@@ -344,7 +366,7 @@ class KullanimKilavuzuDialog(QDialog):
         )
 
     def _kilavuzu_html_kaydet(self) -> None:
-        QDesktopServices.openUrl(QUrl("https://muallimun.com/muallimun_ses_studyosu/"))
+        QDesktopServices.openUrl(QUrl("https://github.com/muallimun/LumaVox-Studio"))
 
 
 # ==============================================================================
@@ -380,8 +402,8 @@ class GitHubGuncellemeKontrolWorker(QThread):
                     "yeni_surum_var": yeni_var,
                     "mevcut_surum": self.mevcut_surum,
                     "uzak_surum": uzak_surum,
-                    "yayin_notlari": str(veri.get("notes", "")),
-                    "indir_url": str(veri.get("download_url", f"https://github.com/{self.github_repo}/releases")),
+                    "yayin_notlari": str(veri.get(f"notes_{_lv_i18n.current_lang}", "") or veri.get("notes", "") or veri.get("notes_en", "") or veri.get("notes_tr", "")),
+                    "indir_url": re.sub(r"^\[([^\[\]]+)\]\(.*\)$", r"\1", str(veri.get("download_url", f"https://github.com/{self.github_repo}/releases")).strip()),
                 })
                 return
         except Exception:
@@ -525,7 +547,7 @@ class GuncellemeKontrolDialog(QDialog):
             return
 
         uzak = bilgi.get("uzak_surum", APP_VERSION)
-        notlar = bilgi.get("yayin_notlari") or tr("guide.degisiklik_notu_belirtilmemis")
+        notlar = html.escape(str(bilgi.get("yayin_notlari") or tr("guide.degisiklik_notu_belirtilmemis")))
         if bilgi.get("yeni_surum_var"):
             bind_text(self.lbl_durum, "guide.yeni_surum_mevcut_v_mevcut", uzak=uzak, APP_VERSION=APP_VERSION)
             self.lbl_durum.setStyleSheet("color: #10b981; font-weight: bold; font-size: 10.5pt;")

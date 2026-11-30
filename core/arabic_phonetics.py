@@ -27,13 +27,13 @@ BOLUNMEZ_ARAPCA_EDATLAR_HAREKESIZ = {arapca_harekeleri_soy(e) for e in BOLUNMEZ_
 
 GUNES_HARFLERI_KUMESI = set("تثدذرزسشصضطظلن")
 
-# Kökünde 'ال' bulunan ve şemsî idgam yapılmaması gereken kelimeler (GEMINI.pdf & GENSPARK.pdf)
+# Kökünde 'ال' bulunan ve şemsî idgam yapılmaması gereken kelimeler
 EL_TAKISI_OLMAYAN_KOKLER = (
-    "التق", "التز", "الته", "التف", "التم", "التح", "التص", "التو", "التي", "التا",
+    "التق", "التز", "الته", "التف", "التم", "التح", "التص", "التو", "التا",
     "ألمان", "ألبان", "ألماس", "ألعاب", "ألوان", "ألفاظ", "ألسن", "ألغ", "ألحان",
 )
 
-# İmla-Fonetik uyumsuzluk düzeltmeleri (Okunmayan elif/vav temizliği ve vezin koruması — GEMINI.pdf Bölüm 6 & 9)
+# İmla-Fonetik uyumsuzluk düzeltmeleri (Okunmayan elif/vav temizliği ve vezin koruması
 IMLA_FONETIK_SOZLUGU = {
     "مائة": "مِئَة",
     "مائتان": "مِئَتَان",
@@ -53,11 +53,10 @@ IMLA_FONETIK_SOZLUGU = {
     "عمرو": "عَمْر",
 }
 
-# Cümle ortasında tenvin-i damm (ـٌ) yerine tek damma (ـُ) ile okunması doğal olan yaygın özel isimler (GEMINI.pdf Kural 86)
+# Cümle ortasında tenvin-i damm (ـٌ) yerine tek damma (ـُ) ile okunması doğal olan yaygın özel isimler
 OZEL_ISIMLER_TENVINSIZ_KUMESI = {
-    "محمد", "أحمد", "احمد", "علي", "عمر", "خالد", "بلال", "يوسف",
-    "سليم", "حسن", "حسين", "مصطفى", "إبراهيم", "إسماعيل", "عثمان",
-    "زيد", "عمرو", "سعيد", "كريم", "طارق", "ماجد", "ياسر", "سامي",
+    "أحمد", "احمد", "عمر", "إبراهيم", "إسماعيل", "عثمان", "يوسف",
+    "فاطمة", "عائشة", "مريم", "زينب", "خديجة", "مكة", "جدة",
 }
 
 # Modern Fasih Arapça eğitiminde ve günlük konuşmada durakta dahi '-en/-an' (ـَنْ) olarak okunan zarf ve kalıplar
@@ -66,12 +65,8 @@ TENVINI_KORUNACAK_YALIN_KELIMELER = {
     "ايضا", "أيضا", "جدا", "دائما", "ابدا", "أبدا", "مثلا",
     "طبعا", "حسنا", "تماما", "تقريبا", "فعلا", "حقا", "حتما",
     "تحديدا", "خصوصا", "عموما", "احيانا", "أحيانا", "غالبا",
-    "كثيرا", "قليلا", "سريعا", "بطيئا", "معا", "جميعا",
-    "اولا", "أولا", "ثانيا", "ثالثا", "رابعا", "خامسا", "اخيرا", "أخيرا",
-    "صباحا", "مساء", "ليلا", "نهارا", "غدا", "فورا", "حاليا",
-    "قريبا", "بعيدا", "يمينا", "يسارا", "شمالا", "جنوبا", "شرقا", "غربا",
-    "جزيلا", "طويلا", "قصيرا", "شديدا", "سعيدا", "مبكرا", "متأخرا", "مجانا",
-    "شخصا", "أخا", "أختا", "يوما",
+    "معا", "اولا", "أولا", "ثانيا", "ثالثا", "رابعا", "خامسا", "اخيرا", "أخيرا",
+    "فورا", "حاليا", "مجانا",
 }
 
 
@@ -89,10 +84,59 @@ def _tenvin_fethi_acik_nuna_cevir(govde: str) -> str:
     return govde
 
 
+ISM_MEVSUL_HARITASI = {
+    "الذي": "ال\u0651\u064Eذ\u0650ي",
+    "التي": "ال\u0651\u064Eت\u0650ي",
+    "الذين": "ال\u0651\u064Eذ\u0650ين\u064E",
+    "اللذان": "الل\u0651\u064Eذ\u064Eان\u0650",
+    "اللذين": "الل\u0651\u064Eذ\u064Eي\u0652ن\u0650",
+    "اللتان": "الل\u0651\u064Eت\u064Eان\u0650",
+    "اللتين": "الل\u0651\u064Eت\u064Eي\u0652ن\u0650",
+    "اللاتي": "الل\u0651\u064Eات\u0650ي",
+    "اللائي": "الل\u0651\u064Eائ\u0650ي",
+    "اللواتي": "الل\u0651\u064Eو\u064Eات\u0650ي",
+}
+
+ISM_MEVSUL_LIL_HARITASI = {
+    "للذي": "ل\u0650ل\u0651\u064Eذ\u0650ي",
+    "للتي": "ل\u0650ل\u0651\u064Eت\u0650ي",
+    "للذين": "ل\u0650ل\u0651\u064Eذ\u0650ين\u064E",
+    "للاتي": "ل\u0650ل\u0651\u064Eات\u0650ي",
+    "للائي": "ل\u0650ل\u0651\u064Eائ\u0650ي",
+    "للواتي": "ل\u0650ل\u0651\u064Eو\u064Eات\u0650ي",
+}
+
+
+def _tenvin_fethi_meddi_ivaza_cevir(govde: str) -> str:
+    if re.search(r"\u064B\u0649$|\u0649\u064B$", govde):
+        return re.sub(r"\u064B\u0649$|\u0649\u064B$", "\u064E\u0649", govde)
+    if re.search(r"\u064B\u0627$|\u0627\u064B$", govde):
+        return re.sub(r"\u064B\u0627$|\u0627\u064B$", "\u064E\u0627", govde)
+    if re.search(r"\u064B$", govde):
+        return re.sub(r"\u064B$", "\u064E\u0627", govde)
+    return govde
+
+
+def _ism_mevsul_cozumle(yalin: str) -> Optional[str]:
+    if yalin in ISM_MEVSUL_HARITASI:
+        return ISM_MEVSUL_HARITASI[yalin]
+    if yalin in ISM_MEVSUL_LIL_HARITASI:
+        return ISM_MEVSUL_LIL_HARITASI[yalin]
+    if len(yalin) > 4 and yalin[0] in ("و", "ف") and yalin[1:] in ISM_MEVSUL_LIL_HARITASI:
+        return f"{yalin[0]}\u064E{ISM_MEVSUL_LIL_HARITASI[yalin[1:]]}"
+    for on_uz, sablon in (
+        (2, {"وب": "و\u064Eب\u0650", "فب": "ف\u064Eب\u0650", "وك": "و\u064Eك\u064E", "فك": "ف\u064Eك\u064E"}),
+        (1, {"و": "و\u064E", "ف": "ف\u064E", "ب": "ب\u0650", "ك": "ك\u064E"}),
+    ):
+        if len(yalin) > on_uz + 3 and yalin[:on_uz] in sablon and yalin[on_uz:] in ISM_MEVSUL_HARITASI:
+            return f"{sablon[yalin[:on_uz]]}{ISM_MEVSUL_HARITASI[yalin[on_uz:]]}"
+    return None
+
+
 def _ibtida_vasil_harekesi_ata(eslesme: re.Match) -> str:
     """
     Cümle veya nefes başında (İbtida) gelen Hemzetü'l-Vasl kelimelerine (اسْتَرَحْتُ، اشْتَرَيْتُ، انْتَهَى، اكْتُبْ، ابْن، اسْم)
-    morfolojik kalıbına göre otomatik Kesra (اِ) veya Damme (اُ) atar (GEMINI.pdf Kural 72-75).
+    morfolojik kalıbına göre otomatik Kesra (اِ) veya Damme (اُ) atar.
     """
     on_bosluk = eslesme.group(1)
     kelime_kismi = eslesme.group(2)
@@ -165,7 +209,7 @@ def hareke_siralamasini_normallestir(metin: str, ibtida_uygula: bool = True) -> 
         metin,
     )
 
-    # 3. İLTİKAÜ'S-SAKİNEYN (İKİ SAKİN HARF KARŞILAŞMASI GEÇİŞ HAREKELERİ — GEMINI.pdf Bölüm 5 & 8):
+    # 3. İLTİKAÜ'S-SAKİNEYN (İKİ SAKİN HARF KARŞILAŞMASI GEÇİŞ HAREKELERİ:
     # A) (وَ/فَ)?مِنْ + ال -> مِنَ ال  |  (وَ/فَ)?مِنْ + Vasıl -> مِنِ
     metin = re.sub(r"(?:^|(?<=\s)|(?<=[وف]\u064E))مِنْ(?=\s+ال)", "مِنَ", metin)
     metin = re.sub(r"(?:^|(?<=\s)|(?<=[وف]\u064E))مِنْ(?=\s+ا[\u0621-\u063A\u0641-\u0643\u0645-\u064A]\u0652)", "مِنِ", metin)
@@ -203,6 +247,10 @@ def _gunes_harfi_idgamini_duzenle(kelime: str, cumle_ici_mi: bool = True) -> str
     on_ek, govde, son_ek = m.group(1), m.group(2), m.group(3)
     yalin = arapca_harekeleri_soy(govde)
 
+    mevsul_tam = _ism_mevsul_cozumle(yalin)
+    if mevsul_tam is not None:
+        return f"{on_ek}{mevsul_tam}{son_ek}"
+
     if yalin in IMLA_FONETIK_SOZLUGU:
         if yalin == "عمرو":
             # 'عَمْرٌو / عَمْرٍو' kelimesinde hareke/tenvin 'ر' üzerindedir, sondaki 'و' okunmaz
@@ -213,7 +261,7 @@ def _gunes_harfi_idgamini_duzenle(kelime: str, cumle_ici_mi: bool = True) -> str
             govde = IMLA_FONETIK_SOZLUGU[yalin] + son_h
         yalin = arapca_harekeleri_soy(govde)
 
-    # Cümle ortasındaki yaygın özel isimlerde tenvin-i damm'ı (ـٌ) doğal tek dammaya (ـُ) sadeleştir (GEMINI.pdf Kural 86)
+    # Cümle ortasındaki yaygın özel isimlerde tenvin-i damm'ı (ـٌ) doğal tek dammaya (ـُ) sadeleştir
     if cumle_ici_mi and yalin in OZEL_ISIMLER_TENVINSIZ_KUMESI and govde.endswith("\u064C"):
         govde = govde[:-1] + "\u064F"
 
@@ -237,7 +285,7 @@ def _gunes_harfi_idgamini_duzenle(kelime: str, cumle_ici_mi: bool = True) -> str
     return f"{on_ek}{govde}{son_ek}"
 
 
-def kelime_sonunu_vakif_yap(kelime: str, kelime_turu: str = "genel", virgul_duragi_mi: bool = False) -> str:
+def kelime_sonunu_vakif_yap(kelime: str, kelime_turu: str = "genel", virgul_duragi_mi: bool = False, vakif_modu: str = "msa") -> str:
     m = re.match(r"^(.*?)([.،؛؟!?,:;…»\"\']*)$", kelime)
     if not m:
         return kelime
@@ -255,21 +303,21 @@ def kelime_sonunu_vakif_yap(kelime: str, kelime_turu: str = "genel", virgul_dura
         govde = re.sub(r"[\u064B-\u064D]+$", "\u0652", govde)
         return govde + noktalama
 
-    # 1. Günlük dilde ve eğitimde tenvinli (-en/-an) okunması gereken zarf ve kalıplar (عَفْوًا -> عَفْوَنْ، أَيْضًا -> أَيْضَنْ)
     yalin_govde = arapca_harekeleri_soy(govde)
-    if yalin_govde in TENVINI_KORUNACAK_YALIN_KELIMELER and re.search(r"\u064B[\u0627\u0649]?$|[\u0627\u0649]\u064B$", govde):
-        return _tenvin_fethi_acik_nuna_cevir(govde) + noktalama
+    klasik_mi = (str(vakif_modu or "").lower() == "klasik") or (str(kelime_turu or "").lower() == "klasik")
 
-    # 2. Tâ-i Merbûta -> Sükûnlu Hâ (مَدْرَسَةٌ -> مَدْرَسَهْ — Hem cümle sonunda hem virgülde!)
+    # 1. Tâ-i Merbûta -> Sükûnlu Hâ (مَدْرَسَةٌ / مَدْرَسَةً -> مَدْرَسَهْ)
     if re.search(r"\u0629[\u064B-\u0652]*$", govde):
         govde = re.sub(r"\u0629[\u064B-\u0652]*$", "\u0647\u0652", govde)
         return govde + noktalama
 
-    # 3. Modern MSA ve diyaloglarda tüm Fetha Tenvinleri (ـًا / ـاً / ـً) açık nûn (ـَنْ) olarak koru (CLAUDE.pdf R1.3 & GEMINI.pdf)
+    # 2. Tenvin-i Feth Vakfı: Medd-i İvaz (كِتَابَا / شَيْئَا / هُدَى / عَصَا) vs Diyalog Zarfları (شُكْرَنْ / عَفْوَنْ)
     if re.search(r"\u064B[\u0627\u0649]?$|[\u0627\u0649]\u064B$", govde):
-        return _tenvin_fethi_acik_nuna_cevir(govde) + noktalama
+        if (not klasik_mi) and (yalin_govde in TENVINI_KORUNACAK_YALIN_KELIMELER):
+            return _tenvin_fethi_acik_nuna_cevir(govde) + noktalama
+        return _tenvin_fethi_meddi_ivaza_cevir(govde) + noktalama
 
-    # 4. Şeddeli son harf vakfı (مُهِمٌّ -> مُهِمّ)
+    # 3. Şeddeli son harf vakfı (مُهِمٌّ -> مُهِمّ)
     if re.search(r"\u0651[\u064B-\u0650]+$", govde):
         govde = re.sub(r"\u0651[\u064B-\u0650]+$", "\u0651", govde)
         return govde + noktalama
@@ -287,13 +335,100 @@ def kelime_sonunu_vakif_yap(kelime: str, kelime_turu: str = "genel", virgul_dura
     return govde + noktalama
 
 
+ARAPCA_HARF_ADLARI_SOZLUGU: Dict[str, str] = {
+    "ا": "أَلِفْ", "أ": "أَلِفْ", "إ": "إِي", "آ": "أَلِفُ مَدّْ",
+    "ء": "هَمْزَهْ", "ؤ": "هَمْزَهْ", "ئ": "هَمْزَهْ",
+    "ب": "بَاءْ", "ت": "تَاءْ", "ث": "ثَاءْ", "ج": "جِيمْ", "ح": "حَاءْ", "خ": "خَاءْ",
+    "د": "دَالْ", "ذ": "ذَالْ", "ر": "رَاءْ", "ز": "زَايْ", "س": "سِينْ", "ش": "شِينْ",
+    "ص": "صَادْ", "ض": "ضَادْ", "ط": "طَاءْ", "ظ": "ظَاءْ", "ع": "عَيْنْ", "غ": "غَيْنْ",
+    "ف": "فَاءْ", "ق": "قَافْ", "ك": "كَافْ", "ل": "لَامْ", "م": "مِيمْ", "ن": "نُونْ",
+    "ه": "هَاءْ", "و": "وَاوْ", "ي": "يَاءْ",
+    "ة": "تَاءٌ مَرْبُوطَهْ", "ى": "أَلِفٌ مَقْصُورَهْ", "لا": "لَامْ أَلِفْ",
+}
+
+
+def arapca_tek_harf_mi(metin: str) -> bool:
+    s = re.sub(r"[\s.،؛؟!?,:;…«»\"'()\[\]\u200e\u200f\u0640]+", "", str(metin or ""))
+    if not s:
+        return False
+    yalin = arapca_harekeleri_soy(s)
+    if yalin == "لا":
+        return True
+    if len(yalin) == 2 and yalin[1] in ("ا", "ى") and ("\u064B" in s):
+        return True
+    return len(yalin) == 1 and bool(re.match(r"^[\u0621-\u064A]$", yalin))
+
+
+def _arapca_tek_harf_akustik_cozumle(metin: str, ara_parca_mi: bool = False) -> Optional[str]:
+    ham = unicodedata.normalize("NFC", str(metin or "")).replace("\u0640", "")
+    ham = re.sub(r"^[\s«\"'()]+|[\s.،؛؟!?,:;…»\"'()]+$", "", ham)
+    if not ham or " " in ham:
+        return None
+    son_nokta = "،" if ara_parca_mi else "."
+    yalin = arapca_harekeleri_soy(ham)
+    harekeler = re.findall(r"[\u064B-\u0652\u0670]", ham)
+
+    if yalin == "لا" and not harekeler:
+        return ARAPCA_HARF_ADLARI_SOZLUGU["لا"] + son_nokta
+    if len(yalin) == 2 and yalin[1] in ("ا", "ى") and ("\u064B" in ham):
+        return f"{yalin[0]}\u064E\u0646\u0652{son_nokta}"
+    if len(yalin) != 1 or not re.match(r"^[\u0621-\u064A]$", yalin):
+        return None
+
+    harf = yalin
+    if not harekeler:
+        ad = ARAPCA_HARF_ADLARI_SOZLUGU.get(harf)
+        return (ad + son_nokta) if ad else None
+
+    h_set = set(harekeler)
+    if "\u064B" in h_set:
+        return f"{harf}\u064E\u0646\u0652{son_nokta}"
+    if "\u064C" in h_set:
+        return f"{harf}\u064F\u0646\u0652{son_nokta}"
+    if "\u064D" in h_set:
+        return f"{harf}\u0650\u0646\u0652{son_nokta}"
+    if "\u0652" in h_set and len(h_set) == 1:
+        return f"أ\u064E{harf}\u0652{son_nokta}"
+    if "\u0651" in h_set:
+        unlu = "\u064E" if "\u064E" in h_set else ("\u0650" if "\u0650" in h_set else ("\u064F" if "\u064F" in h_set else "\u064E"))
+        ek_h = "" if harf == "ه" else "ه\u0652"
+        return f"أ\u064E{harf}\u0651{unlu}{ek_h}{son_nokta}"
+
+    for kisa_h in ("\u064E", "\u0650", "\u064F", "\u0670"):
+        if kisa_h in h_set:
+            if kisa_h == "\u0670":
+                return f"{harf}\u064E\u0627{son_nokta}"
+            return f"{harf}{kisa_h}{son_nokta}" if harf == "ه" else f"{harf}{kisa_h}ه\u0652{son_nokta}"
+    return None
+
+
 def arapca_akustik_metin_hazirla(
     metin: str,
     kelime_turu: str = "genel",
     hikmetli_durak_ekle: bool = False,
     ara_parca_mi: bool = False,
 ) -> str:
-    temiz = hareke_siralamasini_normallestir(metin.strip().replace("\u200f", "").replace("\u200e", ""))
+    _korunan_etk: List[str] = []
+
+    def _etk_sakla(m: re.Match) -> str:
+        _korunan_etk.append(m.group(0))
+        return f" __LVARETK{len(_korunan_etk) - 1}__ "
+
+    _maskeli_girdi = re.sub(r"\[\[[^\[\]]+\]\]|\[[^\[\]]+\]", _etk_sakla, str(metin or ""))
+    if not _korunan_etk:
+        _tek_h_coz = _arapca_tek_harf_akustik_cozumle(_maskeli_girdi, ara_parca_mi=ara_parca_mi)
+        if _tek_h_coz is not None:
+            return hareke_siralamasini_normallestir(_tek_h_coz, ibtida_uygula=False)
+    temiz = hareke_siralamasini_normallestir(_maskeli_girdi.strip().replace("\u200f", "").replace("\u200e", ""))
+    _arap_alfabe_mi = bool(re.search(r"[\u0600-\u06FF]", temiz)) and not bool(re.search(r"[پچژگک]", temiz))
+    if not _arap_alfabe_mi:
+        _yalin = re.sub(r"\s{2,}", " ", temiz).strip()
+        if _korunan_etk:
+            _yalin = re.sub(r"__LVARETK(\d+)__", lambda m: _korunan_etk[int(m.group(1))], _yalin)
+            _yalin = re.sub(r"\s{2,}", " ", _yalin).strip()
+        if _yalin and not ara_parca_mi and not re.search(r"[.!?؟…\]]$", _yalin):
+            _yalin += "."
+        return _yalin
     temiz = (
         temiz.replace("«", "")
         .replace("»", "")
@@ -325,7 +460,7 @@ def arapca_akustik_metin_hazirla(
                     temiz = temiz.replace(baglac, f"،{baglac}", 1)
                     break
         elif kelime_sayisi_ham >= 9:
-            # 9+ kelimelik uzun cümlelerde yan tümce bağlaçlarından önce doğal nefes/vakıf durağı ekle (GEMINI.pdf Kural 102)
+            # 9+ kelimelik uzun cümlelerde yan tümce bağlaçlarından önce doğal nefes/vakıf durağı ekle
             for yan_baglac in [" حَيْثُ ", " كَمَا ", " بَيْنَمَا ", " لَكِنَّ ", " وَلَكِنَّ ", " وَلِذَلِكَ ", " لِأَنَّ ", " إِلَّا أَنَّ "]:
                 if yan_baglac in temiz:
                     temiz = temiz.replace(yan_baglac, f"،{yan_baglac}", 1)
@@ -337,7 +472,11 @@ def arapca_akustik_metin_hazirla(
 
     kelimeler = temiz.split(" ")
     islenmis = []
+    _son_gercek_idx = max((idx_k for idx_k, w_k in enumerate(kelimeler) if not w_k.startswith('__LVARETK')), default=-1)
     for i, klm in enumerate(kelimeler):
+        if klm.startswith('__LVARETK') and klm.endswith('__'):
+            islenmis.append(klm)
+            continue
         # 1. Güneş harfi şeddesi ve imla düzeltmesi (مائة -> مئة)
         klm = _gunes_harfi_idgamini_duzenle(klm)
         # 2. Kelime içindeki (ـاً) yazımını standart (ـًا) sırasına normallendir
@@ -351,7 +490,7 @@ def arapca_akustik_metin_hazirla(
         # 4. Çoğul fiil sonundaki okunmayan elifü'l-fârika'yı temizle (قَرَؤُوا -> قَرَؤُو، رَأَوْا -> رَأَوْ)
         klm = re.sub(r"(\u064F\u0648|\u064E\u0648\u0652?)\u0627(?=[.،؛؟!?,:;…]*$)", r"\1", klm)
 
-        son_kelime_mi = (i == len(kelimeler) - 1)
+        son_kelime_mi = (i == _son_gercek_idx)
         tam_cumle_duragi_mi = bool(re.search(r"[.؟!?…]$", klm))
         virgul_duragi_mi = bool(re.search(r"[،؛,:;]$", klm)) and not son_kelime_mi
 
@@ -377,6 +516,9 @@ def arapca_akustik_metin_hazirla(
         sonuc = re.sub(r"[،؛,:;]+$", ".", sonuc)
         if not re.search(r"[.؟!…]$", sonuc):
             sonuc += "."
+    if _korunan_etk:
+        sonuc = re.sub(r"__LVARETK(\d+)__", lambda m: _korunan_etk[int(m.group(1))], sonuc)
+        sonuc = re.sub(r"\s{2,}", " ", sonuc).strip()
     return sonuc
 
 
@@ -396,7 +538,8 @@ def _referans_prompt_metni_hazirla(ref_metin: str, yerlesik_mi: bool = False) ->
     temiz = hareke_siralamasini_normallestir(temiz)
     temiz = re.sub(r"[«»\"“”()]", "", temiz)
     govde = re.sub(r"[.،؛؟!?,:;…]+$", "", temiz).strip()
-    govde = re.sub(r"[.؟!?;:؛]+\s*", "، ", govde)
+    _arapca_var = bool(re.search(r"[\u0600-\u06FF]", govde))
+    govde = re.sub(r"[.؟!?;:؛]+\s*", "، " if _arapca_var else ", ", govde)
     govde = re.sub(r"\s{2,}", " ", govde).strip()
     if not govde:
         return ""

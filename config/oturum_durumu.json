@@ -1,0 +1,414 @@
+{
+  "sekme_4_toplu": {
+    "aktif_kaynak_dosya": "demo_ar_uzun_metin",
+    "mod_kodu": "uzun_metin",
+    "cikti_klasoru": "E:\\python_denemeleri\\LumaVox_Studio\\cikti_sesler",
+    "cift_uretim": false,
+    "grup_birlestir": false,
+    "erkek_ref": "ref_erkek_1",
+    "kadin_ref": "ref_kadin_1",
+    "duygu_tonu": "otomatik",
+    "yuklu_kayitlar": [
+      {
+        "id": "metin_001_satir_01",
+        "grup_id": "metin_001",
+        "sira": 1,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "الْعِلْمُ نُورٌ [pause 350ms] يُضِيءُ [emphasis]طَرِيقَ الْإِنْسَانِ دَائِمًا[/emphasis] فِي الْحَيَاةِ.",
+        "akustik_metin": "الْعِلْمُ نُورٌ [pause 350ms] يُضِيءُ [emphasis] طَرِيقَ الْإِنْسَانِ دَائِمَنْ [/emphasis] فِي الْحَيَاهْ.",
+        "kaynak_metin_ozeti": "2868544347",
+        "turkce": "1. Okuma Metni: İlim ve Hikmet",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_001_satir_02",
+        "grup_id": "metin_001",
+        "sira": 2,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "وَالْقِرَاءَةُ الْمُسْتَمِرَّةُ تَفْتَحُ لَنَا أَبْوَابَ الْمَعْرِفَةِ وَالْحِكْمَةِ كُلَّ يَوْمٍ.",
+        "akustik_metin": "وَالْقِرَاءَةُ الْمُسْتَمِرَّةُ تَفْتَحُ لَنَا أَبْوَابَ الْمَعْرِفَةِ وَالْحِكْمَةِ كُلَّ يَوْمْ.",
+        "kaynak_metin_ozeti": "08ba70ac51",
+        "turkce": "1. Okuma Metni: İlim ve Hikmet",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_001_satir_03",
+        "grup_id": "metin_001",
+        "sira": 3,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "فَمَنْ جَدَّ وَجَدَ، وَمَنْ زَرَعَ حَصَدَ، وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ.",
+        "akustik_metin": "فَمَنْ جَدَّ وَجَدْ، وَمَنْ زَرَعَ حَصَدْ، وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلْ.",
+        "kaynak_metin_ozeti": "7a0c3303e3",
+        "turkce": "1. Okuma Metni: İlim ve Hikmet",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_002_satir_01",
+        "grup_id": "metin_002",
+        "sira": 1,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "بِدَايَةً لَا بُدَّ أَنْ تَعْلَمَ أَنَّ الْعَرَبَ عِنْدَهُمْ لُغَةٌ رَسْمِيَّةٌ وَهِيَ الْفَصِيحَةُ.",
+        "akustik_metin": "بِدَايَةَنْ لَا بُدَّ أَنْ تَعْلَمَ أَنَّ الْعَرَبَ عِنْدَهُمْ لُغَةٌ رَسْمِيَّةٌ وَهِيَ الْفَصِيحَهْ.",
+        "kaynak_metin_ozeti": "2a965385f2",
+        "turkce": "2. Okuma Metni: Fasih Arapça ve Önemi",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_002_satir_02",
+        "grup_id": "metin_002",
+        "sira": 2,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "وَتُسْتَخْدَمُ هَذِهِ اللُّغَةُ الْفَصِيحَةُ فِي الْأَوْرَاقِ الرَّسْمِيَّةِ وَالْكُتُبِ الْعِلْمِيَّةِ وَالْإِعْلَامِ.",
+        "akustik_metin": "وَتُسْتَخْدَمُ هَذِهِ اللُّغَةُ الْفَصِيحَةُ فِي الْأَوْرَاقِ الرَّسْمِيَّةِ وَالْكُتُبِ الْعِلْمِيَّةِ وَالْإِعْلَامْ.",
+        "kaynak_metin_ozeti": "9b695522b4",
+        "turkce": "2. Okuma Metni: Fasih Arapça ve Önemi",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_002_satir_03",
+        "grup_id": "metin_002",
+        "sira": 3,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "وَمَنْ يَتَعَلَّمِ الْعَرَبِيَّةَ الْفُصْحَى يَسْتَطِيعُ أَنْ يَفْهَمَ الْقُرْآنَ الْكَرِيمَ وَالتُّرَاثَ الْإِسْلَامِيَّ.",
+        "akustik_metin": "وَمَنْ يَتَعَلَّمِ الْعَرَبِيَّةَ الْفُصْحَى يَسْتَطِيعُ أَنْ يَفْهَمَ الْقُرْآنَ الْكَرِيمَ وَالتُّرَاثَ الْإِسْلَامِيّ.",
+        "kaynak_metin_ozeti": "06400c8c55",
+        "turkce": "2. Okuma Metni: Fasih Arapça ve Önemi",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_003_satir_01",
+        "grup_id": "metin_003",
+        "sira": 1,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "كَانَتِ الْمَكْتَبَاتُ فِي الْحَضَارَةِ الْإِسْلَامِيَّةِ مَرَاكِزَ عَظِيمَةً لِلْعِلْمِ وَالْبَحْثِ.",
+        "akustik_metin": "كَانَتِ الْمَكْتَبَاتُ فِي الْحَضَارَةِ الْإِسْلَامِيَّةِ مَرَاكِزَ عَظِيمَةَنْ لِلْعِلْمِ وَالْبَحْثْ.",
+        "kaynak_metin_ozeti": "9bf94f5c44",
+        "turkce": "3. Okuma Metni: İslam Medeniyetinde Kütüphaneler",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_003_satir_02",
+        "grup_id": "metin_003",
+        "sira": 2,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "وَكَانَ الْعُلَمَاءُ وَالطُّلَّابُ يَجْتَمِعُونَ فِيهَا لِقِرَاءَةِ الْمَخْطُوطَاتِ وَمُنَاقَشَةِ الْمَسَائِلِ الْعِلْمِيَّةِ.",
+        "akustik_metin": "وَكَانَ الْعُلَمَاءُ وَالطُّلَّابُ يَجْتَمِعُونَ فِيهَا لِقِرَاءَةِ الْمَخْطُوطَاتِ وَمُنَاقَشَةِ الْمَسَائِلِ الْعِلْمِيَّهْ.",
+        "kaynak_metin_ozeti": "043dd5507c",
+        "turkce": "3. Okuma Metni: İslam Medeniyetinde Kütüphaneler",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_003_satir_03",
+        "grup_id": "metin_003",
+        "sira": 3,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "وَلِذَلِكَ انْتَشَرَتِ الْعُلُومُ وَالْمَعَارِفُ فِي جَمِيعِ أَنْحَاءِ الْعَالَمِ.",
+        "akustik_metin": "وَلِذَلِكَ انْتَشَرَتِ الْعُلُومُ وَالْمَعَارِفُ فِي جَمِيعِ أَنْحَاءِ الْعَالَمْ.",
+        "kaynak_metin_ozeti": "989996a404",
+        "turkce": "3. Okuma Metni: İslam Medeniyetinde Kütüphaneler",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_004_satir_01",
+        "grup_id": "metin_004",
+        "sira": 1,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "الْوَقْتُ ثَمِينٌ جِدًّا فِي حَيَاةِ الْإِنْسَانِ الْمُؤْمِنِ وَالطَّالِبِ الْمُجْتَهِدِ.",
+        "akustik_metin": "الْوَقْتُ ثَمِينٌ جِدَّنْ فِي حَيَاةِ الْإِنْسَانِ الْمُؤْمِنِ وَالطَّالِبِ الْمُجْتَهِدْ.",
+        "kaynak_metin_ozeti": "91dbd41afb",
+        "turkce": "4. Okuma Metni: Günlük Hayat ve Zamanın Değeri",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_004_satir_02",
+        "grup_id": "metin_004",
+        "sira": 2,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "يَسْتَيْقِظُ الطَّالِبُ النَّشِيطُ فِي الصَّبَاحِ الْبَاكِرِ وَيُرَتِّبُ أَعْمَالَهُ الْيَوْمِيَّةَ بِنِظَامٍ.",
+        "akustik_metin": "يَسْتَيْقِظُ الطَّالِبُ النَّشِيطُ فِي الصَّبَاحِ الْبَاكِرِ وَيُرَتِّبُ أَعْمَالَهُ الْيَوْمِيَّةَ بِنِظَامْ.",
+        "kaynak_metin_ozeti": "e8eb8a1e2b",
+        "turkce": "4. Okuma Metni: Günlük Hayat ve Zamanın Değeri",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      },
+      {
+        "id": "metin_004_satir_03",
+        "grup_id": "metin_004",
+        "sira": 3,
+        "konusmaci": "",
+        "cinsiyet": "IKISI",
+        "arapca": "فَالنَّجَاحُ الْحَقِيقِيُّ يَحْتَاجُ إِلَى الصَّبْرِ وَالْعَمَلِ الْمُتَوَاصِلِ دُونَ كَسَلٍ.",
+        "akustik_metin": "فَالنَّجَاحُ الْحَقِيقِيُّ يَحْتَاجُ إِلَى الصَّبْرِ وَالْعَمَلِ الْمُتَوَاصِلِ دُونَ كَسَلْ.",
+        "kaynak_metin_ozeti": "917fcbc213",
+        "turkce": "4. Okuma Metni: Günlük Hayat ve Zamanın Değeri",
+        "kelime_turu": "genel",
+        "referans_ses": "ref_erkek_1",
+        "ses_dosyasi": "",
+        "ses_erkek": "",
+        "ses_kadin": "",
+        "mod": "uzun_metin"
+      }
+    ]
+  },
+  "sekme_5_diyalog": {
+    "diyalog_listesi": [
+      {
+        "id": "dlg_001",
+        "seviye": "A1",
+        "baslik_tr": "1. Diyalog: Tanışma ve Selamlaşma",
+        "satirlar": [
+          {
+            "sira": 1,
+            "konusmaci": "Ömer",
+            "cinsiyet": "E",
+            "arapca": "اَلسَّلَامُ عَلَيْكُمْ، أَنَا عُمَرُ. مَا اسْمُكِ؟",
+            "turkce": "Selamün aleyküm, ben Ömer. Senin adın ne?"
+          },
+          {
+            "sira": 2,
+            "konusmaci": "Leyla",
+            "cinsiyet": "K",
+            "arapca": "وَعَلَيْكُمُ السَّلَامُ، اِسْمِي لَيْلَى. كَيْفَ حَالُكَ؟",
+            "turkce": "Aleykümselam, benim adım Leyla. Nasılsın?"
+          },
+          {
+            "sira": 3,
+            "konusmaci": "Ömer",
+            "cinsiyet": "E",
+            "arapca": "أَنَا بِخَيْرٍ وَالْحَمْدُ لِلَّهِ، تَشَرَّفْتُ بِمَعْرِفَتِكِ يَا لَيْلَى!",
+            "turkce": "İyiyim elhamdülillah, tanıştığımıza memnun oldum Leyla!"
+          }
+        ]
+      },
+      {
+        "id": "dlg_002",
+        "seviye": "A2",
+        "baslik_tr": "2. Diyalog: Sınıfta ve Kütüphanede",
+        "satirlar": [
+          {
+            "sira": 1,
+            "konusmaci": "Öğretmen",
+            "cinsiyet": "E",
+            "arapca": "صَبَاحُ الْخَيْرِ يَا طُلَّابِي، أَيْنَ كِتَابُكَ يَا عَلِيُّ؟",
+            "turkce": "Günaydın öğrencilerim, kitabın nerede Ali?"
+          },
+          {
+            "sira": 2,
+            "konusmaci": "Öğrenci Ali",
+            "cinsiyet": "E",
+            "arapca": "كِتَابِي عَلَى الْمَكْتَبِ يَا أُسْتَاذِي.",
+            "turkce": "Kitabım sıranın üzerinde öğretmenim."
+          },
+          {
+            "sira": 3,
+            "konusmaci": "Öğretmen",
+            "cinsiyet": "E",
+            "arapca": "أَحْسَنْتَ يَا عَلِيُّ، اِفْتَحِ الصَّفْحَةَ الْعَاشِرَةَ وَاقْرَأِ الدَّرْسَ.",
+            "turkce": "Aferin Ali, onuncu sayfayı aç ve dersi oku."
+          }
+        ]
+      },
+      {
+        "id": "dlg_003",
+        "seviye": "B1",
+        "baslik_tr": "3. Diyalog: Kitapçıda ve Çarşıda",
+        "satirlar": [
+          {
+            "sira": 1,
+            "konusmaci": "Müşteri Fatma",
+            "cinsiyet": "K",
+            "arapca": "مَسَاءُ الْخَيْرِ، أُرِيدُ مُعْجَمًا عَرَبِيًّا جَدِيدًا مِنْ فَضْلِكَ.",
+            "turkce": "İyi akşamlar, yeni bir Arapça sözlük istiyorum lütfen."
+          },
+          {
+            "sira": 2,
+            "konusmaci": "Satıcı",
+            "cinsiyet": "E",
+            "arapca": "مَسَاءُ النُّورِ، تَفَضَّلِي هَذَا الْمُعْجَمُ شَامِلٌ وَمُفِيدٌ جِدًّا لِلطُّلَّابِ.",
+            "turkce": "İyi akşamlar, buyurun bu sözlük öğrenciler için kapsamlı ve çok faydalıdır."
+          },
+          {
+            "sira": 3,
+            "konusmaci": "Müşteri Fatma",
+            "cinsiyet": "K",
+            "arapca": "شُكْرًا جَزِيلًا، سَأَشْتَرِي هَذَا الْمُعْجَمَ وَكِتَابَ الْقَوَاعِدِ أَيْضًا.",
+            "turkce": "Çok teşekkür ederim, bu sözlüğü ve gramer kitabını da satın alacağım."
+          }
+        ]
+      },
+      {
+        "id": "dlg_004",
+        "seviye": "B1",
+        "baslik_tr": "4. Diyalog: Aile Bireyleri ve Meslekler",
+        "satirlar": [
+          {
+            "sira": 1,
+            "konusmaci": "Anne",
+            "cinsiyet": "K",
+            "arapca": "مَاذَا تُرِيدِينَ أَنْ تَكُونِي فِي الْمُسْتَقْبَلِ يَا ابْنَتِي زَيْنَبُ؟",
+            "turkce": "Gelecekte ne olmak istiyorsun kızım Zeynep?"
+          },
+          {
+            "sira": 2,
+            "konusmaci": "Kızım Zeynep",
+            "cinsiyet": "K",
+            "arapca": "أُرِيدُ أَنْ أَكُونَ مُعَلِّمَةً نَاجِحَةً مِثْلَكِ يَا أُمِّي الْعَزِيزَةُ.",
+            "turkce": "Senin gibi başarılı bir öğretmen olmak istiyorum sevgili annem."
+          },
+          {
+            "sira": 3,
+            "konusmaci": "Baba",
+            "cinsiyet": "E",
+            "arapca": "بَارَكَ اللَّهُ فِيكِ يَا ابْنَتِي، اَلتَّعْلِيمُ مِهْنَةٌ شَرِيفَةٌ وَعَظِيمَةٌ.",
+            "turkce": "Allah seni mübarek kılsın kızım, öğretmenlik şerefli ve yüce bir meslektir."
+          }
+        ]
+      }
+    ],
+    "metin_listesi": [
+      {
+        "id": "metin_001",
+        "baslik_tr": "1. Okuma Metni: İlim ve Hikmet",
+        "satirlar": [
+          {
+            "sira": 1,
+            "arapca": "اَلْعِلْمُ نُورٌ [pause 350ms] يُضِيءُ [emphasis]طَرِيقَ الْإِنْسَانِ دَائِمًا[/emphasis] فِي الْحَيَاةِ."
+          },
+          {
+            "sira": 2,
+            "arapca": "وَالْقِرَاءَةُ الْمُسْتَمِرَّةُ تَفْتَحُ لَنَا أَبْوَابَ الْمَعْرِفَةِ وَالْحِكْمَةِ كُلَّ يَوْمٍ."
+          },
+          {
+            "sira": 3,
+            "arapca": "فَمَنْ جَدَّ وَجَدَ، وَمَنْ زَرَعَ حَصَدَ، وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ."
+          }
+        ]
+      },
+      {
+        "id": "metin_002",
+        "baslik_tr": "2. Okuma Metni: Fasih Arapça ve Önemi",
+        "satirlar": [
+          {
+            "sira": 1,
+            "arapca": "بِدَايَةً لَا بُدَّ أَنْ تَعْلَمَ أَنَّ الْعَرَبَ عِنْدَهُمْ لُغَةٌ رَسْمِيَّةٌ وَهِيَ الْفَصِيحَةُ."
+          },
+          {
+            "sira": 2,
+            "arapca": "وَتُسْتَخْدَمُ هَذِهِ اللُّغَةُ الْفَصِيحَةُ فِي الْأَوْرَاقِ الرَّسْمِيَّةِ وَالْكُتُبِ الْعِلْمِيَّةِ وَالْإِعْلَامِ."
+          },
+          {
+            "sira": 3,
+            "arapca": "وَمَنْ يَتَعَلَّمِ الْعَرَبِيَّةَ الْفُصْحَى يَسْتَطِيعُ أَنْ يَفْهَمَ الْقُرْآنَ الْكَرِيمَ وَالتُّرَاثَ الْإِسْلَامِيَّ."
+          }
+        ]
+      },
+      {
+        "id": "metin_003",
+        "baslik_tr": "3. Okuma Metni: İslam Medeniyetinde Kütüphaneler",
+        "satirlar": [
+          {
+            "sira": 1,
+            "arapca": "كَانَتِ الْمَكْتَبَاتُ فِي الْحَضَارَةِ الْإِسْلَامِيَّةِ مَرَاكِزَ عَظِيمَةً لِلْعِلْمِ وَالْبَحْثِ."
+          },
+          {
+            "sira": 2,
+            "arapca": "وَكَانَ الْعُلَمَاءُ وَالطُّلَّابُ يَجْتَمِعُونَ فِيهَا لِقِرَاءَةِ الْمَخْطُوطَاتِ وَمُنَاقَشَةِ الْمَسَائِلِ الْعِلْمِيَّةِ."
+          },
+          {
+            "sira": 3,
+            "arapca": "وَلِذَلِكَ انْتَشَرَتِ الْعُلُومُ وَالْمَعَارِفُ فِي جَمِيعِ أَنْحَاءِ الْعَالَمِ."
+          }
+        ]
+      },
+      {
+        "id": "metin_004",
+        "baslik_tr": "4. Okuma Metni: Günlük Hayat ve Zamanın Değeri",
+        "satirlar": [
+          {
+            "sira": 1,
+            "arapca": "اَلْوَقْتُ ثَمِينٌ جِدًّا فِي حَيَاةِ الْإِنْسَانِ الْمُؤْمِنِ وَالطَّالِبِ الْمُجْتَهِدِ."
+          },
+          {
+            "sira": 2,
+            "arapca": "يَسْتَيْقِظُ الطَّالِبُ النَّشِيطُ فِي الصَّبَاحِ الْبَاكِرِ وَيُرَتِّبُ أَعْمَالَهُ الْيَوْمِيَّةَ بِنِظَامٍ."
+          },
+          {
+            "sira": 3,
+            "arapca": "فَالنَّجَاحُ الْحَقِيقِيُّ يَحْتَاجُ إِلَى الصَّبْرِ وَالْعَمَلِ الْمُتَوَاصِلِ دُونَ كَسَلٍ."
+          }
+        ]
+      }
+    ],
+    "aktif_diyalog_idx": 0,
+    "aktif_metin_idx": 0,
+    "diyalog_ust_cikti": "E:\\python_denemeleri\\LumaVox_Studio\\cikti_sesler\\diyaloglar",
+    "metin_ust_cikti": "E:\\python_denemeleri\\LumaVox_Studio\\cikti_sesler\\metinler",
+    "diyalog_birlestir": true,
+    "metin_birlestir": true
+  }
+}
