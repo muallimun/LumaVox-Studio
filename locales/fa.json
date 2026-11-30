@@ -1783,5 +1783,19 @@
   "ux18.engine_not_ready_body": "فایل‌های موتور صوتی «{engine}» هنوز روی این رایانه دانلود یا نصب نشده است.\n\n• برای دانلود و نصب تک‌کلیکی روی «⚙️ باز کردن مدل‌ها و نصب» کلیک کنید.\n• یا برای تولید فوری صدا بدون نصب، گزینه «☁️ گویندگی فوری با Direct TTS» را انتخاب نمایید.",
   "ux18.btn_open_setup": "⚙️ باز کردن مدل‌ها و نصب",
   "ux18.btn_use_direct_tts": "☁️ گویندگی فوری با Direct TTS",
-  "ux18.frozen_optional_pkg_msg": "ℹ️ این بسته اختیاری در نسخه مستقل EXE گنجانده نشده است (فقط در محیط Python 3.12 قابل نصب است).\n\nدر نسخه EXE می‌توانید مستقیماً از موتورهای «🎨 OmniVoice 0.6B»، «⭐ Spark-TTS»، «🇮🇷 Meta MMS-TTS» و «☁️ Direct Neural TTS» استفاده کنید."
+  "ux18.frozen_optional_pkg_msg": "ℹ️ این بسته اختیاری در نسخه مستقل EXE گنجانده نشده است (فقط در محیط Python 3.12 قابل نصب است).\n\nدر نسخه EXE می‌توانید مستقیماً از موتورهای «🎨 OmniVoice 0.6B»، «⭐ Spark-TTS»، «🇮🇷 Meta MMS-TTS» و «☁️ Direct Neural TTS» استفاده کنید.",
+  "ux19.wizard_gpu_active": "🚀 {dev} | مصرف مدل: {used} GB (آزاد: {free}/{total} GB)",
+  "ux19.xtts_prog_checking": "در حال دانلود / بررسی فایل‌های مدل Coqui XTTS v2...",
+  "ux19.xtts_log_checking": "📥 در حال بررسی Coqui XTTS v2 (tts_models/multilingual/multi-dataset/xtts_v2)...",
+  "ux19.xtts_prog_ready": "موتور Coqui XTTS v2 آماده است!",
+  "ux19.xtts_done_ok": "✅ فایل‌های مدل Coqui XTTS v2 با موفقیت دانلود و تأیید شدند.",
+  "ux19.xtts_missing_configs_log": "ℹ️ فایل‌های بسته Coqui XTTS v2 (vocoder/configs) در این نصب موجود نیستند.",
+  "ux19.install_start_err_log": "❌ خطا در آغاز نصب مدل: {err}",
+  "ux19.install_start_err_box": "شروع نصب مدل ممکن نشد:\n{err}",
+  "ux19.task_xtts_indir": "بررسی / دانلود Coqui XTTS v2",
+  "ux19.task_omnivoice_kur": "نصب ایزوله OmniVoice 0.6B",
+  "ux19.task_model_indir": "دانلود / بررسی وزن‌های مدل",
+  "ux19.task_ref_temizle": "پاک‌سازی اولیه صداهای مرجع 24kHz",
+  "ux19.task_pip": "نصب بسته‌های پایتون",
+  "ux19.task_ffmpeg": "نصب FFmpeg"
 }

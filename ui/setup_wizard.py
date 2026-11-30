@@ -328,8 +328,10 @@ class TekilKurulumWorker(QThread):
             py_exe = _python_yorumlayici_bul() if self.gorev_tipi in ("omnivoice_kur", "torch_cu121", "torchaudio_cu121", "pip") else ""
 
             if self.gorev_tipi == "xtts_indir":
-                self.ilerleme_sinyali.emit(20, "Coqui XTTS v2 model dosyaları indiriliyor / doğrulanıyor...")
-                self.log_sinyali.emit("📥 Coqui XTTS v2 (tts_models/multilingual/multi-dataset/xtts_v2) doğrulanıyor...")
+                self.ilerleme_sinyali.emit(20, tr("ux19.xtts_prog_checking"))
+                self.log_sinyali.emit(tr("ux19.xtts_log_checking"))
+                from core.studyo_motoru import _frozen_jit_script_korumasi
+                _frozen_jit_script_korumasi()
                 os.environ["COQUI_TOS_AGREED"] = "1"
                 import torch as _t_x
                 from TTS.api import TTS as _CoquiTTS
@@ -339,8 +341,8 @@ class TekilKurulumWorker(QThread):
                     _CoquiTTS("tts_models/multilingual/multi-dataset/xtts_v2", progress_bar=False)
                 finally:
                     _t_x.load = _orig_tl
-                self.ilerleme_sinyali.emit(100, "Coqui XTTS v2 hazır!")
-                self.tamamlandi_sinyali.emit(True, "✅ Coqui XTTS v2 model dosyaları başarıyla indirildi ve doğrulandı.")
+                self.ilerleme_sinyali.emit(100, tr("ux19.xtts_prog_ready"))
+                self.tamamlandi_sinyali.emit(True, tr("ux19.xtts_done_ok"))
                 return
 
             if self.gorev_tipi == "omnivoice_kur":
@@ -507,9 +509,11 @@ class SetupWizardDialog(QDialog):
         self.setMinimumSize(980, 600)
         self.resize(1100, 640)
 
+        self._init_gpu_bilgi = gpu_vram_durumu_getir()
         self._arayuzu_olustur()
         self._tema_stili_uygula()
         self.sistem_durumunu_yenile()
+        self._init_gpu_bilgi = None
 
     def _tema_stili_uygula(self) -> None:
         tema = self.config_manager.user_settings.get("tema_modu", "koyu")
@@ -695,7 +699,7 @@ class SetupWizardDialog(QDialog):
         if aktif_motor not in GLOBAL_ENGINE_IDS:
             aktif_motor = "SPARK_ARABIC"
 
-        gpu_bilgi = gpu_vram_durumu_getir()
+        gpu_bilgi = getattr(self, '_init_gpu_bilgi', None) or gpu_vram_durumu_getir()
 
         for idx, m in enumerate(GLOBAL_MODEL_SPECS):
             kart = QFrame()
@@ -902,10 +906,12 @@ class SetupWizardDialog(QDialog):
 
         if imp == "torchaudio":
             try:
-                import torchaudio
-                ver = getattr(torchaudio, "__version__", "Aktif")
+                _ta_mod = sys.modules.get("torchaudio")
+                if _ta_mod is None and importlib.util.find_spec("torchaudio") is None:
+                    return False, "missing", tr("wizard.eksik")
+                ver = getattr(_ta_mod, "__version__", None)
                 try:
-                    importlib.metadata.version("torchaudio")
+                    ver = importlib.metadata.version("torchaudio")
                     return True, "ok", tr("wizard.resmi_paket", ver=ver)
                 except Exception:
                     return True, "ok", tr("wizard.dahili_melspectrogram_aktif")
@@ -913,10 +919,16 @@ class SetupWizardDialog(QDialog):
                 return False, "missing", tr("wizard.eksik")
 
         try:
-            mod = importlib.import_module(imp)
-            ver = getattr(mod, "__version__", None)
+            _sp_m = importlib.util.find_spec(imp)
+            if _sp_m is None:
+                return False, "missing", tr("wizard.kurulu_degil")
+            if imp == "TTS" and _sp_m.origin:
+                if not (Path(_sp_m.origin).resolve().parent / "vocoder" / "configs").exists():
+                    return False, "warn", tr("wizard.kurulu_degil")
+            _yuklu_mod = sys.modules.get(imp)
+            ver = getattr(_yuklu_mod, "__version__", None) if _yuklu_mod is not None else None
             if not ver:
-                for aday_dist in (dist_adi, "edge-tts", "coqui-tts", "TTS"):
+                for aday_dist in (dist_adi, imp, "edge-tts", "coqui-tts", "TTS"):
                     try:
                         ver = importlib.metadata.version(aday_dist)
                         break
@@ -927,10 +939,23 @@ class SetupWizardDialog(QDialog):
             return False, "missing", tr("wizard.kurulu_degil")
 
     def sistem_durumunu_yenile(self) -> None:
-        gpu_bilgi = gpu_vram_durumu_getir()
-        self.lbl_gpu.setText(gpu_bilgi["metin"])
+        gpu_bilgi = getattr(self, '_init_gpu_bilgi', None) or gpu_vram_durumu_getir()
+        if gpu_bilgi.get("aktif"):
+            self.lbl_gpu.setText(
+                tr(
+                    "ux19.wizard_gpu_active",
+                    dev=gpu_bilgi.get("cihaz_adi", "GPU"),
+                    used=f"{float(gpu_bilgi.get('kullanilan_gb', 0.0)):.2f}",
+                    free=f"{float(gpu_bilgi.get('bos_gb', 0.0)):.1f}",
+                    total=f"{float(gpu_bilgi.get('toplam_gb', 0.0)):.1f}",
+                )
+            )
+        else:
+            self.lbl_gpu.setText(tr("ux16.badge_cpu_mode"))
         prof_detay = gpu_bilgi.get("profil_detay", {})
-        bind_text(self.lbl_onerilen_bilgi, "wizard.onerilen_kademe", v1=prof_detay.get('ad', 'Otomatik'))
+        _tk_kod = str(gpu_bilgi.get("onerilen_profil", "CPU_MODU"))
+        _tk_ad = tr(f"hw_tier.{_tk_kod}.title", default=prof_detay.get("ad", _tk_kod))
+        bind_text(self.lbl_onerilen_bilgi, "wizard.onerilen_kademe", v1=_tk_ad)
         if hasattr(self, "lbl_nvidia_banner"):
             if gpu_bilgi.get("aktif"):
                 bind_text(
@@ -1079,7 +1104,7 @@ class SetupWizardDialog(QDialog):
                             break
                     self._gorev_baslat("xtts_indir")
                 elif getattr(sys, "frozen", False):
-                    self.txt_log.append("ℹ️ Coqui XTTS v2 paket dosyaları (vocoder/configs) bu kurulumda eksik.")
+                    self.txt_log.append(tr("ux19.xtts_missing_configs_log"))
                     QMessageBox.information(
                         self,
                         tr("wizard.opsiyonel_motor_bilgilendirmesi"),
@@ -1114,8 +1139,8 @@ class SetupWizardDialog(QDialog):
             else:
                 self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
         except Exception as err:
-            self.txt_log.append(f"❌ Model kurulum başlatma hatası: {err}")
-            QMessageBox.warning(self, tr("common.warning"), f"Model kurulumu başlatılamadı:\n{err}")
+            self.txt_log.append(tr("ux19.install_start_err_log", err=err))
+            QMessageBox.warning(self, tr("common.warning"), tr("ux19.install_start_err_box", err=err))
 
     def _gorev_baslat(
         self,
@@ -1130,7 +1155,8 @@ class SetupWizardDialog(QDialog):
         self.btn_yenile.setEnabled(False)
         self.btn_islem_durdur.setEnabled(True)
         self.txt_log.clear()
-        self.txt_log.append(tr("wizard.islem_baslatildi", gorev_tipi=gorev_tipi))
+        _gorev_etiket = tr(f"ux19.task_{gorev_tipi}", default=gorev_tipi)
+        self.txt_log.append(tr("wizard.islem_baslatildi", gorev_tipi=_gorev_etiket))
 
         self.worker = TekilKurulumWorker(
             gorev_tipi=gorev_tipi,

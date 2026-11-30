@@ -1783,5 +1783,19 @@
   "ux18.engine_not_ready_body": "The model files for «{engine}» have not been downloaded or installed on this computer yet.\n\n• Click «⚙️ Open Models & Setup» to download and install this engine now.\n• Or click «☁️ Synthesize with Fast Direct TTS» to generate audio immediately with zero setup.",
   "ux18.btn_open_setup": "⚙️ Open Models & Setup",
   "ux18.btn_use_direct_tts": "☁️ Synthesize with Fast Direct TTS",
-  "ux18.frozen_optional_pkg_msg": "ℹ️ This optional package is not bundled inside the standalone EXE build and can only be installed in a Python 3.12 environment.\n\nIn the standalone EXE edition, you can directly use «🎨 OmniVoice 0.6B», «⭐ Spark-TTS (Arabic)», «🇮🇷 Meta MMS-TTS (Persian)», and «☁️ Fast Direct TTS»."
+  "ux18.frozen_optional_pkg_msg": "ℹ️ This optional package is not bundled inside the standalone EXE build and can only be installed in a Python 3.12 environment.\n\nIn the standalone EXE edition, you can directly use «🎨 OmniVoice 0.6B», «⭐ Spark-TTS (Arabic)», «🇮🇷 Meta MMS-TTS (Persian)», and «☁️ Fast Direct TTS».",
+  "ux19.wizard_gpu_active": "🚀 {dev} | Model VRAM: {used} GB (Free: {free}/{total} GB)",
+  "ux19.xtts_prog_checking": "Downloading / verifying Coqui XTTS v2 model files...",
+  "ux19.xtts_log_checking": "📥 Verifying Coqui XTTS v2 (tts_models/multilingual/multi-dataset/xtts_v2)...",
+  "ux19.xtts_prog_ready": "Coqui XTTS v2 is ready!",
+  "ux19.xtts_done_ok": "✅ Coqui XTTS v2 model files were downloaded and verified successfully.",
+  "ux19.xtts_missing_configs_log": "ℹ️ Coqui XTTS v2 package files (vocoder/configs) are missing in this installation.",
+  "ux19.install_start_err_log": "❌ Failed to start model setup: {err}",
+  "ux19.install_start_err_box": "Could not start model installation:\n{err}",
+  "ux19.task_xtts_indir": "Coqui XTTS v2 Verify / Download",
+  "ux19.task_omnivoice_kur": "OmniVoice 0.6B Isolated Setup",
+  "ux19.task_model_indir": "Model Weights Download / Verify",
+  "ux19.task_ref_temizle": "24kHz Reference Audio Pre-Cleaning",
+  "ux19.task_pip": "Python Package Installation",
+  "ux19.task_ffmpeg": "FFmpeg Setup"
 }

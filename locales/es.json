@@ -1783,5 +1783,19 @@
   "ux18.engine_not_ready_body": "Los archivos del motor «{engine}» aún no se han descargado o instalado en este equipo.\n\n• Haga clic en «⚙️ Abrir Modelos e Instalación» para instalarlo ahora.\n• O elija «☁️ Sintetizar con Direct TTS» para generar audio al instante sin esperas.",
   "ux18.btn_open_setup": "⚙️ Abrir Modelos e Instalación",
   "ux18.btn_use_direct_tts": "☁️ Sintetizar con Direct TTS",
-  "ux18.frozen_optional_pkg_msg": "ℹ️ Este paquete opcional no está incluido en la edición EXE independiente (solo instalable en entorno Python 3.12).\n\nPuede usar directamente «🎨 OmniVoice 0.6B», «⭐ Spark-TTS», «🇮🇷 Meta MMS-TTS» y «☁️ Direct Neural TTS»."
+  "ux18.frozen_optional_pkg_msg": "ℹ️ Este paquete opcional no está incluido en la edición EXE independiente (solo instalable en entorno Python 3.12).\n\nPuede usar directamente «🎨 OmniVoice 0.6B», «⭐ Spark-TTS», «🇮🇷 Meta MMS-TTS» y «☁️ Direct Neural TTS».",
+  "ux19.wizard_gpu_active": "🚀 {dev} | VRAM Modelo: {used} GB (Libre: {free}/{total} GB)",
+  "ux19.xtts_prog_checking": "Descargando / verificando archivos del modelo Coqui XTTS v2...",
+  "ux19.xtts_log_checking": "📥 Verificando Coqui XTTS v2 (tts_models/multilingual/multi-dataset/xtts_v2)...",
+  "ux19.xtts_prog_ready": "¡Coqui XTTS v2 está listo!",
+  "ux19.xtts_done_ok": "✅ Los archivos del modelo Coqui XTTS v2 se descargaron y verificaron correctamente.",
+  "ux19.xtts_missing_configs_log": "ℹ️ Faltan archivos del paquete Coqui XTTS v2 (vocoder/configs) en esta instalación.",
+  "ux19.install_start_err_log": "❌ Error al iniciar la instalación del modelo: {err}",
+  "ux19.install_start_err_box": "No se pudo iniciar la instalación del modelo:\n{err}",
+  "ux19.task_xtts_indir": "Verificación / Descarga de Coqui XTTS v2",
+  "ux19.task_omnivoice_kur": "Instalación Aislada de OmniVoice 0.6B",
+  "ux19.task_model_indir": "Descarga / Verificación de Pesos del Modelo",
+  "ux19.task_ref_temizle": "Limpieza Previa de Audios de Referencia 24kHz",
+  "ux19.task_pip": "Instalación de Paquetes Python",
+  "ux19.task_ffmpeg": "Instalación de FFmpeg"
 }

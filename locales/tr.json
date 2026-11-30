@@ -1783,5 +1783,19 @@
   "ux18.engine_not_ready_body": "Seçtiğiniz «{engine}» motorunun model dosyaları bu bilgisayarda henüz indirilmemiş veya kurulmamış.\n\n• Modeli şimdi tek tıkla indirmek/kurmak için «⚙️ Modeller & Kurulum'u Aç» butonuna tıklayın.\n• Kurulum beklemeden anında ses üretmek için «☁️ Hızlı Direkt TTS ile Seslendir» seçeneğini kullanabilirsiniz.",
   "ux18.btn_open_setup": "⚙️ Modeller & Kurulum'u Aç",
   "ux18.btn_use_direct_tts": "☁️ Hızlı Direkt TTS ile Seslendir",
-  "ux18.frozen_optional_pkg_msg": "ℹ️ Bu opsiyonel kütüphane hazır EXE paketine dahil değildir; yalnızca Python 3.12 geliştirici ortamında kurulabilir.\n\nKurulu EXE sürümünde «🎨 OmniVoice 0.6B», «⭐ Spark-TTS (Arapça)», «🇮🇷 Meta MMS-TTS (Farsça)» ve «☁️ Hızlı Direkt TTS» motorlarını doğrudan kullanabilirsiniz."
+  "ux18.frozen_optional_pkg_msg": "ℹ️ Bu opsiyonel kütüphane hazır EXE paketine dahil değildir; yalnızca Python 3.12 geliştirici ortamında kurulabilir.\n\nKurulu EXE sürümünde «🎨 OmniVoice 0.6B», «⭐ Spark-TTS (Arapça)», «🇮🇷 Meta MMS-TTS (Farsça)» ve «☁️ Hızlı Direkt TTS» motorlarını doğrudan kullanabilirsiniz.",
+  "ux19.wizard_gpu_active": "🚀 {dev} | Model VRAM: {used} GB (Boş: {free}/{total} GB)",
+  "ux19.xtts_prog_checking": "Coqui XTTS v2 model dosyaları indiriliyor / doğrulanıyor...",
+  "ux19.xtts_log_checking": "📥 Coqui XTTS v2 (tts_models/multilingual/multi-dataset/xtts_v2) doğrulanıyor...",
+  "ux19.xtts_prog_ready": "Coqui XTTS v2 hazır!",
+  "ux19.xtts_done_ok": "✅ Coqui XTTS v2 model dosyaları başarıyla indirildi ve doğrulandı.",
+  "ux19.xtts_missing_configs_log": "ℹ️ Coqui XTTS v2 paket dosyaları (vocoder/configs) bu kurulumda eksik.",
+  "ux19.install_start_err_log": "❌ Model kurulum başlatma hatası: {err}",
+  "ux19.install_start_err_box": "Model kurulumu başlatılamadı:\n{err}",
+  "ux19.task_xtts_indir": "Coqui XTTS v2 Doğrulama / İndirme",
+  "ux19.task_omnivoice_kur": "OmniVoice 0.6B İzole Kurulum",
+  "ux19.task_model_indir": "Model Ağırlıkları İndirme / Doğrulama",
+  "ux19.task_ref_temizle": "24kHz Referans Ses Ön-Temizliği",
+  "ux19.task_pip": "Python Paket Kurulumu",
+  "ux19.task_ffmpeg": "FFmpeg Kurulumu"
 }

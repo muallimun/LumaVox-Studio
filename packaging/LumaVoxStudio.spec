@@ -91,6 +91,19 @@ a = Analysis(
     excludes=EXCLUDES,
     noarchive=False,
     optimize=0,
+    module_collection_mode={
+        "TTS": "pyz+py",
+        "coqpit": "pyz+py",
+        "trainer": "pyz+py",
+        "gruut": "pyz+py",
+        "librosa": "pyz+py",
+        "numba": "pyz+py",
+        "llvmlite": "pyz+py",
+        "typeguard": "pyz+py",
+        "chatterbox": "pyz+py",
+        "perth": "pyz+py",
+        "torchaudio": "pyz+py",
+    },
 )
 
 pyz = PYZ(a.pure)

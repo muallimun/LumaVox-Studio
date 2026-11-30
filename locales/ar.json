@@ -1783,5 +1783,19 @@
   "ux18.engine_not_ready_body": "ملفات المحرك الصوتي «{engine}» غير محمّلة أو غير مثبّتة على هذا الحاسوب بعد.\n\n• انقر على «⚙️ فتح النماذج والإعداد» لتحميل المحرك وتثبيته الآن.\n• أو اختر «☁️ التوليد الفوري عبر Direct TTS» لإنتاج الصوت مباشرة دون انتظار.",
   "ux18.btn_open_setup": "⚙️ فتح النماذج والإعداد",
   "ux18.btn_use_direct_tts": "☁️ التوليد الفوري عبر Direct TTS",
-  "ux18.frozen_optional_pkg_msg": "ℹ️ هذه الحزمة الاختيارية غير مدمجة في نسخة EXE المستقلة (تُثبّت في بيئة Python 3.12 فقط).\n\nيمكنك استخدام محركات «🎨 OmniVoice 0.6B» و«⭐ Spark-TTS» و«🇮🇷 Meta MMS-TTS» و«☁️ Direct Neural TTS» مباشرة."
+  "ux18.frozen_optional_pkg_msg": "ℹ️ هذه الحزمة الاختيارية غير مدمجة في نسخة EXE المستقلة (تُثبّت في بيئة Python 3.12 فقط).\n\nيمكنك استخدام محركات «🎨 OmniVoice 0.6B» و«⭐ Spark-TTS» و«🇮🇷 Meta MMS-TTS» و«☁️ Direct Neural TTS» مباشرة.",
+  "ux19.wizard_gpu_active": "🚀 {dev} | استهلاك النموذج: {used} GB (المتاح: {free}/{total} GB)",
+  "ux19.xtts_prog_checking": "جارٍ تحميل / التحقق من ملفات نموذج Coqui XTTS v2...",
+  "ux19.xtts_log_checking": "📥 جارٍ التحقق من Coqui XTTS v2 (tts_models/multilingual/multi-dataset/xtts_v2)...",
+  "ux19.xtts_prog_ready": "محرك Coqui XTTS v2 جاهز!",
+  "ux19.xtts_done_ok": "✅ تم تحميل ملفات نموذج Coqui XTTS v2 والتحقق منها بنجاح.",
+  "ux19.xtts_missing_configs_log": "ℹ️ ملفات حزمة Coqui XTTS v2 (vocoder/configs) غير موجودة في هذا التثبيت.",
+  "ux19.install_start_err_log": "❌ تعذّر بدء تثبيت النموذج: {err}",
+  "ux19.install_start_err_box": "تعذّر بدء تثبيت النموذج:\n{err}",
+  "ux19.task_xtts_indir": "التحقق / تحميل Coqui XTTS v2",
+  "ux19.task_omnivoice_kur": "تثبيت OmniVoice 0.6B المعزول",
+  "ux19.task_model_indir": "تحميل / التحقق من أوزان النموذج",
+  "ux19.task_ref_temizle": "تنقية الأصوات المرجعية 24kHz",
+  "ux19.task_pip": "تثبيت حزم بايثون",
+  "ux19.task_ffmpeg": "تثبيت FFmpeg"
 }

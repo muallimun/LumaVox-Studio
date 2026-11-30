@@ -331,6 +331,34 @@ import soundfile as sf
 from scipy import signal
 
 
+def _frozen_jit_script_korumasi() -> None:
+    # PyInstaller EXE modunda torch.jit.script 'could not get source code' verirse eager moda düşer.
+    if not getattr(sys, "frozen", False):
+        return
+    try:
+        os.environ.setdefault("NUMBA_DISABLE_JIT", "1")
+        if getattr(torch.jit, "_lumavox_safe_script", False):
+            return
+        _orig_script = torch.jit.script
+
+        def _guvenli_script(obj=None, *args, **kwargs):
+            if obj is None:
+                return lambda fn: _guvenli_script(fn, *args, **kwargs)
+            try:
+                return _orig_script(obj, *args, **kwargs)
+            except OSError as _je:
+                if "source code" in str(_je).lower():
+                    return obj
+                raise
+
+        torch.jit.script = _guvenli_script  # type: ignore
+        torch.jit._lumavox_safe_script = True  # type: ignore
+    except Exception:
+        pass
+
+_frozen_jit_script_korumasi()
+
+
 def _chatterbox_guvenli_filigran_hazirla() -> None:
     # perth (resemble-perth) paketi None ise veya PyInstaller içinde eksik ağırlık yüzünden
     # AssertionError/FileNotFoundError fırlatırsa Chatterbox yüklemesinin çökmesini önler.

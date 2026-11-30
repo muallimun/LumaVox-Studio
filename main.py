@@ -31,6 +31,8 @@ GITHUB_REPO_DEFAULT = "muallimun/LumaVox-Studio"
 
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 os.environ["TRANSFORMERS_NO_TORCHVISION"] = "1"
+if getattr(sys, "frozen", False):
+    os.environ.setdefault("NUMBA_DISABLE_JIT", "1")
 if sys.platform != "win32":
     os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
