@@ -332,18 +332,35 @@ from scipy import signal
 
 
 def _chatterbox_guvenli_filigran_hazirla() -> None:
+    # perth (resemble-perth) paketi None ise veya PyInstaller içinde eksik ağırlık yüzünden
+    # AssertionError/FileNotFoundError fırlatırsa Chatterbox yüklemesinin çökmesini önler.
     try:
         import perth  # type: ignore
-        if getattr(perth, 'PerthImplicitWatermarker', None) is None:
-            class _DummyWatermarker:
-                def __init__(self, *args, **kwargs):
-                    pass
-                def apply_watermark(self, wav, sample_rate=None, *args, **kwargs):
-                    return wav
+
+        if getattr(perth, "_lumavox_safe_wrapped", False):
+            return
+
+        class _DummyWatermarker:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def apply_watermark(self, wav, sample_rate=None, *args, **kwargs):
+                return wav
+
+        orig_cls = getattr(perth, "PerthImplicitWatermarker", None)
+        if orig_cls is None:
             perth.PerthImplicitWatermarker = _DummyWatermarker  # type: ignore
+        else:
+            def _guvenli_perth_fabrika(*args, **kwargs):
+                try:
+                    return orig_cls(*args, **kwargs)
+                except Exception:
+                    return _DummyWatermarker()
+
+            perth.PerthImplicitWatermarker = _guvenli_perth_fabrika  # type: ignore
+        perth._lumavox_safe_wrapped = True  # type: ignore
     except Exception:
         pass
-
 
 def _yuksek_kalite_resample(veri: np.ndarray, orig_sr: int, target_sr: int) -> np.ndarray:
     """Anti-aliasing filtreli yüksek kaliteli yeniden örnekleme (soxr / resample_poly)."""
@@ -2584,12 +2601,19 @@ class MuallimunStudyoSesMotoru:
                         "Lütfen 'Modeller & Kurulum' ekranından kontrol edin veya 'Hızlı Direkt TTS' seçin."
                     )
                     return False
+                _chatterbox_guvenli_filigran_hazirla()
                 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
                 self._log(f"🎭 Chatterbox Multilingual ({self.device.upper()}) yükleniyor...")
+                orig_load = torch.load
                 try:
-                    self.chatterbox_model = ChatterboxMultilingualTTS.from_pretrained(device=self.device)
-                except TypeError:
-                    self.chatterbox_model = ChatterboxMultilingualTTS.from_pretrained(self.device)
+                    torch.load = lambda *a, **kw: orig_load(*a, **{**kw, "weights_only": False})
+                    try:
+                        self.chatterbox_model = ChatterboxMultilingualTTS.from_pretrained(device=self.device)
+                    except TypeError:
+                        self.chatterbox_model = ChatterboxMultilingualTTS.from_pretrained(self.device)
+                finally:
+                    torch.load = orig_load
+                self._log("✅ Chatterbox Multilingual Hazır!")
                 return True
             except ImportError as ie:
                 detay = str(ie).strip() or "chatterbox paketi bulunamadı"
@@ -2597,8 +2621,10 @@ class MuallimunStudyoSesMotoru:
                     f"Chatterbox Multilingual yüklenemedi ({detay}). "
                     "Lütfen 'Modeller & Kurulum' ekranından kontrol edin veya 'Hızlı Direkt TTS' seçin."
                 )
+                self._log(f"⚠️ {self.son_hata_mesaji}")
                 return False
             except Exception as e:
+                import traceback as _tb
                 zincir: list[str] = []
                 cur: BaseException | None = e
                 gorulen: set[int] = set()
@@ -2608,9 +2634,22 @@ class MuallimunStudyoSesMotoru:
                     if t:
                         zincir.append(t)
                     cur = cur.__cause__ or cur.__context__
-                ozet = " | ".join(zincir) if zincir else type(e).__name__
+                konum = ""
+                try:
+                    fr = _tb.extract_tb(e.__traceback__)[-1]
+                    konum = f" [{Path(fr.filename).name}:{fr.lineno}]"
+                except Exception:
+                    pass
+                ozet = (" | ".join(zincir) if zincir else type(e).__name__) + konum
                 self.son_hata_mesaji = f"Chatterbox Multilingual yükleme hatası: {ozet}"
                 self._log(f"⚠️ {self.son_hata_mesaji}")
+                self.chatterbox_model = None
+                gc.collect()
+                if torch.cuda.is_available():
+                    try:
+                        torch.cuda.empty_cache()
+                    except Exception:
+                        pass
                 return False
 
     def _kokoro_pipeline_getir(self, dil_kodu: str):
@@ -2796,6 +2835,13 @@ class MuallimunStudyoSesMotoru:
                 ozet = " | ".join(zincir) if zincir else type(e).__name__
                 self.son_hata_mesaji = f"Coqui XTTS v2 yüklenemedi: {ozet}"
                 self._log(f"⚠️ {self.son_hata_mesaji}")
+                self.xtts_model = None
+                gc.collect()
+                if torch.cuda.is_available():
+                    try:
+                        torch.cuda.empty_cache()
+                    except Exception:
+                        pass
                 return False
 
     def _xtts_gpt_inference_yamasi_uygula(self) -> None:

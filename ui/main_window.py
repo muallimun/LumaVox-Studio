@@ -808,18 +808,23 @@ class MuallimunStudyoMainWindow(QMainWindow):
 
         splitter.addWidget(sol_panel)
 
-        # SAĞ PANEL
+        # SAĞ PANEL (3 BÖLGELİ: ÜSTTE SABİT MOTOR + ORTADA ÇIKTI + ALTTA SABİT SESLENDİR)
+        sag_kapsayici = QWidget()
+        sag_kapsayici.setMinimumWidth(390)
+        sag_kapsayici.setMaximumWidth(500)
+        sag_dis_v = QVBoxLayout(sag_kapsayici)
+        sag_dis_v.setContentsMargins(6, 0, 0, 0)
+        sag_dis_v.setSpacing(4)
+
         sag_panel = QWidget()
-        sag_panel.setMinimumWidth(395)
-        sag_panel.setMaximumWidth(495)
         sag_v = QVBoxLayout(sag_panel)
-        sag_v.setContentsMargins(6, 0, 0, 0)
-        sag_v.setSpacing(6)
+        sag_v.setContentsMargins(0, 0, 2, 0)
+        sag_v.setSpacing(4)
 
         motor_kutu = QGroupBox(tr('auto.main_window_84369e8f19'))
         m_v = QVBoxLayout(motor_kutu)
-        m_v.setContentsMargins(10, 8, 10, 8)
-        m_v.setSpacing(6)
+        m_v.setContentsMargins(8, 5, 8, 5)
+        m_v.setSpacing(3)
 
         m_satir = QHBoxLayout()
         m_satir.addWidget(QLabel(tr('longtext.lbl_engine')))
@@ -877,12 +882,14 @@ class MuallimunStudyoMainWindow(QMainWindow):
         ref_btn_bar.setContentsMargins(0, 0, 0, 0)
         ref_btn_bar.setSpacing(6)
         btn_ref_dinle = QPushButton(tr('auto.main_window_6fc1dd3d66'))
+        btn_ref_dinle.setFixedHeight(25)
         btn_ref_dinle.setToolTip(tr('auto.main_window_ddc215d47f'))
         btn_ref_dinle.setStyleSheet("background-color: #0284c7; color: white; border: none;")
         btn_ref_dinle.clicked.connect(self._secili_referans_sesini_dinle)
         ref_btn_bar.addWidget(btn_ref_dinle)
 
         btn_ref_metin_gor = QPushButton(tr('auto.main_window_c5c1ade22f'))
+        btn_ref_metin_gor.setFixedHeight(25)
         btn_ref_metin_gor.setToolTip(tr('auto.main_window_6b42a5bfbc'))
         btn_ref_metin_gor.clicked.connect(self._secili_referans_metnini_goster)
         ref_btn_bar.addWidget(btn_ref_metin_gor)
@@ -891,14 +898,14 @@ class MuallimunStudyoMainWindow(QMainWindow):
         from ui.i18n_bridge import add_combo_item as _aci_ov, bind_text as _bt_ov, bind_tooltip as _btip_ov
         self.wid_omnivoice_tasarim = QFrame()
         self.wid_omnivoice_tasarim.setObjectName("omniTasarimKutu")
-        self.wid_omnivoice_tasarim.setMinimumHeight(136)
+        self.wid_omnivoice_tasarim.setMinimumHeight(112)
         self.wid_omnivoice_tasarim.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
         self.wid_omnivoice_tasarim.setStyleSheet(
             "QFrame#omniTasarimKutu { border: 1px solid #db2777; border-radius: 6px; padding: 2px; margin-top: 2px; }"
         )
         ov_v = QVBoxLayout(self.wid_omnivoice_tasarim)
-        ov_v.setContentsMargins(6, 4, 6, 4)
-        ov_v.setSpacing(4)
+        ov_v.setContentsMargins(6, 3, 6, 3)
+        ov_v.setSpacing(3)
 
         ov_ust = QHBoxLayout()
         ov_ust.setSpacing(6)
@@ -981,12 +988,12 @@ class MuallimunStudyoMainWindow(QMainWindow):
 
         self.wid_omnivoice_tasarim.setVisible(False)
         m_v.addWidget(self.wid_omnivoice_tasarim)
-        sag_v.addWidget(motor_kutu)
+        sag_dis_v.addWidget(motor_kutu)
 
         cikti_kutu = QGroupBox(tr('auto.main_window_86ae9ffbff'))
         c_v = QVBoxLayout(cikti_kutu)
-        c_v.setContentsMargins(10, 8, 10, 8)
-        c_v.setSpacing(5)
+        c_v.setContentsMargins(8, 5, 8, 5)
+        c_v.setSpacing(3)
 
         from ui.i18n_bridge import add_combo_item, bind_text, bind_tooltip
         c_satir1 = QHBoxLayout()
@@ -1097,7 +1104,7 @@ class MuallimunStudyoMainWindow(QMainWindow):
 
         aksiyon_bar = QHBoxLayout()
         self.btn_seslendir = QPushButton(tr('auto.main_window_bc80562ff9'))
-        self.btn_seslendir.setFixedHeight(44)
+        self.btn_seslendir.setFixedHeight(36)
         self.btn_seslendir.setToolTip(tr('auto.main_window_90fd63816e'))
         self.btn_seslendir.setStyleSheet(
             "background-color: #10b981; color: white; border: none; border-radius: 7px; font-size: 11pt; font-weight: bold;"
@@ -1106,7 +1113,7 @@ class MuallimunStudyoMainWindow(QMainWindow):
         aksiyon_bar.addWidget(self.btn_seslendir, stretch=1)
 
         self.btn_tekli_durdur = QPushButton(tr('common.stop'))
-        self.btn_tekli_durdur.setFixedHeight(44)
+        self.btn_tekli_durdur.setFixedHeight(36)
         self.btn_tekli_durdur.setEnabled(False)
         self.btn_tekli_durdur.setToolTip(tr('auto.main_window_b7ad9887c5'))
         self.btn_tekli_durdur.setStyleSheet(
@@ -1114,38 +1121,41 @@ class MuallimunStudyoMainWindow(QMainWindow):
         )
         self.btn_tekli_durdur.clicked.connect(self._tekli_sentez_durdur)
         aksiyon_bar.addWidget(self.btn_tekli_durdur)
-        sag_v.addLayout(aksiyon_bar)
+        sag_dis_v.addLayout(aksiyon_bar)
 
         self.btn_alternatif_uret = QPushButton(tr('auto.main_window_f313321797'))
-        self.btn_alternatif_uret.setFixedHeight(30)
+        self.btn_alternatif_uret.setFixedHeight(25)
         self.btn_alternatif_uret.setToolTip(tr('auto.main_window_4b24100404'))
         self.btn_alternatif_uret.clicked.connect(self._alternatif_tonlamayla_uret)
-        sag_v.addWidget(self.btn_alternatif_uret)
+        sag_dis_v.addWidget(self.btn_alternatif_uret)
 
         durum_kutu = QGroupBox(tr('auto.main_window_d95129d31a'))
         d_v = QVBoxLayout(durum_kutu)
-        d_v.setContentsMargins(10, 8, 10, 8)
-        d_v.setSpacing(6)
+        d_v.setContentsMargins(8, 5, 8, 5)
+        d_v.setSpacing(4)
 
         self.progress_tekli = QProgressBar()
-        self.progress_tekli.setFixedHeight(24)
+        self.progress_tekli.setFixedHeight(20)
         self.progress_tekli.setRange(0, 100)
         self.progress_tekli.setValue(0)
         self.progress_tekli.setFormat(tr('longtext.progress_ready'))
         d_v.addWidget(self.progress_tekli)
 
+        durum_alt_h = QHBoxLayout()
+        durum_alt_h.setContentsMargins(0, 0, 0, 0)
+        durum_alt_h.setSpacing(6)
         self.lbl_tekli_sonuc = QLabel(tr('auto.main_window_85f1f775e9'))
         self.lbl_tekli_sonuc.setWordWrap(True)
-        self.lbl_tekli_sonuc.setStyleSheet("font-size: 8.8pt; color: #10b981;")
-        d_v.addWidget(self.lbl_tekli_sonuc)
+        self.lbl_tekli_sonuc.setStyleSheet("font-size: 8.4pt; color: #10b981;")
+        durum_alt_h.addWidget(self.lbl_tekli_sonuc, stretch=1)
 
         btn_log_gor = QPushButton(tr('auto.main_window_46c147ec6e'))
-        btn_log_gor.setFixedHeight(28)
+        btn_log_gor.setFixedHeight(24)
         btn_log_gor.setToolTip(tr('auto.main_window_0c00f16427'))
         btn_log_gor.clicked.connect(self._teknik_log_penceresi_ac)
-        d_v.addWidget(btn_log_gor)
+        durum_alt_h.addWidget(btn_log_gor)
+        d_v.addLayout(durum_alt_h)
 
-        sag_v.addWidget(durum_kutu)
         sag_v.addStretch()
 
         sag_scroll = QScrollArea()
@@ -1153,12 +1163,11 @@ class MuallimunStudyoMainWindow(QMainWindow):
         sag_scroll.setFrameShape(QFrame.NoFrame)
         sag_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         sag_scroll.setStyleSheet('QScrollArea { background: transparent; border: none; }')
-        sag_scroll.setMinimumWidth(395)
-        sag_scroll.setMaximumWidth(510)
-        sag_panel.setMinimumWidth(375)
-        sag_panel.setMaximumWidth(500)
         sag_scroll.setWidget(sag_panel)
-        splitter.addWidget(sag_scroll)
+
+        sag_dis_v.insertWidget(1, sag_scroll, stretch=1)
+        sag_dis_v.addWidget(durum_kutu)
+        splitter.addWidget(sag_kapsayici)
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 1)
 

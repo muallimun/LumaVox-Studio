@@ -38,6 +38,15 @@ for pkg in ("soxr", "soundfile", "_soundfile_data", "einx", "einops", "omegaconf
     except Exception:
         pass
 
+for pkg in ("TTS", "trainer", "coqpit", "perth", "chatterbox", "kokoro", "misaki", "spacy_pkuseg", "s3tokenizer", "conformer", "diffusers"):
+    try:
+        d, b, h = collect_all(pkg)
+        datas += d
+        binaries += b
+        hiddenimports += h
+    except Exception:
+        pass
+
 for pkg in ("librosa", "transformers", "accelerate", "huggingface_hub"):
     try:
         datas += collect_data_files(pkg)

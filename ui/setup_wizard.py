@@ -327,6 +327,22 @@ class TekilKurulumWorker(QThread):
         try:
             py_exe = _python_yorumlayici_bul() if self.gorev_tipi in ("omnivoice_kur", "torch_cu121", "torchaudio_cu121", "pip") else ""
 
+            if self.gorev_tipi == "xtts_indir":
+                self.ilerleme_sinyali.emit(20, "Coqui XTTS v2 model dosyaları indiriliyor / doğrulanıyor...")
+                self.log_sinyali.emit("📥 Coqui XTTS v2 (tts_models/multilingual/multi-dataset/xtts_v2) doğrulanıyor...")
+                os.environ["COQUI_TOS_AGREED"] = "1"
+                import torch as _t_x
+                from TTS.api import TTS as _CoquiTTS
+                _orig_tl = _t_x.load
+                try:
+                    _t_x.load = lambda *a, **kw: _orig_tl(*a, **{**kw, "weights_only": False})
+                    _CoquiTTS("tts_models/multilingual/multi-dataset/xtts_v2", progress_bar=False)
+                finally:
+                    _t_x.load = _orig_tl
+                self.ilerleme_sinyali.emit(100, "Coqui XTTS v2 hazır!")
+                self.tamamlandi_sinyali.emit(True, "✅ Coqui XTTS v2 model dosyaları başarıyla indirildi ve doğrulandı.")
+                return
+
             if self.gorev_tipi == "omnivoice_kur":
                 from core.omnivoice_sidecar import omnivoice_ortamini_kur
                 basarili_ov, mesaj_ov = omnivoice_ortamini_kur(
@@ -1033,62 +1049,73 @@ class SetupWizardDialog(QDialog):
         self._gorev_baslat(ktip, pip_paketler=paketler)
 
     def _secili_modeli_kur(self, model_bilgi: Dict[str, Any]) -> None:
-        kod = model_bilgi["kod"]
-        if kod == "SPARK_ARABIC":
-            self._spark_varsayilan_sec()
-            self._gorev_baslat("model_indir", hf_repo_id=model_bilgi["hf_repo"])
-        elif kod == "FAST_DIRECT_TTS":
-            try:
-                import edge_tts  # noqa: F401
-                for btn in self.model_radio_grup.buttons():
-                    if btn.property("model_kodu") == "FAST_DIRECT_TTS":
-                        btn.setChecked(True)
-                        break
-                self.txt_log.append(tr("wizard.2_hizli_direkt_neural_tts_2"))
-                QMessageBox.information(
-                    self,
-                    tr("wizard.motor_hazir"),
-                    tr("wizard.2_hizli_direkt_neural_tts_3"),
-                )
-            except ImportError:
-                self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
-        elif kod == "XTTS_STUDIO" and getattr(sys, "frozen", False):
-            try:
-                import TTS  # noqa: F401
-                QMessageBox.information(self, tr("wizard.motor_hazir"), tr("wizard.coqui_xtts_v2_modulu_kurulu"))
-            except ImportError:
+        try:
+            kod = model_bilgi["kod"]
+            if kod == "SPARK_ARABIC":
                 self._spark_varsayilan_sec()
-                QMessageBox.information(
-                    self,
-                    tr("wizard.opsiyonel_motor_bilgilendirmesi"),
-                    tr("wizard.3_siradaki_coqui_xtts_v2"),
+                self._gorev_baslat("model_indir", hf_repo_id=model_bilgi["hf_repo"])
+            elif kod == "FAST_DIRECT_TTS":
+                try:
+                    import edge_tts  # noqa: F401
+                    for btn in self.model_radio_grup.buttons():
+                        if btn.property("model_kodu") == "FAST_DIRECT_TTS":
+                            btn.setChecked(True)
+                            break
+                    self.txt_log.append(tr("wizard.2_hizli_direkt_neural_tts_2"))
+                    QMessageBox.information(self, tr("wizard.motor_hazir"), tr("wizard.2_hizli_direkt_neural_tts_3"))
+                except Exception:
+                    self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
+            elif kod == "XTTS_STUDIO":
+                spec_tts = importlib.util.find_spec("TTS")
+                paket_tam_mi = bool(
+                    spec_tts
+                    and spec_tts.origin
+                    and (Path(spec_tts.origin).resolve().parent / "vocoder" / "configs").exists()
                 )
-        elif kod == "OMNIVOICE_DESIGN":
-            for btn in self.model_radio_grup.buttons():
-                if btn.property("model_kodu") == "OMNIVOICE_DESIGN":
-                    btn.setChecked(True)
-                    break
-            self._gorev_baslat("omnivoice_kur")
-        elif kod == "MMS_TTS_FA":
-            for btn in self.model_radio_grup.buttons():
-                if btn.property("model_kodu") == "MMS_TTS_FA":
-                    btn.setChecked(True)
-                    break
-            self._gorev_baslat("model_indir", hf_repo_id=model_bilgi["hf_repo"])
-        elif kod in ("CHATTERBOX_MULTI", "KOKORO_82M"):
-            if getattr(sys, "frozen", False) and not model_yerelde_hazir_mi(kod):
-                QMessageBox.information(self, tr("wizard.opsiyonel_motor_bilgilendirmesi"), tr("ux18.frozen_optional_pkg_msg"))
-                return
-            if model_yerelde_hazir_mi(kod):
+                if paket_tam_mi:
+                    for btn in self.model_radio_grup.buttons():
+                        if btn.property("model_kodu") == "XTTS_STUDIO":
+                            btn.setChecked(True)
+                            break
+                    self._gorev_baslat("xtts_indir")
+                elif getattr(sys, "frozen", False):
+                    self.txt_log.append("ℹ️ Coqui XTTS v2 paket dosyaları (vocoder/configs) bu kurulumda eksik.")
+                    QMessageBox.information(
+                        self,
+                        tr("wizard.opsiyonel_motor_bilgilendirmesi"),
+                        tr("ux18.frozen_optional_pkg_msg"),
+                    )
+                else:
+                    self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
+            elif kod == "OMNIVOICE_DESIGN":
                 for btn in self.model_radio_grup.buttons():
-                    if btn.property("model_kodu") == kod:
+                    if btn.property("model_kodu") == "OMNIVOICE_DESIGN":
                         btn.setChecked(True)
                         break
-                QMessageBox.information(self, tr("wizard.motor_hazir"), tr("phase3.msg_model_ready"))
+                self._gorev_baslat("omnivoice_kur")
+            elif kod == "MMS_TTS_FA":
+                for btn in self.model_radio_grup.buttons():
+                    if btn.property("model_kodu") == "MMS_TTS_FA":
+                        btn.setChecked(True)
+                        break
+                self._gorev_baslat("model_indir", hf_repo_id=model_bilgi["hf_repo"])
+            elif kod in ("CHATTERBOX_MULTI", "KOKORO_82M"):
+                if getattr(sys, "frozen", False) and not model_yerelde_hazir_mi(kod):
+                    QMessageBox.information(self, tr("wizard.opsiyonel_motor_bilgilendirmesi"), tr("ux18.frozen_optional_pkg_msg"))
+                    return
+                if model_yerelde_hazir_mi(kod):
+                    for btn in self.model_radio_grup.buttons():
+                        if btn.property("model_kodu") == kod:
+                            btn.setChecked(True)
+                            break
+                    QMessageBox.information(self, tr("wizard.motor_hazir"), tr("phase3.msg_model_ready"))
+                else:
+                    self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
             else:
                 self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
-        else:
-            self._gorev_baslat("pip", pip_paketler=model_bilgi["pip_paketler"])
+        except Exception as err:
+            self.txt_log.append(f"❌ Model kurulum başlatma hatası: {err}")
+            QMessageBox.warning(self, tr("common.warning"), f"Model kurulumu başlatılamadı:\n{err}")
 
     def _gorev_baslat(
         self,

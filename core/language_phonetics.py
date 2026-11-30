@@ -608,6 +608,12 @@ def model_yerelde_hazir_mi(model_kod: str) -> bool:
             return False
         if not (Path(_sp_x.origin).resolve().parent / "vocoder" / "configs").exists():
             return False
+        import os as _os
+        _tts_kokler = [
+            Path(_os.environ.get("LOCALAPPDATA", "")) / "tts" / "tts_models--multilingual--multi-dataset--xtts_v2",
+            Path.home() / ".local" / "share" / "tts" / "tts_models--multilingual--multi-dataset--xtts_v2",
+        ]
+        return any(p.exists() for p in _tts_kokler)
     return True
 
 
