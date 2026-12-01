@@ -794,7 +794,7 @@
                 <span class="badge badge-emerald" data-i18n="vid_badge">🎬 RESMİ TANITIM VİDEOSU • %100 YEREL RTX SENTEZ</span>
                 <h2 class="section-title" data-i18n="vid_title">2 Dakikada LumaVox Studio v2.0.0</h2>
                 <p class="section-desc" data-i18n="vid_desc">
-                    Videodaki tüm İngilizce ve Fasih Arapça seslendirmeler bulut API kullanılmadan, doğrudan NVIDIA GeForce RTX GPU üzerinde LumaVox Studio v2.0.0 ile yerel olarak üretilmiştir.
+                    Videodaki Türkçe anlatım ve canlı Fasih Arapça örnek okuma dahil tüm seslendirmeler bulut API kullanılmadan, doğrudan NVIDIA GeForce RTX GPU üzerinde LumaVox Studio v2.0.0 ile yerel olarak üretilmiştir.
                 </p>
             </div>
 
@@ -1935,7 +1935,7 @@
             hero_btn_vid: "▶️ Tanıtım Videosunu İzle (1:57)",
             vid_badge: "🎬 RESMİ TANITIM VİDEOSU • %100 YEREL RTX SENTEZ",
             vid_title: "2 Dakikada LumaVox Studio v2.0.0",
-            vid_desc: "Videodaki tüm İngilizce ve Fasih Arapça seslendirmeler bulut API kullanılmadan, doğrudan NVIDIA GeForce RTX GPU üzerinde LumaVox Studio v2.0.0 ile yerel olarak üretilmiştir.",
+            vid_desc: "Videodaki Türkçe anlatım ve canlı Fasih Arapça örnek okuma dahil tüm seslendirmeler bulut API kullanılmadan, doğrudan NVIDIA GeForce RTX GPU üzerinde LumaVox Studio v2.0.0 ile yerel olarak üretilmiştir.",
             vid_yt_open: "YouTube'da Aç ↗"
         });
         Object.assign(I18N.en, {
@@ -2188,5 +2188,126 @@
             setLang(initialLang, persist);
         })();
     </script>
+
+<!-- LUMAVOX_PROMO_AND_ALT_SYNC_START -->
+<style id="lumavox-alt-promo-styles">
+  .lvx-alt-banner { max-width:920px; margin:18px auto 0; padding:11px 20px; border-radius:14px; background:rgba(13,25,46,.84); border:1px solid rgba(56,189,248,.28); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 16px; font-size:.92rem; color:#e2e8f0; backdrop-filter:blur(8px); }
+  .lvx-alt-dot { width:9px; height:9px; border-radius:999px; background:#34d399; box-shadow:0 0 10px rgba(52,211,153,.85); display:inline-block; flex-shrink:0; }
+  .lvx-alt-cta { color:#38bdf8; font-weight:600; text-decoration:none; padding:4px 12px; border-radius:999px; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35); transition:all .2s ease; }
+  .lvx-alt-cta:hover { background:rgba(56,189,248,.24); color:#f8fafc; }
+  .lvx-nav-alt-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; font-size:.85rem; font-weight:600; color:#e2e8f0; background:rgba(15,23,42,.78); border:1px solid rgba(148,163,184,.26); text-decoration:none; }
+  .lvx-nav-alt-btn:hover { border-color:rgba(56,189,248,.6); color:#38bdf8; }
+</style>
+<script id="lumavox-promo-and-alt-script">
+(function () {
+  var EN_ID = "nvybK9xSmRA", TR_ID = "7kccBoXC1mw", ALT_HREF = "https://alternativeto.net/software/lumavox-studio/about/", clickedLang = null;
+  var I18N = {
+    tr: { msg: "LumaVox Studio artık resmi olarak AlternativeTo.net yazılım dizininde yayında!", cta: "AlternativeTo'da İncele & Beğen ↗", bar: "LumaVox Studio v2.0.0 — Türkçe Tanıtım & Canlı Demo (24kHz • -18.5 LUFS • 7 Ses Motoru)" },
+    en: { msg: "LumaVox Studio is officially listed and live on AlternativeTo.net!", cta: "View & Like on AlternativeTo ↗", bar: "LumaVox Studio v2.0.0 — Official Demo (24kHz • -18.5 LUFS • 7 Neural Engines)" },
+    ar: { msg: "تم إدراج LumaVox Studio رسميًا على منصة AlternativeTo.net!", cta: "استعرض وادعم على AlternativeTo ↗", bar: "LumaVox Studio v2.0.0 — Official Demo (24kHz • -18.5 LUFS • 7 Neural Engines)" },
+    es: { msg: "¡LumaVox Studio ya está publicado oficialmente en AlternativeTo.net!", cta: "Ver en AlternativeTo ↗", bar: "LumaVox Studio v2.0.0 — Official Demo (24kHz • -18.5 LUFS • 7 Neural Engines)" },
+    fa: { msg: "استودیو LumaVox به‌صورت رسمی در وب‌سایت AlternativeTo.net منتشر شد!", cta: "مشاهده در AlternativeTo ↗", bar: "LumaVox Studio v2.0.0 — Official Demo (24kHz • -18.5 LUFS • 7 Neural Engines)" }
+  };
+
+  function getLang() {
+    if (clickedLang && I18N[clickedLang]) return clickedLang;
+    var act = document.querySelector("[data-lang].active, [data-lang][aria-pressed='true'], .lang-btn.active");
+    if (act) {
+      var dl = (act.getAttribute("data-lang") || act.textContent || "").trim().toLowerCase().slice(0, 2);
+      if (I18N[dl]) return dl;
+    }
+    var tourNav = document.querySelector("a[href='#tour']");
+    if (tourNav && /tanıtım/i.test(tourNav.textContent || "")) return "tr";
+    try {
+      var q = (new URLSearchParams(window.location.search).get("lang") || "").toLowerCase().slice(0, 2);
+      if (I18N[q]) return q;
+    } catch (e) {}
+    try {
+      var keys = ["lumavox_lang", "lang", "locale", "site_lang"];
+      for (var i = 0; i < keys.length; i++) {
+        var v = (localStorage.getItem(keys[i]) || "").toLowerCase().slice(0, 2);
+        if (I18N[v]) return v;
+      }
+    } catch (e) {}
+    var hl = (document.documentElement.getAttribute("lang") || "").toLowerCase().slice(0, 2);
+    return I18N[hl] ? hl : "en";
+  }
+
+  function ensureAltUI() {
+    if (!document.getElementById("lvx-nav-alternativeto")) {
+      var gh = document.querySelector("header a[href*='github.com/muallimun'], nav a[href*='github.com/muallimun']");
+      if (gh && gh.parentNode) {
+        var a = document.createElement("a");
+        a.id = "lvx-nav-alternativeto";
+        a.href = ALT_HREF;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = gh.className ? gh.className : "lvx-nav-alt-btn";
+        a.title = "LumaVox Studio on AlternativeTo.net";
+        a.innerHTML = "<span>⭐ AlternativeTo</span>";
+        gh.parentNode.insertBefore(a, gh.nextSibling);
+      }
+    }
+    if (!document.getElementById("lvx-alt-tour-banner")) {
+      var ifs = document.querySelectorAll("iframe"), targetIf = null;
+      for (var i = 0; i < ifs.length; i++) {
+        var s = ifs[i].getAttribute("src") || "";
+        if (s.indexOf(EN_ID) !== -1 || s.indexOf(TR_ID) !== -1 || s.indexOf("youtube") !== -1) { targetIf = ifs[i]; break; }
+      }
+      if (targetIf) {
+        var card = targetIf.closest("#tour > div > div, .video-card, .tour-card") || targetIf.parentElement;
+        if (card && card.parentElement) {
+          var b = document.createElement("div");
+          b.id = "lvx-alt-tour-banner";
+          b.className = "lvx-alt-banner";
+          b.innerHTML = '<span class="lvx-alt-dot"></span><span id="lvx-alt-msg"></span><a id="lvx-alt-cta" class="lvx-alt-cta" href="' + ALT_HREF + '" target="_blank" rel="noopener noreferrer"></a>';
+          card.parentElement.insertBefore(b, card.nextSibling);
+        }
+      }
+    }
+  }
+
+  function sync() {
+    ensureAltUI();
+    var lang = getLang();
+    var targetId = (lang === "tr") ? TR_ID : EN_ID;
+    var otherId = (lang === "tr") ? EN_ID : TR_ID;
+
+    var ifs = document.querySelectorAll("iframe");
+    for (var i = 0; i < ifs.length; i++) {
+      var src = ifs[i].getAttribute("src") || "";
+      if (src.indexOf(otherId) !== -1) ifs[i].setAttribute("src", src.split(otherId).join(targetId));
+    }
+    var lks = document.querySelectorAll("a[href*='youtu.be/'], a[href*='youtube.com/watch']");
+    for (var j = 0; j < lks.length; j++) {
+      var hr = lks[j].getAttribute("href") || "";
+      if (hr.indexOf(otherId) !== -1) lks[j].setAttribute("href", hr.split(otherId).join(targetId));
+    }
+
+    var copy = I18N[lang] || I18N.en;
+    var nodes = (document.getElementById("tour") || document.body).querySelectorAll("span, div");
+    for (var k = 0; k < nodes.length; k++) {
+      if (!nodes[k].children.length) {
+        var t = (nodes[k].textContent || "").trim();
+        if (t.indexOf("LumaVox Studio v2.0.0 — Official Demo") === 0 || t.indexOf("LumaVox Studio v2.0.0 — Türkçe Tanıtım") === 0) nodes[k].textContent = copy.bar;
+      }
+    }
+    var m = document.getElementById("lvx-alt-msg"), c = document.getElementById("lvx-alt-cta");
+    if (m) m.textContent = copy.msg;
+    if (c) c.textContent = copy.cta;
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync); else sync();
+  new MutationObserver(function () { clickedLang = null; sync(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button, a, [data-lang]") : null;
+    if (!btn) return;
+    var raw = (btn.getAttribute("data-lang") || btn.textContent || "").trim().toLowerCase();
+    if (I18N[raw]) { clickedLang = raw; setTimeout(sync, 25); }
+  });
+  window.addEventListener("popstate", function () { clickedLang = null; sync(); });
+})();
+</script>
+<!-- LUMAVOX_PROMO_AND_ALT_SYNC_END -->
 </body>
 </html>

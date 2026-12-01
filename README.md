@@ -9,6 +9,29 @@
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-0284c7.svg)](https://www.python.org/)
 [![GUI: PySide6](https://img.shields.io/badge/GUI-PySide6%20(Qt6)-41CD52.svg)](https://pypi.org/project/PySide6/)
 [![GPU: NVIDIA CUDA & TF32](https://img.shields.io/badge/GPU-NVIDIA%20RTX%20%7C%20CUDA%204GB--24GB%2B-76B900.svg)](#nvidia-cuda--geforce-rtx-architecture)
+<!-- LUMAVOX_EXTRA_BADGES_START -->[![YouTube TR Demo](https://img.shields.io/badge/YouTube-T%C3%BCrk%C3%A7e%20Tan%C4%B1t%C4%B1m-FF0000?logo=youtube&logoColor=white)](https://youtu.be/7kccBoXC1mw) [![AlternativeTo](https://img.shields.io/badge/AlternativeTo-Live%20Listing-0088cc?logo=alternativeto&logoColor=white)](https://alternativeto.net/software/lumavox-studio/about/)<!-- LUMAVOX_EXTRA_BADGES_END -->
+
+<!-- LUMAVOX_TR_VIDEO_ALT_START -->
+<div align="center">
+
+### 🇹🇷 Türkçe Tanıtım & Canlı Fasih Arapça Demo  •  🌐 Official AlternativeTo Listing
+
+<a href="https://www.youtube.com/watch?v=7kccBoXC1mw" target="_blank">
+  <img src="https://img.youtube.com/vi/7kccBoXC1mw/maxresdefault.jpg" alt="LumaVox Studio v2.0.0 — Türkçe Tanıtım ve Canlı Fasih Arapça Demo" width="760" style="border-radius:12px;" />
+</a>
+
+<p>
+  <a href="https://youtu.be/7kccBoXC1mw"><strong>🎬 Türkçe Tanıtım Videosunu İzle (YouTube)</strong></a>
+  &nbsp;•&nbsp;
+  <a href="https://youtu.be/nvybK9xSmRA"><strong>🎬 Watch English Walkthrough (YouTube)</strong></a>
+  &nbsp;•&nbsp;
+  <a href="https://alternativeto.net/software/lumavox-studio/about/"><strong>⭐ LumaVox Studio on AlternativeTo.net</strong></a>
+</p>
+
+> **Yayında / Now Live on AlternativeTo:** LumaVox Studio resmi olarak **[AlternativeTo.net](https://alternativeto.net/software/lumavox-studio/about/)** yazılım dizininde yayınlanmıştır — sayfayı ziyaret ederek inceleyebilir ve beğeni (*Like*) bırakabilirsiniz.
+
+</div>
+<!-- LUMAVOX_TR_VIDEO_ALT_END -->
 
 > 🎬 **Official Video Demo (100% Local RTX Voices):** **[Watch the 2-Minute Studio Walkthrough on YouTube](https://youtu.be/nvybK9xSmRA)**
 >
