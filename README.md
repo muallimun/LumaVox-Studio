@@ -3,17 +3,20 @@
 **24kHz Multilingual Neural Voice Design, Zero-Shot Voice Cloning, Multi-Role Dialogue & Batch TTS Production Studio**
 
 [![Release: v2.0.0](https://img.shields.io/badge/Release-v2.0.0-10b981.svg)](https://github.com/muallimun/LumaVox-Studio/releases/tag/v2.0.0)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Official%20Demo%20(1%3A57)-FF0000?logo=youtube&logoColor=white)](https://youtu.be/nvybK9xSmRA)
 [![Website](https://img.shields.io/badge/Website-muallimun.com%2FLumaVox--Studio-0284c7.svg)](https://muallimun.com/LumaVox-Studio/?lang=en)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-0284c7.svg)](https://www.python.org/)
 [![GUI: PySide6](https://img.shields.io/badge/GUI-PySide6%20(Qt6)-41CD52.svg)](https://pypi.org/project/PySide6/)
 [![GPU: NVIDIA CUDA & TF32](https://img.shields.io/badge/GPU-NVIDIA%20RTX%20%7C%20CUDA%204GB--24GB%2B-76B900.svg)](#nvidia-cuda--geforce-rtx-architecture)
 
+> 🎬 **Official Video Demo (100% Local RTX Voices):** **[Watch the 2-Minute Studio Walkthrough on YouTube](https://youtu.be/nvybK9xSmRA)**
+>
 > 🌐 **Official Website & 22-Screen Interactive Gallery:** **[muallimun.com/LumaVox-Studio](https://muallimun.com/LumaVox-Studio/?lang=en)**
 >
 > 🌍 **5 UI Languages & 7 Synthesis Languages:** Native interface in **English, Türkçe, العربية, Español, فارسی** (automatic `Qt.AlignAbsolute` RTL/LTR switching) and neural speech synthesis across **Arabic, English, Turkish, Spanish, Persian, French, and German**. Developed by **[Muallimun EdTech](https://www.muallimun.com)**.
 
-[![LumaVox Studio v2.0.0 Main Workspace](https://muallimun.com/LumaVox-Studio/Screenshot_22.png)](https://muallimun.com/LumaVox-Studio/?lang=en#gallery)
+[![LumaVox Studio v2.0.0 Main Workspace](https://muallimun.com/LumaVox-Studio/Screenshot_22.png)](https://youtu.be/nvybK9xSmRA)
 
 ---
 
@@ -21,13 +24,14 @@
 
 Download the all-in-one Windows installer (bundles Python 3.12, PyTorch CUDA, PySide6, FFmpeg, and 8 built-in studio reference voices — no UAC admin prompt required):
 
-* **Windows Installer:** **[Download `LumaVox_Studio_Setup.exe` (~1.6 GB)](https://github.com/muallimun/LumaVox-Studio/releases/download/v2.0.0/LumaVox_Studio_Setup.exe)**
+* **Windows Installer:** **[Download `LumaVox_Studio_Setup.exe` (1.70 GB)](https://github.com/muallimun/LumaVox-Studio/releases/download/v2.0.0/LumaVox_Studio_Setup.exe)**
 * **Release Notes:** **[GitHub Release v2.0.0](https://github.com/muallimun/LumaVox-Studio/releases/tag/v2.0.0)**
+* **Official Video Demo:** **[Watch on YouTube (`1:57`)](https://youtu.be/nvybK9xSmRA)**
 
 | File | Size | SHA256 Checksum | VirusTotal |
 | :--- | :--- | :--- | :--- |
-| **`LumaVox_Studio_Setup.exe`** *(Installer)* | ~1.6 GB | `33AB1F461C598C33569AD815A4764D87271807FF57A54D659A3883E6C03C9B32` | *Exceeds 650 MB file limit* |
-| **`LumaVoxStudio.exe`** *(Main Binary)* | 80.65 MB | `D78DFCB643FFF85023E5B6D91FCC8A52F3FBDC0AFB00D775ED6285F624745605` | [View Report (58/60 Clean)](https://www.virustotal.com/gui/file/d78dfcb643fff85023e5b6d91fcc8a52f3fbdc0afb00d775ed6285f624745605) |
+| **`LumaVox_Studio_Setup.exe`** *(Windows Installer)* | 1.70 GB | `29B69DF6AAAD4575B6F014198411CB7F75C24706E069B314293C6EB7D001DB60` | *Exceeds 650 MB file upload limit* |
+| **`LumaVoxStudio.exe`** *(Main Application Binary)* | 82.85 MB | `AFA583B06B557CF1424BE93A0BED11DC9BAE6AED787634ADB954965C291F20B9` | [View Report](https://www.virustotal.com/gui/file/afa583b06b557cf1424be93a0bed11dc9bae6aed787634adb954965c291f20b9) |
 
 ---
 
@@ -49,9 +53,9 @@ Download the all-in-one Windows installer (bundles Python 3.12, PyTorch CUDA, Py
   - **Pure 24kHz Broadcast Signal Path:** Speech-gated phrase leveler (`400 ms` window), **ITU-R BS.1770-4 (`-18.5 LUFS`)** loudness normalization, lookahead peak ceiling (`-1.0 dBFS`), **1024-point FFT Spectral Room-Tone** gap filling, **Smart Reference Window (`12s / 20s` transcript-aware)** preparation, and **4D Acoustic QA**.
   - **100% Raw Model Output Mode:** Uncheck *Even Out Volume* for bit-exact neural output without added EQ or leveling.
   - **Lossless Studio Formats:** Export in `16-bit PCM WAV`, `24-bit Studio WAV`, `32-bit Float WAV`, or `192 kbps MP3` *(FFmpeg bundled)*.
-- **📦 High-Volume Batch & Multi-Role Dialogue Production:**
+- **📦 High-Volume Batch, Long-Text & Multi-Role Dialogue Production:**
   - **140 Localized Batch Templates** (7 languages × 5 modes × `.xlsx / .csv / .json / .txt`, including localized 2nd-sheet Excel tag guides and RTL sheet view) backed by **SQLite WAL Checkpoint v2** crash-safe resume.
-  - **8 Built-in Roles + Custom Voice Pool:** Conflict-free speaker casting across Adult Male/Female and Boy/Girl roles, automatic Role Anchoring, and one-click *Save to Pool*.
+  - **8 Built-in Roles + Custom Voice Pool:** Conflict-free speaker casting across Adult Male/Female and Boy/Girl roles, automatic Role Anchoring, one-click *Save to Pool*, and custom merged **WAV (24kHz) / MP3** export in both Multi-Role Dialogue and Long-Text Studios.
 
 ---
 
@@ -105,10 +109,10 @@ py -3.12 -m pip install -r requirements.txt
 ---
 
 ## 🇹🇷 Türkçe Özet
-**LumaVox Studio v2.0.0**; eğitimciler, yayınevleri ve içerik üreticileri için geliştirilmiş **7 ses motorlu, 7 sentez dilli (`AR, TR, EN, ES, FA, FR, DE`) ve 5 arayüz dilli** 24kHz yapay zekâ ses tasarımı, sıfır-örneklem ses klonlama, çoklu rol diyalog ve toplu seslendirme stüdyosudur. Sıfır-referans çocuk/genç/yetişkin/yaşlı ses tasarımı, ifade etiketleri, W3C telaffuz sözlüğü, `-18.5 LUFS` / `%100 Raw` sinyal işleme ve canlı NVIDIA GPU termal koruma kalkanı sunar. Detaylı rehber ve 22 ekranlık galeri: **[muallimun.com/LumaVox-Studio](https://muallimun.com/LumaVox-Studio/)**
+**LumaVox Studio v2.0.0**; eğitimciler, yayınevleri ve içerik üreticileri için geliştirilmiş **7 ses motorlu, 7 sentez dilli (`AR, TR, EN, ES, FA, FR, DE`) ve 5 arayüz dilli** 24kHz yapay zekâ ses tasarımı, sıfır-örneklem ses klonlama, çoklu rol diyalog ve toplu seslendirme stüdyosudur. Sıfır-referans çocuk/genç/yetişkin/yaşlı ses tasarımı, ifade etiketleri, W3C telaffuz sözlüğü, `-18.5 LUFS` / `%100 Raw` sinyal işleme ve canlı NVIDIA GPU termal koruma kalkanı sunar. Tanıtım videosu ve 22 ekranlık galeri: **[muallimun.com/LumaVox-Studio](https://muallimun.com/LumaVox-Studio/)** • **[YouTube Tanıtımı](https://youtu.be/nvybK9xSmRA)**
 
 ## 🇸🇦 ملخص بالعربية
-**استوديو لوما فوكس (LumaVox Studio v2.0.0)** هو منصة احترافية مفتوحة المصدر لتصميم الأصوات بالذكاء الاصطناعي واستنساخها بدقة `24kHz` عبر **7 محركات صوتية** و**7 لغات نطق**، مع دعم كامل للتشكيل التلقائي وأحكام الوقف والوصل وتعليم الحروف الهجائية، ووسوم التعبير، ومعالجة صوتية نقية بمعيار `-18.5 LUFS` وحماية حرارية ذكية لمعالجات NVIDIA RTX. الموقع الرسمي ومعرض الصور: **[muallimun.com/LumaVox-Studio](https://muallimun.com/LumaVox-Studio/?lang=ar)**
+**استوديو لوما فوكس (LumaVox Studio v2.0.0)** هو منصة احترافية مفتوحة المصدر لتصميم الأصوات بالذكاء الاصطناعي واستنساخها بدقة `24kHz` عبر **7 محركات صوتية** و**7 لغات نطق**، مع دعم كامل للتشكيل التلقائي وأحكام الوقف والوصل وتعليم الحروف الهجائية، ووسوم التعبير، ومعالجة صوتية نقية بمعيار `-18.5 LUFS` وحماية حرارية ذكية لمعالجات NVIDIA RTX. الموقع الرسمي والفيديو التعريفي: **[muallimun.com/LumaVox-Studio](https://muallimun.com/LumaVox-Studio/?lang=ar)** • **[فيديو يوتيوب](https://youtu.be/nvybK9xSmRA)**
 
 ---
 
