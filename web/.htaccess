@@ -1,0 +1,6 @@
+<IfModule mod_headers.c>
+    Header unset Cross-Origin-Embedder-Policy
+    Header always unset Cross-Origin-Embedder-Policy
+    Header set Cross-Origin-Embedder-Policy "unsafe-none"
+    Header always set Cross-Origin-Embedder-Policy "unsafe-none"
+</IfModule>

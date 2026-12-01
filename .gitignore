@@ -33,3 +33,5 @@ config/*.tmp
 "@
 
 [System.IO.File]::WriteAllText("$PWD\.gitignore", $gitignoreIcerik, [System.Text.UTF8Encoding]::new($false))
+# Tanitim videosu gecici uretim dosyalari
+_promo_arsiv/
