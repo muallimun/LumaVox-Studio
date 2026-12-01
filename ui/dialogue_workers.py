@@ -14,6 +14,15 @@ import subprocess
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Set, Tuple
 
+
+def _motor_mesajini_yerellestir(mesaj: str) -> str:
+    try:
+        from ui.tab_batch import _motor_mesajini_yerellestir as _fn
+        return _fn(mesaj)
+    except Exception:
+        return str(mesaj or '')
+
+
 from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer
 from PySide6.QtGui import QFont, QColor, QDesktopServices, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (

@@ -336,7 +336,7 @@ def _frozen_jit_script_korumasi() -> None:
     if not getattr(sys, "frozen", False):
         return
     try:
-        os.environ.setdefault("NUMBA_DISABLE_JIT", "1")
+        os.environ.setdefault("NUMBA_CACHE_DIR", str(Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "LumaVoxStudio" / "numba_cache"))
         if getattr(torch.jit, "_lumavox_safe_script", False):
             return
         _orig_script = torch.jit.script
