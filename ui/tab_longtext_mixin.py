@@ -428,6 +428,29 @@ class UzunMetinAltSekmeMixin:
         self.chk_metin_birlestir.toggled.connect(self._metin_birlestir_secimi_degisti)
         alt_ust_bar.addWidget(self.chk_metin_birlestir)
 
+        alt_ust_bar.addWidget(bind_text(QLabel(), "dialogue.lbl_merged_name"))
+        self.edt_metin_birlesik_ad = QLineEdit(
+            str(self.config_manager.user_settings.get("metin_birlesik_ad", "tamami") or "tamami")
+        )
+        self.edt_metin_birlesik_ad.setPlaceholderText("tamami")
+        self.edt_metin_birlesik_ad.setFixedWidth(135)
+        fix_direction(self.edt_metin_birlesik_ad, "ltr")
+        self.edt_metin_birlesik_ad.setEnabled(self.chk_metin_birlestir.isChecked())
+        self.edt_metin_birlesik_ad.textChanged.connect(self._metin_birlesik_ad_degisti)
+        alt_ust_bar.addWidget(self.edt_metin_birlesik_ad)
+
+        alt_ust_bar.addWidget(bind_text(QLabel(), "dialogue.lbl_format"))
+        self.cmb_metin_format = QComboBox()
+        self.cmb_metin_format.addItem("MP3", "mp3")
+        self.cmb_metin_format.addItem("WAV (24kHz)", "wav")
+        self.cmb_metin_format.setFixedWidth(104)
+        _m_kayitli_fmt = str(self.config_manager.user_settings.get("metin_cikti_format", "mp3") or "mp3").lower()
+        _m_fmt_idx = self.cmb_metin_format.findData(_m_kayitli_fmt)
+        if _m_fmt_idx >= 0:
+            self.cmb_metin_format.setCurrentIndex(_m_fmt_idx)
+        self.cmb_metin_format.currentIndexChanged.connect(self._metin_format_degisti)
+        alt_ust_bar.addWidget(self.cmb_metin_format)
+
         alt_ust_bar.addStretch()
 
         alt_bar = QHBoxLayout()
@@ -563,8 +586,27 @@ class UzunMetinAltSekmeMixin:
             return
         self._uzun_metin_sentez_ve_birlestir_baslat(sadece_satirlar=hatali)
 
+    def _metin_cikti_uzantisi(self) -> str:
+        fmt = str(self.cmb_metin_format.currentData() or 'mp3').lower() if hasattr(self, 'cmb_metin_format') else 'mp3'
+        return '.wav' if fmt == 'wav' else '.mp3'
+
+    def _metin_birlesik_dosya_adi_getir(self) -> str:
+        ham = self.edt_metin_birlesik_ad.text().strip() if hasattr(self, 'edt_metin_birlesik_ad') else 'tamami'
+        kok = re.sub(r'\.(mp3|wav)$', '', ham, flags=re.IGNORECASE).strip()
+        temiz = guvenli_kimlik_temizle(kok, varsayilan='tamami')
+        return f'{temiz}{self._metin_cikti_uzantisi()}'
+
+    def _metin_format_degisti(self, _idx: int = 0) -> None:
+        if hasattr(self, 'cmb_metin_format'):
+            self.config_manager.user_settings['metin_cikti_format'] = str(self.cmb_metin_format.currentData() or 'mp3')
+
+    def _metin_birlesik_ad_degisti(self, metin: str) -> None:
+        self.config_manager.user_settings['metin_birlesik_ad'] = str(metin or '').strip() or 'tamami'
+
     def _metin_birlestir_secimi_degisti(self, aktif_mi: bool) -> None:
         self.config_manager.user_settings["metin_birlestir_aktif"] = bool(aktif_mi)
+        if hasattr(self, 'edt_metin_birlesik_ad'):
+            self.edt_metin_birlesik_ad.setEnabled(bool(aktif_mi))
         self.config_manager.save_user_settings()
         self.oturum_durumunu_kaydet()
 
@@ -577,7 +619,8 @@ class UzunMetinAltSekmeMixin:
             arapca = _rtl_temiz_metin(self.tablo_metin_cumleler.item(r, 1).text() if self.tablo_metin_cumleler.item(r, 1) else "")
             no_it = self.tablo_metin_cumleler.item(r, 0)
             ozel_dosya = str(no_it.data(Qt.UserRole) or "") if no_it else ""
-            dosya_adi = ozel_dosya if ozel_dosya else f"satir_{r + 1:02d}.mp3"
+            _m_ext = self._metin_cikti_uzantisi()
+            dosya_adi = (re.sub(r"\.(mp3|wav)$", "", ozel_dosya, flags=re.IGNORECASE) + _m_ext) if ozel_dosya else f"satir_{r + 1:02d}{_m_ext}"
             yol = grup_klasor / guvenli_kimlik_temizle(dosya_adi)
             if not yol.exists():
                 continue
@@ -1023,7 +1066,8 @@ class UzunMetinAltSekmeMixin:
             akustik = _rtl_temiz_metin(self.tablo_metin_cumleler.item(r_idx, 2).text() if self.tablo_metin_cumleler.item(r_idx, 2) else "")
             no_it = self.tablo_metin_cumleler.item(r_idx, 0)
             ozel_dosya = str(no_it.data(Qt.UserRole) or "") if no_it else ""
-            dosya_adi = ozel_dosya if ozel_dosya else f"satir_{r_idx + 1:02d}.mp3"
+            _m_ext = self._metin_cikti_uzantisi()
+            dosya_adi = (re.sub(r"\.(mp3|wav)$", "", ozel_dosya, flags=re.IGNORECASE) + _m_ext) if ozel_dosya else f"satir_{r_idx + 1:02d}{_m_ext}"
             satirlar.append({
                 "arapca": arapca,
                 "akustik": (akustik or arapca_akustik_metin_hazirla(arapca)) if arapca else "",
@@ -1058,7 +1102,7 @@ class UzunMetinAltSekmeMixin:
             mod_kodu="uzun_metin",
             secilen_motor_tipi=secilen_motor,
             cikti_klasoru=cikti_klasor,
-            birlesik_dosya_adi="tamami.mp3",
+            birlesik_dosya_adi=self._metin_birlesik_dosya_adi_getir(),
             bosluk_ms=int(self.spn_metin_bosluk.value()),
             hiz=float(preset.get("hiz", 0.92)),
             temperature=float(preset.get("temperature", 0.54)),
@@ -1162,7 +1206,7 @@ class UzunMetinAltSekmeMixin:
             mod_kodu="uzun_metin",
             secilen_motor_tipi=secilen_motor,
             ust_cikti_klasoru=ust_klasor,
-            birlesik_dosya_adi="tamami.mp3",
+            birlesik_dosya_adi=self._metin_birlesik_dosya_adi_getir(),
             bosluk_ms=int(self.spn_metin_bosluk.value()),
             varsayilan_anlatici_id=anlatici_id,
             birlestir_aktif=self.chk_metin_birlestir.isChecked(),

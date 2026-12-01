@@ -38,6 +38,16 @@
       "license": "https://github.com/muallimun/LumaVox-Studio/blob/main/LICENSE",
       "featureList": "7 Neural TTS Engines, Zero-Reference Voice Design, Custom Voice Cloning, NVIDIA CUDA FP16/TF32 Tensor Core Acceleration, Real-Time NVML Thermal Shield, 24kHz -18.5 LUFS & Raw Mastering",
       "downloadUrl": "https://github.com/muallimun/LumaVox-Studio/releases/download/v2.0.0/LumaVox_Studio_Setup.exe",
+      "video": {
+        "@type": "VideoObject",
+        "name": "LumaVox Studio v2.0 — Free Offline AI Voice Design, Cloning & Batch TTS (NVIDIA RTX)",
+        "description": "Every single voice in this demo is synthesized 100% locally on an NVIDIA GeForce RTX GPU using LumaVox Studio v2.0.0.",
+        "thumbnailUrl": "https://muallimun.com/LumaVox-Studio/Screenshot_22.png",
+        "uploadDate": "2026-12-01",
+        "duration": "PT1M57S",
+        "contentUrl": "https://www.youtube.com/watch?v=nvybK9xSmRA",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/nvybK9xSmRA"
+      },
       "author": {
         "@type": "Organization",
         "name": "Muallimun EdTech",
@@ -543,6 +553,31 @@
             .setup-hero-box { padding: 20px; }
         }
 
+        .video-showcase-wrap {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+        .video-frame-outer {
+            background: #020617;
+            border: 1.5px solid var(--border-accent);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+        .video-ratio {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #020617;
+        }
+        .video-ratio iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
         .nvidia-showcase {
             margin-top: 26px;
             border: 1px solid rgba(118, 185, 0, 0.42);
@@ -641,6 +676,7 @@
             </a>
 
             <nav class="nav-links">
+                <a href="#video-demo" style="color:var(--sky-light);" data-i18n="nav_video">Tanıtım Videosu</a>
                 <a href="#highlights" data-i18n="nav_highlights">Öne Çıkanlar</a>
                 <a href="#engines" data-i18n="nav_engines">7 Motor & DSP</a>
                 <a href="#download" style="color:var(--emerald-light);" data-i18n="nav_download">İndir & Doğrula</a>
@@ -697,7 +733,10 @@
 
                 <div style="display:flex; flex-wrap:wrap; gap:12px;">
                     <a href="https://github.com/muallimun/LumaVox-Studio/releases/download/v2.0.0/LumaVox_Studio_Setup.exe" class="btn btn-primary btn-lg" data-i18n="hero_btn_dl">
-                        ⬇️ LumaVox_Studio_Setup.exe İndir (~1.6 GB)
+                        ⬇️ LumaVox_Studio_Setup.exe İndir (1.70 GB)
+                    </a>
+                    <a href="#video-demo" class="btn btn-dark btn-lg" style="border-color:rgba(16,185,129,0.48); color:var(--emerald-light);" data-i18n="hero_btn_vid">
+                        ▶️ Tanıtım Videosunu İzle (1:57)
                     </a>
                     <a href="#gallery" class="btn btn-dark btn-lg" data-i18n="hero_btn_gal">
                         📸 22 Ekran Görüntüsünü İncele
@@ -748,8 +787,45 @@
         </div>
     </section>
 
+    <!-- RESMİ TANITIM VİDEOSU (%100 YEREL RTX SESLER) -->
+    <section id="video-demo" class="section section-alt">
+        <div class="container">
+            <div class="section-header" style="margin-bottom:32px;">
+                <span class="badge badge-emerald" data-i18n="vid_badge">🎬 RESMİ TANITIM VİDEOSU • %100 YEREL RTX SENTEZ</span>
+                <h2 class="section-title" data-i18n="vid_title">2 Dakikada LumaVox Studio v2.0.0</h2>
+                <p class="section-desc" data-i18n="vid_desc">
+                    Videodaki tüm İngilizce ve Fasih Arapça seslendirmeler bulut API kullanılmadan, doğrudan NVIDIA GeForce RTX GPU üzerinde LumaVox Studio v2.0.0 ile yerel olarak üretilmiştir.
+                </p>
+            </div>
+
+            <div class="video-showcase-wrap">
+                <div class="video-frame-outer">
+                    <div class="window-bar">
+                        <div class="window-dots">
+                            <span class="dot" style="background:#ef4444;"></span>
+                            <span class="dot" style="background:#eab308;"></span>
+                            <span class="dot" style="background:#10b981;"></span>
+                            <span class="mono" style="font-size:0.74rem; color:var(--text-dim); margin-inline-start:6px;">LumaVox Studio v2.0.0 — Official Demo (24kHz • -18.5 LUFS • 7 Neural Engines)</span>
+                        </div>
+                        <a href="https://youtu.be/nvybK9xSmRA" target="_blank" rel="noopener" style="font-size:0.75rem; color:var(--sky-light); font-weight:700;" data-i18n="vid_yt_open">YouTube'da Aç ↗</a>
+                    </div>
+                    <div class="video-ratio">
+                        <iframe
+                            src="https://www.youtube-nocookie.com/embed/nvybK9xSmRA?rel=0"
+                            title="LumaVox Studio v2.0 — Free Offline AI Voice Design, Cloning &amp; Batch TTS (NVIDIA RTX)"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- ÖNE ÇIKAN 3 ANA SÜTUN -->
-    <section id="highlights" class="section section-alt">
+    <section id="highlights" class="section">
         <div class="container">
             <div class="section-header">
                 <span class="badge badge-emerald" data-i18n="hl_badge">YENİ NESİL MASAÜSTÜ SES MİMARİSİ</span>
@@ -962,7 +1038,7 @@
             <div class="setup-hero-box">
                 <div class="setup-layout">
                     <div>
-                        <span class="badge badge-sky" style="margin-bottom:10px;">v2.0.0 • LumaVox_Studio_Setup.exe (~1.6 GB)</span>
+                        <span class="badge badge-sky" style="margin-bottom:10px;">v2.0.0 • LumaVox_Studio_Setup.exe (1.70 GB)</span>
                         <h3 style="font-size:1.6rem; font-weight:800; margin-bottom:10px;" data-i18n="dl_box_title">
                             LumaVox Studio v2.0.0 — Tam Kurulum Sihirbazı
                         </h3>
@@ -984,9 +1060,9 @@
                                 <span style="font-size:0.78rem; font-weight:700; color:var(--sky-light);">🛡️ SHA256 Checksum (LumaVox_Studio_Setup.exe)</span>
                                 <button onclick="copySha256()" id="copy-sha-btn" class="btn btn-dark" style="padding:4px 10px; font-size:0.74rem;" data-i18n="btn_copy_sha">📋 Kopyala</button>
                             </div>
-                            <div class="hash-value mono" id="sha256-text">33AB1F461C598C33569AD815A4764D87271807FF57A54D659A3883E6C03C9B32</div>
+                            <div class="hash-value mono" id="sha256-text">29B69DF6AAAD4575B6F014198411CB7F75C24706E069B314293C6EB7D001DB60</div>
                             <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(51,65,85,0.65); font-size:0.78rem;">
-                                <a id="vt-report-link" href="https://www.virustotal.com/gui/file/d78dfcb643fff85023e5b6d91fcc8a52f3fbdc0afb00d775ed6285f624745605" target="_blank" rel="noopener" style="color:var(--emerald-light); font-weight:700;" data-i18n="vt_label">🛡️ Ana Çalıştırılabilir Dosya VirusTotal Raporu (LumaVoxStudio.exe — 80.65 MB): 58/60 Temiz ↗</a>
+                                <a id="vt-report-link" href="https://www.virustotal.com/gui/file/afa583b06b557cf1424be93a0bed11dc9bae6aed787634adb954965c291f20b9" target="_blank" rel="noopener" style="color:var(--emerald-light); font-weight:700;" data-i18n="vt_label">🛡️ Ana Çalıştırılabilir Dosya VirusTotal Raporu (LumaVoxStudio.exe — 82.85 MB) ↗</a>
                             </div>
                         </div>
                     </div>
@@ -1245,7 +1321,7 @@
                 hero_t2: "Ses Tasarımı, Klonlama ve Toplu Prodüksiyon Stüdyosu",
                 hero_lead: "Sıfır-referans ses tasarımından özel ses klonlamaya, çok karakterli diyaloglardan yüzlerce satırlık ders kitabı kuyruklarına kadar tüm içerikler; 7 entegre ses motoru, ifade etiketleri, Fasih Arapça kıraat/vakıf işlemcisi ve 24kHz (-18.5 LUFS / Raw) stüdyo mastering mimarisiyle üretilir.",
                 phon_label: "🎭 İfade Etiketleri + 🕌 Fasih Arapça Vakıf / Elifbâ Motoru",
-                hero_btn_dl: "⬇️ LumaVox_Studio_Setup.exe İndir (~1.6 GB)",
+                hero_btn_dl: "⬇️ LumaVox_Studio_Setup.exe İndir (1.70 GB)",
                 hero_btn_gal: "📸 22 Ekran Görüntüsünü İncele",
                 stat_1: "Yerel GPU/CPU & Bulut", stat_2: "Otomatik RTL / LTR", stat_3: "24kHz & %100 Raw WAV", stat_4: "TF32 & 75°C Termal Kalkan",
                 zoom_lbl: "🔍 Büyüt",
@@ -1368,7 +1444,7 @@
                 hero_t2: "Voice Design, Cloning & Batch Production Studio",
                 hero_lead: "From zero-reference character creation and custom voice cloning to multi-role dialogues and textbook queues—powered by 7 neural TTS engines, expressive tags, Classical Arabic Waqf rules, and 24kHz (-18.5 LUFS / Raw) studio mastering.",
                 phon_label: "🎭 Expressive Speech Tags + 🕌 Classical Arabic Waqf & Alphabet Engine",
-                hero_btn_dl: "⬇️ Download LumaVox_Studio_Setup.exe (~1.6 GB)",
+                hero_btn_dl: "⬇️ Download LumaVox_Studio_Setup.exe (1.70 GB)",
                 hero_btn_gal: "📸 Explore All 22 Screenshots",
                 stat_1: "Local GPU/CPU & Cloud", stat_2: "Auto RTL / LTR UI", stat_3: "24kHz & 100% Raw WAV", stat_4: "TF32 & 75°C Thermal Shield",
                 zoom_lbl: "🔍 Enlarge",
@@ -1491,7 +1567,7 @@
                 hero_t2: "لتصميم الأصوات واستنساخها والإنتاج التعليمي الشامل",
                 hero_lead: "من تصميم الشخصيات الصوتية بدون ملف مرجعي إلى استنساخ الأصوات والحوارات متعددة الأدوار وقوائم الكتب المدرسية؛ عبر 7 محركات عصبية، ووسوم التعبير، ومحرك الوقف والوصل العربي الفصيح، ومعالجة 24kHz الاحترافية.",
                 phon_label: "🎭 وسوم التعبير الصوتي + 🕌 محرك الوقف والوصل وتعليم الحروف الهجائية",
-                hero_btn_dl: "⬇️ تحميل LumaVox_Studio_Setup.exe (~1.6 GB)",
+                hero_btn_dl: "⬇️ تحميل LumaVox_Studio_Setup.exe (1.70 GB)",
                 hero_btn_gal: "📸 استعراض 22 لقطة شاشة",
                 stat_1: "محلي GPU/CPU وسحابي", stat_2: "دعم تلقائي RTL / LTR", stat_3: "24kHz وصوت خام Raw", stat_4: "تسريع TF32 ودرع 75°C",
                 zoom_lbl: "🔍 تكبير",
@@ -1563,7 +1639,7 @@
                 q3_a: "على بطاقات 4 GB يعمل ببيئة معزولة ودرع حراري 75°C؛ وعلى بطاقات 12–24 GB+ يفعّل تلقائيًا تسريع TF32 Tensor Core وجودة 64 خطوة الفائقة.",
                 footer_sub: "طُوّر بواسطة Muallimun EdTech (muallimun.com).",
                 footer_copy: "© 2026 Muallimun EdTech (Muallimun.Net). رخصة MIT مفتوحة المصدر (أوزان النماذج تخضع لتراخيصها الأصلية).",
-                vt_label: "🛡️ تقرير VirusTotal للملف التنفيذي الرئيسي (LumaVoxStudio.exe — 80.65 MB): 58/60 نظيف ↗",
+                vt_label: "🛡️ تقرير VirusTotal للملف التنفيذي الرئيسي (LumaVoxStudio.exe — 82.85 MB) ↗",
                 nv_badge: "⚡ معمارية NVIDIA CUDA وGEFORCE RTX",
                 nv_title: "بنية صوتية عصبية محلية مُحسَّنة لبطاقات GeForce RTX",
                 nv_desc: "صُمم LumaVox Studio للإنتاج الصوتي المحلي عبر بطاقات NVIDIA CUDA، ويتدرّج تلقائيًا من بطاقات 4 GB المحمولة حتى محطات العمل 16–24 GB+ بثبات حراري كامل.",
@@ -1615,7 +1691,7 @@
                 hero_t2: "Neuronal en 7 Idiomas y Producción por Lotes",
                 hero_lead: "Desde la creación de voces sin archivo de referencia y la clonación personalizada hasta diálogos multirrol y lotes educativos, impulsado por 7 motores neuronales, etiquetas expresivas, reglas Waqf de árabe clásico y masterización 24kHz (-18.5 LUFS / Raw).",
                 phon_label: "🎭 Etiquetas Expresivas + 🕌 Motor de Reglas Waqf y Alfabeto Árabe",
-                hero_btn_dl: "⬇️ Descargar LumaVox_Studio_Setup.exe (~1.6 GB)",
+                hero_btn_dl: "⬇️ Descargar LumaVox_Studio_Setup.exe (1.70 GB)",
                 hero_btn_gal: "📸 Ver las 22 Capturas de Pantalla",
                 stat_1: "GPU/CPU Local y Nube", stat_2: "Interfaz Auto RTL / LTR", stat_3: "24kHz y WAV 100% Raw", stat_4: "TF32 y Escudo Térmico 75°C",
                 zoom_lbl: "🔍 Ampliar",
@@ -1687,7 +1763,7 @@
                 q3_a: "En tarjetas de 4 GB opera en proceso aislado con escudo térmico de 75°C; en GPUs de 12–24 GB+ activa automáticamente TF32 Tensor Core y refinamiento Ultra de 64 pasos.",
                 footer_sub: "Desarrollado por Muallimun EdTech (muallimun.com).",
                 footer_copy: "© 2026 Muallimun EdTech (Muallimun.Net). Licencia MIT de Código Abierto (los pesos de cada modelo conservan su propia licencia).",
-                vt_label: "🛡️ Informe VirusTotal del ejecutable principal (LumaVoxStudio.exe — 80.65 MB): 58/60 Limpio ↗",
+                vt_label: "🛡️ Informe VirusTotal del ejecutable principal (LumaVoxStudio.exe — 82.85 MB) ↗",
                 nv_badge: "⚡ ARQUITECTURA NVIDIA CUDA Y GEFORCE RTX",
                 nv_title: "Arquitectura Vocal Neuronal Local Optimizada para GeForce RTX",
                 nv_desc: "LumaVox Studio escala automáticamente en todo el ecosistema NVIDIA CUDA, desde portátiles GeForce RTX de 4 GB VRAM hasta estaciones de trabajo de 16–24 GB+ sin depender de la nube.",
@@ -1739,7 +1815,7 @@
                 hero_t2: "برای طراحی صدا، همسان‌سازی و تولید انبوه آموزشی",
                 hero_lead: "از طراحی صدای بدون فایل مرجع و همسان‌سازی صدای اختصاصی تا گفت‌وگوهای چندنقشه و صف‌های کتاب درسی؛ با ۷ موتور عصبی، برچسب‌های بیانی، پردازشگر قواعد وقف عربی و مسترینگ 24kHz (-18.5 LUFS / Raw).",
                 phon_label: "🎭 برچسب‌های بیانی + 🕌 موتور قواعد وقف و آموزش حروف الفبا",
-                hero_btn_dl: "⬇️ دانلود LumaVox_Studio_Setup.exe (~1.6 GB)",
+                hero_btn_dl: "⬇️ دانلود LumaVox_Studio_Setup.exe (1.70 GB)",
                 hero_btn_gal: "📸 مشاهده ۲۲ تصویر محیط برنامه",
                 stat_1: "محلی GPU/CPU و ابری", stat_2: "رابط خودکار RTL / LTR", stat_3: "24kHz و WAV صددرصد خام", stat_4: "شتاب TF32 و سپر 75°C",
                 zoom_lbl: "🔍 بزرگ‌نمایی",
@@ -1811,7 +1887,7 @@
                 q3_a: "روی کارت‌های 4 GB با فرآیند ایزوله و سپر حرارتی 75°C ایمن اجرا می‌شود و روی کارت‌های 12–24 GB+ شتاب TF32 Tensor Core و کیفیت ۶۴ گام خودکار فعال می‌گردد.",
                 footer_sub: "توسعه‌یافته توسط Muallimun EdTech (muallimun.com).",
                 footer_copy: "© 2026 Muallimun EdTech (Muallimun.Net). مجوز متن‌باز MIT (وزن هر مدل تابع مجوز اصلی خود است).",
-                vt_label: "🛡️ گزارش VirusTotal فایل اجرایی اصلی (LumaVoxStudio.exe — 80.65 MB): 58/60 سالم ↗",
+                vt_label: "🛡️ گزارش VirusTotal فایل اجرایی اصلی (LumaVoxStudio.exe — 82.85 MB) ↗",
                 nv_badge: "⚡ معماری NVIDIA CUDA و GEFORCE RTX",
                 nv_title: "معماری صدای عصبی محلی بهینه‌شده برای GeForce RTX",
                 nv_desc: "LumaVox Studio برای تولید صوتی کاملاً محلی روی پردازشگرهای NVIDIA CUDA ساخته شده و از لپ‌تاپ‌های 4 GB RTX تا ایستگاه‌های کاری 16–24 GB+ به‌صورت خودکار مقیاس می‌گیرد.",
@@ -1851,14 +1927,55 @@
             }
         };
 
-        I18N.tr.vt_label = "🛡️ Ana Çalıştırılabilir Dosya VirusTotal Raporu (LumaVoxStudio.exe — 80.65 MB): 58/60 Temiz ↗";
-        I18N.en.vt_label = "🛡️ Main Executable VirusTotal Report (LumaVoxStudio.exe — 80.65 MB): 58/60 Clean ↗";
+        I18N.tr.vt_label = "🛡️ Ana Çalıştırılabilir Dosya VirusTotal Raporu (LumaVoxStudio.exe — 82.85 MB) ↗";
+        I18N.en.vt_label = "🛡️ Main Executable VirusTotal Report (LumaVoxStudio.exe — 82.85 MB) ↗";
+
+        Object.assign(I18N.tr, {
+            nav_video: "Tanıtım Videosu",
+            hero_btn_vid: "▶️ Tanıtım Videosunu İzle (1:57)",
+            vid_badge: "🎬 RESMİ TANITIM VİDEOSU • %100 YEREL RTX SENTEZ",
+            vid_title: "2 Dakikada LumaVox Studio v2.0.0",
+            vid_desc: "Videodaki tüm İngilizce ve Fasih Arapça seslendirmeler bulut API kullanılmadan, doğrudan NVIDIA GeForce RTX GPU üzerinde LumaVox Studio v2.0.0 ile yerel olarak üretilmiştir.",
+            vid_yt_open: "YouTube'da Aç ↗"
+        });
+        Object.assign(I18N.en, {
+            nav_video: "Video Demo",
+            hero_btn_vid: "▶️ Watch Video Demo (1:57)",
+            vid_badge: "🎬 OFFICIAL VIDEO DEMO • 100% LOCAL RTX SYNTHESIS",
+            vid_title: "LumaVox Studio v2.0.0 in Under 2 Minutes",
+            vid_desc: "Every English and Classical Arabic voice in this walkthrough was synthesized 100% locally on an NVIDIA GeForce RTX GPU using LumaVox Studio v2.0.0 with zero cloud APIs.",
+            vid_yt_open: "Watch on YouTube ↗"
+        });
+        Object.assign(I18N.ar, {
+            nav_video: "فيديو العرض",
+            hero_btn_vid: "▶️ مشاهدة الفيديو التعريفي (1:57)",
+            vid_badge: "🎬 العرض المرئي الرسمي • توليد محلي 100% عبر RTX",
+            vid_title: "جولة شاملة في LumaVox Studio v2.0.0 خلال دقيقتين",
+            vid_desc: "تم توليد جميع الأصوات الإنجليزية والعربية الفصحى في هذا العرض محليًا بالكامل على بطاقة NVIDIA GeForce RTX باستخدام LumaVox Studio v2.0.0 دون أي خدمات سحابية.",
+            vid_yt_open: "فتح على يوتيوب ↗"
+        });
+        Object.assign(I18N.es, {
+            nav_video: "Vídeo Demo",
+            hero_btn_vid: "▶️ Ver Vídeo Oficial (1:57)",
+            vid_badge: "🎬 DEMO OFICIAL EN VÍDEO • 100% SÍNTESIS LOCAL RTX",
+            vid_title: "LumaVox Studio v2.0.0 en Menos de 2 Minutos",
+            vid_desc: "Todas las voces en inglés y árabe clásico de esta demostración fueron sintetizadas 100% en local sobre una GPU NVIDIA GeForce RTX con LumaVox Studio v2.0.0.",
+            vid_yt_open: "Ver en YouTube ↗"
+        });
+        Object.assign(I18N.fa, {
+            nav_video: "ویدیوی معرفی",
+            hero_btn_vid: "▶️ تماشای ویدیوی رسمی (1:57)",
+            vid_badge: "🎬 ویدیوی معرفی رسمی • تولید ۱۰۰٪ محلی روی RTX",
+            vid_title: "آشنایی با LumaVox Studio v2.0.0 در کمتر از ۲ دقیقه",
+            vid_desc: "تمامی صداهای انگلیسی و عربی فصیح در این ویدیو بدون استفاده از سرویس‌های ابری و به‌طور ۱۰۰٪ محلی روی پردازشگر NVIDIA GeForce RTX با LumaVox Studio v2.0.0 تولید شده‌اند.",
+            vid_yt_open: "مشاهده در یوتیوب ↗"
+        });
 
         const RELEASE_CONFIG = {
             downloadUrl: "https://github.com/muallimun/LumaVox-Studio/releases/download/v2.0.0/LumaVox_Studio_Setup.exe",
             githubUrl: "https://github.com/muallimun/LumaVox-Studio",
-            setupSha256: "33AB1F461C598C33569AD815A4764D87271807FF57A54D659A3883E6C03C9B32",
-            vtUrl: "https://www.virustotal.com/gui/file/d78dfcb643fff85023e5b6d91fcc8a52f3fbdc0afb00d775ed6285f624745605"
+            setupSha256: "29B69DF6AAAD4575B6F014198411CB7F75C24706E069B314293C6EB7D001DB60",
+            vtUrl: "https://www.virustotal.com/gui/file/afa583b06b557cf1424be93a0bed11dc9bae6aed787634adb954965c291f20b9"
         };
 
         let currentLang = "en";

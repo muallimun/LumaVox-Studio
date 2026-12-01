@@ -23,7 +23,7 @@ hiddenimports = [
     "safetensors", "safetensors.torch", "tokenizers", "einops", "einops.layers",
     "einops.layers.torch", "einx", "omegaconf", "soxr", "soundfile", "_soundfile_data",
     "scipy", "scipy.signal", "scipy.fft", "scipy.special", "scipy.ndimage", "scipy.linalg",
-    "librosa", "librosa.filters", "librosa.core", "edge_tts", "aiohttp", "aiosignal",
+    "matplotlib", "matplotlib.pyplot", "librosa", "librosa.filters", "librosa.core", "edge_tts", "aiohttp", "aiosignal",
     "frozenlist", "multidict", "yarl", "certifi", "openpyxl", "openpyxl.styles",
     "openpyxl.worksheet.datavalidation", "openpyxl.utils", "sqlite3", "winsound",
     "unicodedata", "ctypes", "ctypes.wintypes", "xml.etree.ElementTree",
@@ -38,7 +38,7 @@ for pkg in ("soxr", "soundfile", "_soundfile_data", "einx", "einops", "omegaconf
     except Exception:
         pass
 
-for pkg in ("TTS", "trainer", "coqpit", "perth", "chatterbox", "kokoro", "misaki", "spacy_pkuseg", "s3tokenizer", "conformer", "diffusers"):
+for pkg in ("TTS", "trainer", "coqpit", "perth", "chatterbox", "kokoro", "misaki", "spacy_pkuseg", "s3tokenizer", "conformer", "diffusers", "gruut", "gruut_ipa", "gruut_lang_en", "gruut_lang_es", "gruut_lang_fr", "gruut_lang_de"):
     try:
         d, b, h = collect_all(pkg)
         datas += d
@@ -67,7 +67,7 @@ for dist_name in [
         pass
 
 EXCLUDES = [
-    "torchvision", "matplotlib", "tkinter", "notebook", "ipython",
+    "torchvision", "tkinter", "notebook", "ipython",
     "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebEngineQuick",
     "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtQuickWidgets", "PySide6.Qt3DCore",
     "PySide6.Qt3DRender", "PySide6.Qt3DInput", "PySide6.Qt3DLogic", "PySide6.Qt3DAnimation",
@@ -100,6 +100,7 @@ a = Analysis(
         "numba": "pyz+py",
         "llvmlite": "pyz+py",
         "typeguard": "pyz+py",
+        "inflect": "pyz+py",
         "chatterbox": "pyz+py",
         "perth": "pyz+py",
         "torchaudio": "pyz+py",

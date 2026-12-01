@@ -31,6 +31,7 @@ GITHUB_REPO_DEFAULT = "muallimun/LumaVox-Studio"
 
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 os.environ["TRANSFORMERS_NO_TORCHVISION"] = "1"
+os.environ.setdefault("MPLBACKEND", "Agg")
 if getattr(sys, "frozen", False):
     os.environ.setdefault("NUMBA_CACHE_DIR", str(Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "LumaVoxStudio" / "numba_cache"))
 if sys.platform != "win32":

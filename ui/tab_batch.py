@@ -231,6 +231,10 @@ def _motor_mesajini_yerellestir(mesaj: str) -> str:
         for _eng_ad in ("OmniVoice 0.6B", "Chatterbox Multilingual", "Kokoro-82M", "Meta MMS-TTS Farsça", "Coqui XTTS v2", "Edge-TTS"):
             if _eng_ad.lower() in m.lower():
                 return tr("phase3.err_engine_not_installed", engine=_eng_ad)
+    if "y?klenemedi" in m or "y?kleme hatas?" in m:
+        _m_err = re.match(r"^(.+?)\s+(?:modeli\s+)?(?:y?klenemedi|y?kleme hatas?)[:\s]*(.*)$", m)
+        if _m_err:
+            return tr("phase3.err_engine_load_failed", engine=_m_err.group(1).strip(), detail=_m_err.group(2).strip())
     if "Cızırtı/gürültü reddedildi" in m or "kalite kontrolünden geçemedi" in m or "Cızırtı/gürültü reddi" in m:
         return tr("phase3.err_quality_rejected")
     cekirdek = m.rstrip(".…! ")

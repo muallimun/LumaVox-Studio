@@ -424,6 +424,29 @@ class DiyalogAltSekmeMixin:
         self.chk_diyalog_birlestir.toggled.connect(self._diyalog_birlestir_secimi_degisti)
         alt_ust_bar.addWidget(self.chk_diyalog_birlestir)
 
+        alt_ust_bar.addWidget(bind_text(QLabel(), "dialogue.lbl_merged_name"))
+        self.edt_diyalog_birlesik_ad = QLineEdit(
+            str(self.config_manager.user_settings.get("diyalog_birlesik_ad", "diyalog_tamami") or "diyalog_tamami")
+        )
+        self.edt_diyalog_birlesik_ad.setPlaceholderText("diyalog_tamami")
+        self.edt_diyalog_birlesik_ad.setFixedWidth(135)
+        fix_direction(self.edt_diyalog_birlesik_ad, "ltr")
+        self.edt_diyalog_birlesik_ad.setEnabled(self.chk_diyalog_birlestir.isChecked())
+        self.edt_diyalog_birlesik_ad.textChanged.connect(self._diyalog_birlesik_ad_degisti)
+        alt_ust_bar.addWidget(self.edt_diyalog_birlesik_ad)
+
+        alt_ust_bar.addWidget(bind_text(QLabel(), "dialogue.lbl_format"))
+        self.cmb_diyalog_format = QComboBox()
+        self.cmb_diyalog_format.addItem("MP3", "mp3")
+        self.cmb_diyalog_format.addItem("WAV (24kHz)", "wav")
+        self.cmb_diyalog_format.setFixedWidth(104)
+        _kayitli_fmt = str(self.config_manager.user_settings.get("diyalog_cikti_format", "mp3") or "mp3").lower()
+        _fmt_idx = self.cmb_diyalog_format.findData(_kayitli_fmt)
+        if _fmt_idx >= 0:
+            self.cmb_diyalog_format.setCurrentIndex(_fmt_idx)
+        self.cmb_diyalog_format.currentIndexChanged.connect(self._diyalog_format_degisti)
+        alt_ust_bar.addWidget(self.cmb_diyalog_format)
+
         alt_ust_bar.addStretch()
 
         alt_bar = QHBoxLayout()
@@ -559,8 +582,27 @@ class DiyalogAltSekmeMixin:
             return
         self._diyalog_sentez_ve_birlestir_baslat(sadece_satirlar=hatali)
 
+    def _diyalog_cikti_uzantisi(self) -> str:
+        fmt = str(self.cmb_diyalog_format.currentData() or 'mp3').lower() if hasattr(self, 'cmb_diyalog_format') else 'mp3'
+        return '.wav' if fmt == 'wav' else '.mp3'
+
+    def _diyalog_birlesik_dosya_adi_getir(self) -> str:
+        ham = self.edt_diyalog_birlesik_ad.text().strip() if hasattr(self, 'edt_diyalog_birlesik_ad') else 'diyalog_tamami'
+        kok = re.sub(r'\.(mp3|wav)$', '', ham, flags=re.IGNORECASE).strip()
+        temiz = guvenli_kimlik_temizle(kok, varsayilan='diyalog_tamami')
+        return f'{temiz}{self._diyalog_cikti_uzantisi()}'
+
+    def _diyalog_format_degisti(self, _idx: int = 0) -> None:
+        if hasattr(self, 'cmb_diyalog_format'):
+            self.config_manager.user_settings['diyalog_cikti_format'] = str(self.cmb_diyalog_format.currentData() or 'mp3')
+
+    def _diyalog_birlesik_ad_degisti(self, metin: str) -> None:
+        self.config_manager.user_settings['diyalog_birlesik_ad'] = str(metin or '').strip() or 'diyalog_tamami'
+
     def _diyalog_birlestir_secimi_degisti(self, aktif_mi: bool) -> None:
         self.config_manager.user_settings["diyalog_birlestir_aktif"] = bool(aktif_mi)
+        if hasattr(self, 'edt_diyalog_birlesik_ad'):
+            self.edt_diyalog_birlesik_ad.setEnabled(bool(aktif_mi))
         self.config_manager.save_user_settings()
         self.oturum_durumunu_kaydet()
 
@@ -695,7 +737,7 @@ class DiyalogAltSekmeMixin:
                         mod_kodu="diyalog",
                         secilen_motor_tipi=secilen_motor,
                         ust_cikti_klasoru=ust_kok,
-                        birlesik_dosya_adi="diyalog_tamami.mp3",
+                        birlesik_dosya_adi=self._diyalog_birlesik_dosya_adi_getir(),
                         bosluk_ms=int(self.spn_diyalog_bosluk.value()),
                         birlestir_aktif=self.chk_diyalog_birlestir.isChecked(),
                         secilen_duygu_tonu=self.cmb_diyalog_duygu.currentData() or "canli_diyalog",
@@ -1165,7 +1207,8 @@ class DiyalogAltSekmeMixin:
                 ref_id = cmb.currentData() if isinstance(cmb, QComboBox) else "ref_erkek_1"
                 sira_it = self.tablo_diyalog.item(r_idx, 0)
                 ozel_dosya = str(sira_it.data(Qt.UserRole) or "") if sira_it else ""
-                dosya_adi = ozel_dosya if ozel_dosya else f"satir_{r_idx + 1:02d}_{cins}.mp3"
+                _d_ext = self._diyalog_cikti_uzantisi()
+                dosya_adi = (re.sub(r"\.(mp3|wav)$", "", ozel_dosya, flags=re.IGNORECASE) + _d_ext) if ozel_dosya else f"satir_{r_idx + 1:02d}_{cins}{_d_ext}"
                 satirlar.append({
                     "arapca": arapca,
                     "akustik": yeni_ak,
@@ -1203,7 +1246,7 @@ class DiyalogAltSekmeMixin:
             mod_kodu="diyalog",
             secilen_motor_tipi=secilen_motor,
             cikti_klasoru=cikti_klasor,
-            birlesik_dosya_adi="diyalog_tamami.mp3",
+            birlesik_dosya_adi=self._diyalog_birlesik_dosya_adi_getir(),
             bosluk_ms=int(self.spn_diyalog_bosluk.value()),
             hiz=float(preset.get("hiz", 0.94)),
             temperature=float(preset.get("temperature", 0.56)),
@@ -1304,7 +1347,7 @@ class DiyalogAltSekmeMixin:
             mod_kodu="diyalog",
             secilen_motor_tipi=secilen_motor,
             ust_cikti_klasoru=ust_klasor,
-            birlesik_dosya_adi="diyalog_tamami.mp3",
+            birlesik_dosya_adi=self._diyalog_birlesik_dosya_adi_getir(),
             bosluk_ms=int(self.spn_diyalog_bosluk.value()),
             birlestir_aktif=self.chk_diyalog_birlestir.isChecked(),
             secilen_duygu_tonu=self.cmb_diyalog_duygu.currentData() or "canli_diyalog",

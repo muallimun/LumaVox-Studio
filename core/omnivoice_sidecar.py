@@ -21,6 +21,19 @@ PROJECT_ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", F
 OMNIVOICE_VENV_DIR = PROJECT_ROOT / ".venvs" / "omnivoice_env"
 OMNIVOICE_HF_REPO = "k2-fsa/OmniVoice"
 
+_OV_EN_FALLBACK = {'ov_creating_venv': 'Creating isolated OmniVoice runtime (.venvs/omnivoice_env)...', 'ov_log_creating_venv': '?? Creating isolated subprocess environment (inheriting CUDA PyTorch via --system-site-packages)...', 'ov_err_venv': 'Failed to create virtual environment: {detail}', 'ov_cancelled': 'Installation stopped by user.', 'ov_installing_pkg': 'Installing OmniVoice & Transformers 5.x into isolated runtime...', 'ov_log_installing_pkg': "?? Installing 'omnivoice' into isolated runtime (your main studio environment remains untouched)...", 'ov_err_pip': 'OmniVoice pip installation error:', 'ov_log_inherit_cuda': '??? Activating host CUDA PyTorch inheritance in isolated runtime...', 'ov_downloading_weights': 'Downloading / verifying k2-fsa/OmniVoice (0.6B) model weights...', 'ov_log_verifying_hf': "?? Verifying / downloading 'k2-fsa/OmniVoice' (0.6B) weights from HuggingFace...", 'ov_dl_cancelled': 'Download stopped by user.', 'ov_err_weights': 'Failed to download model weights:', 'ov_ready_100': 'OmniVoice 0.6B Voice Design Engine Ready!', 'ov_verified_ok': '? k2-fsa/OmniVoice (0.6B) isolated sidecar engine installed and verified successfully!', 'ov_starting_engine': '?? Starting OmniVoice 0.6B Voice Design Engine ({device})...'}
+
+def _ov_tr(short_key: str, **kwargs) -> str:
+    try:
+        from core.i18n import tr as _host_tr
+        res = _host_tr(f'phase3.{short_key}', **kwargs)
+        if res and res != f'phase3.{short_key}':
+            return res
+    except Exception:
+        pass
+    tpl = _OV_EN_FALLBACK.get(short_key, short_key)
+    return tpl.format(**kwargs) if kwargs else tpl
+
 OMNIVOICE_LANGUAGE_NAMES: Dict[str, str] = {
     "ar": "Arabic",
     "en": "English",
@@ -233,7 +246,7 @@ def omnivoice_ortamini_kur(
     if iptal_kontrol_fn and iptal_kontrol_fn():
         return False, "Kurulum kullanıcı tarafından durduruldu."
 
-    _prog(30, "OmniVoice ve Transformers 5.x izole ortama kuruluyor...")
+    _prog(30, _ov_tr("ov_installing_pkg"))
     _log("📥 İzole ortama 'omnivoice' paketi kuruluyor (Ana stüdyo ortamınız etkilenmez)...")
 
     pip_cmd = [
@@ -296,7 +309,7 @@ def omnivoice_ortamini_kur(
     dl_code = (
         "import os; os.environ['HF_HUB_DISABLE_SYMLINKS_WARNING']='1'; "
         "from huggingface_hub import snapshot_download; "
-        f"p = snapshot_download('{OMNIVOICE_HF_REPO}'); print('HAZIR:', p)"
+        f"p = snapshot_download('{OMNIVOICE_HF_REPO}'); print('READY:', p)"
     )
     proc_dl = subprocess.Popen(
         [str(venv_py), "-c", dl_code],

@@ -2442,7 +2442,7 @@ class MuallimunStudyoMainWindow(QMainWindow):
             akustik = ""
         mod_kodu = self.cmb_tekli_mod.currentData() or "cumle"
         duygu_kodu = self.cmb_tekli_tonlama.currentData() or "otomatik"
-        dosya_adi = self.edt_dosya_adi.text().strip() or "studyo_kayit_001"
+        dosya_adi = re.sub(r"\.(wav|mp3|flac|ogg|m4a)$", "", self.edt_dosya_adi.text().strip(), flags=re.IGNORECASE).strip() or "studyo_kayit_001"
 
         if self.chk_zaman_damgasi_ekle.isChecked():
             damga = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -2550,7 +2550,7 @@ class MuallimunStudyoMainWindow(QMainWindow):
             self.btn_kadin_dinle.setEnabled(bool(kadin_yol and os.path.exists(kadin_yol)))
 
             if self.chk_otomatik_numaralandir.isChecked():
-                mevcut_ad = self.edt_dosya_adi.text().strip()
+                mevcut_ad = re.sub(r"\.(wav|mp3|flac|ogg|m4a)$", "", self.edt_dosya_adi.text().strip(), flags=re.IGNORECASE).strip()
                 m = re.search(r"^(.*?)(\d+)$", mevcut_ad)
                 if m:
                     onek, sayi_str = m.group(1), m.group(2)
